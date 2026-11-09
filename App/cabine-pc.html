@@ -7,6 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0E0A14">
     <title>Cabine PC | Karaoke Party</title>
+    <link rel="manifest" href="../manifest-dj.json">
+    <script src="install-dj.js?v=1"></script>
+    <style>[data-install-dj][hidden] { display: none !important; }</style>
     <link rel="icon" type="image/png" href="../Assets/brand/favicon-64.png">
     <link rel="stylesheet" href="cabine.css?v=2">
     <link rel="stylesheet" href="engagement.css?v=2">
@@ -96,6 +99,7 @@
                 </div>
             </div>
             <div class="header-right">
+                <button type="button" data-install-dj hidden class="btn-icon header-action" title="Instalar no PC e abrir direto a cabine do DJ" aria-label="Instalar cabine do DJ no PC"><i class="fas fa-download" aria-hidden="true"></i><span>Instalar</span></button>
                 <a class="btn-icon header-action" href="cabine.html" title="Trocar modo da Cabine" aria-label="Trocar modo da Cabine"><i class="fas fa-grip"></i><span>Modos</span></a>
                 <button id="btnSecondScreen" class="btn-icon header-action header-action-primary" title="Abrir apresentação em outro monitor" aria-label="Segunda tela"><i class="fas fa-desktop"></i><span>Segunda tela</span></button>
                 <button id="btnPartySummary" class="btn-icon header-action" title="Festas e resumos" aria-label="Festas e resumos"><i class="fas fa-list-alt"></i><span>Festas</span></button>
