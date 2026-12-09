@@ -30,3 +30,4 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 
 #audienceStage #djFooter,#audienceStage #djFooter i{animation:none!important;opacity:1!important}
 @media(max-width:700px){#audienceToolbar span{display:none}}
+#audienceStage iframe { pointer-events: none; }

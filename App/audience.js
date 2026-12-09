@@ -13,7 +13,8 @@
  function syncFullscreenButton(){const active=Boolean(document.fullscreenElement),label=active?'Voltar':'Tela cheia';fullscreenButton.querySelector('span').textContent=label;fullscreenButton.querySelector('i').className=active?'fas fa-arrow-left':'fas fa-expand';fullscreenButton.title=active?'Voltar à janela da segunda tela':'Entrar em tela cheia';fullscreenButton.setAttribute('aria-label',fullscreenButton.title);}
  fullscreenButton.onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch{alert('Use a opção de tela cheia do navegador nesta janela.');}};
  document.addEventListener('fullscreenchange',syncFullscreenButton);syncFullscreenButton();
- function disconnected(message){stage.querySelectorAll('video').forEach(v=>v.pause());status.textContent=message;status.hidden=false;}
+ const roomAccess = RoomAccess.createQrVisibility(frame);
+ function disconnected(message){roomAccess.sync(null);stage.querySelectorAll('video').forEach(v=>v.pause());status.textContent=message;status.hidden=false;}
 
  function reconcile(parent,nodes){
   let cursor=parent.firstChild;
@@ -165,6 +166,7 @@
    const queueAvailable=queue?.dataset.queueAvailable==='true';
    const topRoots=roots.filter(n=>!(queueAvailable&&n.id==='topInfoBox')&&!roots.some(other=>other!==n&&other.contains(n)));
    reconcile(frame,topRoots.map(n=>mirror(n,true)).filter(Boolean));
+   roomAccess.sync(container);
    syncAmbientPlayback(container);
    syncQueueYoutubePlayback(container);
    const vibe=source.getElementById('publicScoreDisplay');
@@ -185,6 +187,6 @@
   }catch{disconnected('Aguardando conexão com a cabine…');}
  }
  const timer=setInterval(tick,100);tick();
- window.addEventListener('pagehide',()=>{clearInterval(timer);clearTimeout(hideTimer);if(observer)observer.disconnect();stage.querySelectorAll('video').forEach(v=>v.pause());});
+ window.addEventListener('pagehide',()=>{clearInterval(timer);clearTimeout(hideTimer);roomAccess.destroy();if(observer)observer.disconnect();stage.querySelectorAll('video').forEach(v=>v.pause());});
 })();
 

@@ -647,3 +647,16 @@ body.has-mobile-sheet { overflow: hidden; }
     .mobile-queue-list li { grid-template-columns: 54px minmax(0, 1fr); gap: 9px; }
     .mobile-queue-actions { grid-template-columns: minmax(68px, 1fr) repeat(3, 36px); }
 }
+
+.mobile-role-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.mobile-role-actions button {
+    padding: 7px 10px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    background: transparent;
+    color: #f5c7ff;
+    cursor: pointer;
+    font: inherit;
+    font-size: .72rem;
+    font-weight: 700;
+}
