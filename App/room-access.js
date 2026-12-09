@@ -73,13 +73,19 @@
             const url = new URL(link.href);
             if (!url.searchParams.get('room')) return;
 
+            const invitation = [
+                '🎤 Vem cantar com a gente no Karaoke Party!',
+                'Entre pelo link para participar da festa. Você pode escolher uma música para cantar, sugerir músicas ao DJ, votar nas apresentações e mandar recados de áudio. 🎶',
+                url.href
+            ].join('\n\n');
+
             try {
-                await navigator.clipboard.writeText(url.href);
-                button.textContent = 'Link copiado!';
+                await navigator.clipboard.writeText(invitation);
+                button.textContent = 'Convite copiado!';
                 clearTimeout(feedbackTimer);
                 feedbackTimer = setTimeout(() => { button.textContent = label; }, 2000);
             } catch {
-                window.prompt('Copie o link dos cantores:', url.href);
+                window.prompt('Copie o convite para compartilhar:', invitation.replaceAll('\n\n', ' '));
             }
         });
     }
