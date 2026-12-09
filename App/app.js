@@ -1385,6 +1385,11 @@
 
         if (btnSettings) btnSettings.onclick = openSettings;
 
+        document.getElementById('btnSwitchCabinMode')?.addEventListener('click', () => {
+            if (currentRoomCode && !window.confirm('Trocar de modo vai sair da cabine atual e desconectar esta festa. Continuar?')) return;
+            window.location.assign('cabine.html');
+        });
+
         if (btnClose) btnClose.onclick = closeSettings;
 
         if (btnSave) btnSave.onclick = saveSettings;

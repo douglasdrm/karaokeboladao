@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0E0A14">
     <title>Cabine no celular | Karaoke Party</title>
     <link rel="icon" type="image/png" href="../Assets/brand/favicon-64.png">
-    <link rel="stylesheet" href="cabine-entry.css?v=13">
+    <link rel="stylesheet" href="cabine-entry.css?v=14">
     <link rel="stylesheet" href="karaoke-theme.css?v=4">
     <link rel="stylesheet" href="playback-theme.css?v=4">
     <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
@@ -160,7 +160,10 @@
                     <span>Também vai cantar?</span>
                     <strong>A Área do Cantor abre separada e mantém este controle ativo.</strong>
                 </div>
-                <a id="mobileDjSingerLink" href="mobile.html" target="_blank" rel="noopener">Abrir Área do Cantor ↗</a>
+                <div class="mobile-role-actions">
+                    <a id="mobileDjSingerLink" href="mobile.html" target="_blank" rel="noopener">Abrir Área do Cantor ↗</a>
+                    <button type="button" data-copy-room-link="mobileDjSingerLink">Copiar link dos cantores</button>
+                </div>
             </nav>
 
             <nav class="mobile-dj-dock" aria-label="Controles rápidos do DJ">
@@ -201,6 +204,7 @@
         </section>
     </div>
 
+    <script src="room-access.js?v=1" defer></script>
     <script src="cabine-mobile.js?v=14" defer></script>
 </body>
 </html>
