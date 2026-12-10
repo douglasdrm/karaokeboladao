@@ -43,12 +43,31 @@
   toggle.onclick=async()=>{const opening=details.hidden;(box.closest('.host-interaction-actions')||box).querySelectorAll('.host-action-details').forEach(node=>{node.hidden=true;node.previousElementSibling?.setAttribute('aria-expanded','false');});details.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));if(opening)await render(details);};
   shell.append(toggle,details);box.append(shell);return {toggle,label,count,details,refresh:()=>!details.hidden&&render(details)};
  }
+ const rankingViews = new WeakMap();
  function rankingContent(body,rows){
+  if (rankingViews.has(body)) {
+   const refresh = rankingViews.get(body);
+   refresh();
+   return refresh;
+  }
   let field='points';body.replaceChildren();const options=el('select');options.setAttribute('aria-label','Ranking');
-  for(const [value,title] of [['points','Pontuação geral'],['songs','Rei/Rainha do Karaokê'],['launched','Desafiador'],['challenges','Corajoso'],['groups','Parceiro de Palco'],['recruits','Recrutador'],['receivedVotes','Queridinho da Galera'],['streak','Incendiário'],['audios','Locutor']]){const o=el('option',title);o.value=value;options.append(o);}
+  for(const [value,title] of [['points','Pontuação geral'],['songs','Rei/Rainha do Karaokê'],['launched','Maior desafiador'],['challenges','Mais corajoso'],['groups','Parceiro de Palco'],['recruits','Recrutador'],['receivedVotes','Queridinho da Galera'],['streak','Incendiário'],['audios','Locutor da festa']]){const o=el('option',title);o.value=value;options.append(o);}
   const list=el('ol',undefined,'social-ranking');
-  const render=()=>{list.replaceChildren();const order=rows().filter(p=>p[field]>0).slice().sort((a,b)=>b[field]-a[field]||a.name.localeCompare(b.name,'pt-BR'));if(!order.length)list.append(el('p','Os pontos aparecem ao concluir as apresentações.','challenge-muted'));for(const p of order){const row=el('li');row.append(el('strong',p.name),el('span',p[field]+(field==='points'?' pontos':'')));list.append(row);}};
-  options.onchange=()=>{field=options.value;render();};body.append(options,list);render();
+  const render = () => {
+   list.replaceChildren();
+   const order = rows().filter(person => person[field] > 0)
+    .sort((a, b) => b[field] - a[field] || a.name.localeCompare(b.name, 'pt-BR'));
+   if (!order.length) list.append(el('li', 'Ainda não há líderes nesta categoria.', 'challenge-muted'));
+   for (const person of order) {
+    const row = el('li');
+    row.append(el('strong', person.name), el('span', person[field] + (field === 'points' ? ' pontos' : '')));
+    list.append(row);
+   }
+  };
+  options.onchange=()=>{field=options.value;render();};body.append(options,list);
+  rankingViews.set(body, render);
+  render();
+  return render;
  }
  async function inviteContent(api,body){
   const room=api.room(),uid=api.user()?.uid;if(!room||!uid)return;body.replaceChildren();
@@ -61,13 +80,13 @@
   if(!list.children.length)list.append(el('p','Nenhuma chamada nesta festa.','challenge-muted'));body.append(list);
  }
  function dock(api){
-  const box=el('div',undefined,'social-dock');let selectedRoom,reference,inviteRef,rows=[];let rankingCard,audioCard,inviteCard;
+  const box=el('div',undefined,'social-dock');let selectedRoom,reference,inviteRef,rows=[];let rankingCard,audioCard,inviteCard,refreshOpenRanking;
   if(api.host){
    rankingCard=hostCard(box,'trophy','Participação na festa',body=>rankingContent(body,()=>rows));
    audioCard=hostCard(box,'audio','Recados de áudio',body=>host.showAudio(body));audioCard.toggle.classList.add('social-audio-host');host.audioView=audioCard;
    inviteCard=hostCard(box,'megaphone','Chamadas para cantar',body=>inviteContent(api,body));
   }else{
-   const rankingButton=button('Participação na festa',()=>{const {body}=modal('🏆 Participação na festa');rankingContent(body,()=>rows);body.append(el('p','Solo +10 · dupla +8 por pessoa · grupo +6 por pessoa. Desafio concluído +10 extra; desafio lançado +5. Convite confirmado +5. Cada voto recebido +2. Recado aprovado pelo DJ +3.','challenge-muted'),el('p','Somente participantes com login. Não há pontos por apresentações puladas nem voto na própria formação.','challenge-muted'));});decorate(rankingButton,'trophy','Participação');box.append(rankingButton);
+   const rankingButton=button('Participação na festa',()=>{const {body}=modal('🏆 Participação na festa',()=>{refreshOpenRanking=null;});refreshOpenRanking=rankingContent(body,()=>rows);body.append(el('p','Solo +10 · dupla +8 por pessoa · grupo +6 por pessoa. Desafio concluído +10 extra; desafio lançado +5. Convite confirmado +5. Cada voto recebido +2. Cinco votos ou mais na mesma apresentação dão +5. Cada apresentação seguida após a primeira dá +3. Recado aprovado pelo DJ +3.','challenge-muted'),el('p','Somente participantes com login. Não há pontos por apresentações puladas nem voto na própria formação.','challenge-muted'));});decorate(rankingButton,'trophy','Participação');box.append(rankingButton);
    const audioButton = button('Mandar áudio', () => record(api));
    if (api.audioMount) {
     audioButton.className = 'singer-action';
@@ -82,7 +101,7 @@
    const invites=button('Chamadas para cantar',()=>showInvites(api));decorate(invites,'megaphone','Chamadas');box.append(invites);
   }
   interactionMount(api).append(box);
-  function sync(){const room=api.room();box.hidden=!room||!api.user();if(room===selectedRoom)return;reference?.off();inviteRef?.off();selectedRoom=room;rows=[];if(!room)return;reference=api.db.ref(`salas/${room}/participation`);reference.on('value',s=>{rows=Object.values(s.val()?.people||{});rankingCard?.refresh();});inviteRef=api.db.ref(`salas/${room}/socialInvites`);inviteRef.on('value',s=>{const count=Object.values(s.val()||{}).filter(i=>i.status==='pending').length;if(inviteCard){inviteCard.count.textContent=String(count);inviteCard.count.hidden=!count;inviteCard.refresh();}});}
+  function sync(){const room=api.room();box.hidden=!room||!api.user();if(room===selectedRoom)return;reference?.off();inviteRef?.off();selectedRoom=room;rows=[];if(!room)return;reference=api.db.ref(`salas/${room}/participation`);reference.on('value',s=>{rows=Object.values(s.val()?.people||{});rankingCard?.refresh();refreshOpenRanking?.();});inviteRef=api.db.ref(`salas/${room}/socialInvites`);inviteRef.on('value',s=>{const count=Object.values(s.val()||{}).filter(i=>i.status==='pending').length;if(inviteCard){inviteCard.count.textContent=String(count);inviteCard.count.hidden=!count;inviteCard.refresh();}});}
   sync();const t=setInterval(sync,1000);root.addEventListener('pagehide',()=>{clearInterval(t);reference?.off();inviteRef?.off();});
  }
  async function command(api,action,extra){

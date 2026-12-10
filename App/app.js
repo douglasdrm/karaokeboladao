@@ -40,12 +40,13 @@
     let engagementAdIndex = -1;
     let completedPresentationsSinceAd = 0;
     let partyRankingTransition = 0;
+    let displayedPartyRanking = '';
     let rankingRefreshTimer = null;
     const PARTY_RANKING_CATEGORIES = [
         ['points', 'Pontuação geral', 'fa-star', 'pts'],
         ['songs', 'Rei/Rainha do Karaokê', 'fa-microphone', 'músicas'],
         ['launched', 'Maior desafiador', 'fa-fire', 'desafios'],
-        ['challenges', 'Mais corajoso', 'fa-shield-halved', 'aceitos'],
+        ['challenges', 'Mais corajoso', 'fa-shield-halved', 'concluídos'],
         ['groups', 'Parceiro de palco', 'fa-people-group', 'grupos'],
         ['recruits', 'Recrutador', 'fa-bullhorn', 'convites'],
         ['receivedVotes', 'Queridinho da galera', 'fa-heart', 'votos'],
@@ -2727,7 +2728,7 @@
 
     function removeFromQueue(idx) {
 
-        if (idx === 0) { showScore(null, false, true); } else { ChallengeHost.complete(queue[idx]?.challengeId, "skipped"); queue.splice(idx, 1); renderQueue(); }
+        if (idx === 0) { skipSong(); } else { ChallengeHost.complete(queue[idx]?.challengeId, "skipped"); queue.splice(idx, 1); renderQueue(); }
 
     }
 
@@ -2826,6 +2827,8 @@
         const ticker = ensureRankingTicker();
         if (!ticker) return;
         const model = rankingModel();
+        const board = playerArea?.querySelector('.party-ranking-board');
+        if (board) refreshPartyRankingBoard(board, model);
         ticker.querySelectorAll('.ranking-ticker-card').forEach(card => {
             const category = model.find(item => item.field === card.dataset.rankingField);
             const first = category?.entries[0];
@@ -2838,10 +2841,11 @@
         ticker.hidden = !isPlaying;
     }
 
-    function showPartyRankingCarousel(onComplete, options = {}) {
-        partyRankingTransition++;
-        const model = rankingModel(), main = model[0], highlights = model.slice(1);
-        const board = document.createElement('section'); board.className = 'party-ranking-board';
+    function refreshPartyRankingBoard(board, model) {
+        const signature = JSON.stringify(model.map(category => category.entries));
+        if (displayedPartyRanking === signature) return;
+        displayedPartyRanking = signature;
+        const [main, ...highlights] = model;
         const heading = document.createElement('header'); heading.className = 'party-ranking-board-heading';
         const eyebrow = document.createElement('span'); eyebrow.textContent = 'PLACAR DA FESTA';
         const title = document.createElement('h2'); title.textContent = 'Pontuação geral';
@@ -2862,12 +2866,20 @@
             const card = document.createElement('article'); card.className = 'party-ranking-highlight';
             const icon = document.createElement('i'); icon.className = `fas ${category.icon}`;
             const label = document.createElement('span'); label.textContent = category.title;
-            const leader = document.createElement('strong'); leader.textContent = category.entries[0]?.name || 'Ainda não rolou';
+            const leader = document.createElement('strong'); leader.textContent = category.entries[0]?.name || 'Sem líder';
             const value = document.createElement('small'); value.textContent = category.entries[0] ? `${category.entries[0].value} ${category.unit}` : '';
             card.classList.toggle('is-empty', !category.entries.length);
             card.append(icon, label, leader, value); grid.append(card);
         });
-        board.append(heading, podium, subtitle, grid);
+        board.replaceChildren(heading, podium, subtitle, grid);
+    }
+
+    function showPartyRankingCarousel(onComplete, options = {}) {
+        partyRankingTransition++;
+        const board = document.createElement('section');
+        board.className = 'party-ranking-board';
+        displayedPartyRanking = '';
+        refreshPartyRankingBoard(board, rankingModel());
         const target = options.target || playerArea || document.getElementById('player');
         if (!target) { onComplete?.(); return; }
         target.replaceChildren(board); refreshRankingTicker();
@@ -3072,6 +3084,7 @@
                 });
             }
 
+            PartyHost.playing(current);
             if (current.source === 'youtube' && /^[\w-]{11}$/.test(String(current.youtubeId || ''))) {
                 startYoutubeQueueVideo(current);
                 return;
@@ -3102,7 +3115,6 @@
             `;
 
             const video = document.getElementById('mainVideo');
-            PartyHost.playing(current, video);
             const loader = document.getElementById('playerLoading');
             const fallback = document.getElementById('autoplayFallback');
 
@@ -3128,11 +3140,8 @@
                 };
 
                 video.onerror = () => {
-                    stopMic('song');
-                    PartyHost.complete(null, "error");
-                    ChallengeHost.complete(queue[0]?.challengeId, "skipped");
                     updateDebugInfo(`❌ ERRO CDN: ${videoId}.mp4`);
-                    setTimeout(showScore, 3000);
+                    handleRankingPlaybackError(current, 'Vídeo indisponível. Pulando música.');
                 };
 
                 video.ontimeupdate = () => {
@@ -3149,11 +3158,26 @@
         }
     }
 
+    function handleRankingPlaybackError(current, message) {
+        if (!isPlaying || queue[0] !== current || scoreFlowActive) return;
+        PartyHost.complete(null, 'error');
+        ChallengeHost.complete(current.challengeId, 'skipped');
+        showToast(message);
+        stopYoutubeQueueStateBroadcast();
+        finishSong(false, false);
+    }
+
     function startYoutubeQueueVideo(current) {
         if (!playerArea) return;
         playerArea.innerHTML = `<div class="video-overlay-banner"><div class="banner-left"><img src="../Assets/brand/logo-horizontal.png" alt="Karaoke Party"></div><div class="banner-right"><span>PEDIDO<br>DO<br>YOUTUBE</span></div></div><div id="queueYoutube" style="width:100%;height:100%;background:#000"></div><div class="progress-time-display" id="progressTime">00:00 / 00:00</div><div class="progress-container" id="progressContainer"><div class="progress-bar-inner" id="progressBar"></div></div>`;
+        const startupDeadline = Date.now() + 10000;
         const start = () => {
+            if (!isPlaying || queue[0] !== current || scoreFlowActive) return;
             if (!window.YT?.Player) {
+                if (Date.now() >= startupDeadline) {
+                    handleRankingPlaybackError(current, 'O player do YouTube não carregou. Pulando música.');
+                    return;
+                }
                 setTimeout(start, 400);
                 return;
             }
@@ -3171,7 +3195,7 @@
                         }
                         if (event.data === YT.PlayerState.ENDED) showScore(null, true);
                     },
-                    onError: () => { showToast('Vídeo do YouTube indisponível. Pulando…'); setTimeout(showScore, 1200); }
+                    onError: () => handleRankingPlaybackError(current, 'Vídeo do YouTube indisponível. Pulando música.')
                 }
             });
         };

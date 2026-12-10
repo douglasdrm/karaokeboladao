@@ -28,8 +28,8 @@
         party = { id: base().child('sessions').push().key, name, startedAt: Date.now(), songs: {} };
         track = null; generation++; backgroundSave();
     }
-    async function playing(song, video) {
-        const token = ++generation;
+    async function playing(song) {
+        generation++;
         if (party) {
             const previous = party.songs[track];
             if (previous?.status === 'playing') { previous.status = 'skipped'; previous.endedAt = Date.now(); }
@@ -104,7 +104,7 @@
         begin, playing, complete, end,
         challenges(items) { if (!party) return; party.challenges = items || {}; backgroundSave(); },
         activity(id, value) { if (!party) return; party.activities ||= {}; if (party.activities[id]) return; party.activities[id] = value; backgroundSave(); },
-        ranking() { return party ? SocialCore.ranking(party.songs, party.activities, party.challenges) : []; },
+        ranking() { return party?.participation || []; },
         toneEdited() { generation++; },
         invalidate() { generation++; }
     };

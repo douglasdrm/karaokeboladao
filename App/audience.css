@@ -78,10 +78,21 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 #audienceStage #playerContainer:not([data-room-qr-hidden]):has(.audience-room-card:not([hidden])) .party-ranking-board {
     padding-right: calc(var(--audience-access-width) + 2 * var(--audience-access-gap));
 }
-#audienceStage #player .party-ranking-highlights { grid-template-rows: none; grid-auto-rows: minmax(75px, auto); }
-#audienceStage .party-ranking-highlight.is-empty,
-#audienceStage .party-ranking-board:not(:has(.party-ranking-highlight:not(.is-empty))) > h3 { display: none; }
-#audienceStage #player .party-ranking-board:not(:has(.party-ranking-highlight:not(.is-empty))) {
-    grid-template-columns: minmax(0, 560px);
-    grid-template-areas: 'heading' 'podium';
+#audienceStage #player .party-ranking-highlights {
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, auto);
+}
+#audienceStage .party-ranking-highlight {
+    min-height: clamp(52px, 10vh, 94px);
+    box-sizing: border-box;
+}
+#audienceStage .party-ranking-highlight.is-empty {
+    opacity: .78;
+}
+@media (max-height: 560px) {
+    #audienceStage .party-ranking-highlight {
+        min-height: 43px;
+        padding-block: 5px;
+        row-gap: 3px;
+    }
 }
