@@ -41,7 +41,7 @@
     <!-- Favicon -->
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="mobile.css?v=20">
+    <link rel="stylesheet" href="mobile.css?v=21">
 
     <!-- Driver.js Tour -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css" />
@@ -404,16 +404,23 @@
             </div>
         </div>
 
-        <!-- Search + Letra -->
-        <div class="search-container">
-            <input type="text" id="mobileSearch" aria-label="Buscar músicas" placeholder="Música, artista ou trecho da letra" autocomplete="off">
-            <div id="alphaRulerContainer" style="display:none;">
-                <div class="alpha-ruler-track" id="alphaRuler">
-                    <!-- Letras injetadas via JS -->
-                </div>
-                <div class="alpha-ruler-focus"></div>
+        <section class="search-container" aria-label="Navegar pelo catálogo">
+            <div class="catalog-search-field">
+                <input type="search" id="mobileSearch" aria-label="Buscar músicas" placeholder="Música, artista ou trecho da letra" autocomplete="off">
             </div>
-        </div>
+            <div class="catalog-tools">
+                <label class="catalog-order">Ordenar por
+                    <select id="catalogOrder">
+                        <option value="artist">Artista</option>
+                        <option value="title">Música</option>
+                    </select>
+                </label>
+                <small id="catalogResults" role="status"></small>
+            </div>
+            <div id="alphaRulerContainer" hidden>
+                <div class="alpha-ruler-track" id="alphaRuler" role="group" aria-label="Filtrar pela letra inicial"></div>
+            </div>
+        </section>
 
         <!-- Lista de músicas -->
         <div id="mobileList">
@@ -717,15 +724,16 @@
         const PAGE_SIZE = 50;
         let activeSource = null;
         let activeAlphaFilter = null;
+        let catalogOrder = 'artist';
+        let catalogLoaded = false;
+        let randomSelection = null;
         let touchStartX = 0;
         let touchStartY = 0;
 
         // Inicialização de variáveis globais com persistência local
         let catalog = [];
-        const ALPHA_LETTERS = ['#', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'];
-        let alphaValidLetters = [];
-        let alphaRulerDebounce = null;
-        let _lastPageDir = 1;
+        const ALPHA_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '#'];
+        const catalogCollator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true, ignorePunctuation: true });
         let favorites = JSON.parse(localStorage.getItem('karaoke_party_favorites') || '[]');
         let userHistory = JSON.parse(localStorage.getItem('karaoke_party_history') || '{}');
         let activeUsers = {};
@@ -869,8 +877,6 @@
             const roomInfo = document.getElementById('roomInfoSmall');
             if (roomInfo) roomInfo.style.display = 'flex';
 
-            const alphaRuler = document.getElementById('alphaRulerContainer');
-            if (alphaRuler) alphaRuler.style.display = 'block';
         }
 
         let html5QrCode = null;
@@ -1005,8 +1011,6 @@
 
                 // 4. Mostra conteúdo
                 content.style.display = 'block';
-                const alphaRuler = document.getElementById('alphaRulerContainer');
-                if (alphaRuler) alphaRuler.style.display = 'block';
 
                 // Expor uid para app.js via global (score card)
                 window.currentMobileUid = user.uid;
@@ -1036,8 +1040,6 @@
                     // O overlay vira um banner menor no topo, não bloqueia o conteúdo
                     overlay.style.display = 'none';
                     content.style.display = 'block';
-                    const alphaRuler = document.getElementById('alphaRulerContainer');
-                    if (alphaRuler) alphaRuler.style.display = 'block';
                 } else {
                     // COM SALA: login obrigatório
                     overlay.style.display = 'flex';
@@ -1129,13 +1131,12 @@
                 localStorage.setItem('karaoke_party_favorites', JSON.stringify(favorites));
                 db.ref(`users/${currentUser.uid}/favorites`).set(favorites);
 
-                renderPage(0);
+                refreshVisibleMusic();
             });
 
             db.ref(`users/${currentUser.uid}/history`).on('value', snap => {
                 userHistory = snap.val() || {};
-                if (activeTab === 'history') renderHistory();
-                else renderPage(0);
+                refreshVisibleMusic();
             });
         }
 
@@ -1159,26 +1160,21 @@
                 mobileFeedback.style.display = (tab === 'feedback') ? 'block' : 'none';
             }
 
-            const alphaRuler = document.getElementById('alphaRulerContainer');
             const paginationBar = document.getElementById('paginationBar');
 
             if (tab === 'catalog') {
                 searchBox.style.display = 'flex';
-                if (alphaRuler) alphaRuler.style.display = 'block';
-                renderPage(0);
+                refreshCatalogView();
             } else if (tab === 'favorites') {
                 searchBox.style.display = 'none';
-                if (alphaRuler) alphaRuler.style.display = 'none';
                 if (paginationBar) paginationBar.style.display = 'none';
                 renderFavorites();
             } else if (tab === 'history') {
                 searchBox.style.display = 'none';
-                if (alphaRuler) alphaRuler.style.display = 'none';
                 if (paginationBar) paginationBar.style.display = 'none';
                 renderHistory();
             } else if (tab === 'feedback') {
                 searchBox.style.display = 'none';
-                if (alphaRuler) alphaRuler.style.display = 'none';
                 if (paginationBar) paginationBar.style.display = 'none';
             }
             window.scrollTo(0, 0);
@@ -1677,8 +1673,11 @@
                 lyrics: m.inicioletra || '',
                 estilo: m.estilo || 'Pop'
             }));
+            catalogLoaded = true;
+            sortCatalog();
             buildAlphaIndex();
-            renderPage(0);
+            if (activeTab === 'catalog') refreshCatalogView();
+            else refreshVisibleMusic();
         }
 
         function loadLocalFallback() {
@@ -1695,14 +1694,25 @@
             return str ? str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() : '';
         }
 
-        function render(items) {
+        function render(items, groupByLetter = false) {
             const list = document.getElementById('mobileList');
             if (!items.length) {
                 list.innerHTML = `<div style="text-align:center;padding:40px;opacity:0.65;"><p>Nenhuma música encontrada.</p>${currentRoomCode ? '<button class="btn-request" type="button" onclick="openYoutubeRequest()" style="margin-top:12px;width:auto;padding:12px 18px;">Pedir ajuda ao DJ</button>' : ''}</div>`;
                 return;
             }
-            list.innerHTML = '';
+            list.replaceChildren();
+            let lastLetter;
             items.forEach(song => {
+                if (groupByLetter) {
+                    const letter = catalogLetter(song);
+                    if (letter !== lastLetter) {
+                        const heading = document.createElement('h2');
+                        heading.className = 'catalog-letter-heading';
+                        heading.textContent = letter === '#' ? 'Números e símbolos' : letter;
+                        list.append(heading);
+                        lastLetter = letter;
+                    }
+                }
                 const isFav = favorites.includes(song.id);
                 const count = userHistory[song.id]?.count || 0;
                 const div = document.createElement('div');
@@ -1927,25 +1937,34 @@
         // ════════════════════════════════
         // SEARCH & SHUFFLE
         // ════════════════════════════════
-        document.getElementById('mobileSearch').addEventListener('input', e => {
-            const term = normalizeStr(e.target.value);
+        document.getElementById('mobileSearch').addEventListener('input', () => {
+            randomSelection = null;
             activeAlphaFilter = null;
-            updateAlphaIndex();
-            if (term.length < 2) { renderPage(0); return; }
-            const filtered = catalog.filter(s =>
-                normalizeStr(s.title).includes(term) ||
-                normalizeStr(s.artist).includes(term) ||
-                normalizeStr(s.lyrics).includes(term) ||
-                String(s.id).includes(term)
-            );
-            renderPage(0, filtered);
+            refreshCatalogView();
+        });
+
+        document.getElementById('catalogOrder').addEventListener('change', event => {
+            catalogOrder = event.target.value;
+            activeAlphaFilter = null;
+            randomSelection = null;
+            sortCatalog();
+            buildAlphaIndex();
+            refreshCatalogView();
         });
 
         document.getElementById('btnMobileShuffle').addEventListener('click', () => {
-            if (catalog.length < 3) return;
+            if (!catalog.length) return;
             document.getElementById('mobileSearch').value = '';
-            const shuffled = [...catalog].sort(() => 0.5 - Math.random()).slice(0, 5);
-            render(shuffled);
+            activeAlphaFilter = null;
+            const shuffled = [...catalog];
+            const count = Math.min(5, shuffled.length);
+            for (let i = 0; i < count; i++) {
+                const other = i + Math.floor(Math.random() * (shuffled.length - i));
+                [shuffled[i], shuffled[other]] = [shuffled[other], shuffled[i]];
+            }
+            randomSelection = shuffled.slice(0, count);
+            if (activeTab === 'catalog') refreshCatalogView();
+            else switchTab('catalog', document.getElementById('singerCatalogTab'));
         });
 
         // ════════════════════════════════
@@ -2875,57 +2894,13 @@
         // ════════════════════════════════
         // PAGINAÇÃO
         // ════════════════════════════════
-        function renderPage(page, source) {
-            const src = source || catalog;
-            activeSource = src;
+        function renderPage(page, source, scroll = false) {
+            activeSource = source;
             currentPage = page;
             const start = page * PAGE_SIZE;
-            render(src.slice(start, start + PAGE_SIZE));
-            updatePaginationBar(src.length);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            const totalPages = Math.ceil(src.length / PAGE_SIZE);
-            if (totalPages > 1) showPageToast(page + 1, totalPages);
-        }
-
-
-        // _lastPageDir movido para o topo do script para evitar TDZ
-        function showPageToast(page, total) {
-            const existing = document.getElementById('pageToast');
-            if (existing) existing.remove();
-            const dir = _lastPageDir >= 0 ? 1 : -1;
-            const toast = document.createElement('div');
-            toast.id = 'pageToast';
-            toast.innerText = `${page} / ${total}`;
-            toast.style.cssText = `
-                position: fixed;
-                bottom: 80px;
-                right: 16px;
-                background: rgba(255, 79, 216,0.88);
-                color: #fff;
-                font-family: 'Inter', sans-serif;
-                font-size: 0.85rem;
-                font-weight: 700;
-                padding: 6px 14px;
-                border-radius: 20px;
-                z-index: 9999;
-                pointer-events: none;
-                opacity: 0;
-                transform: translateX(${dir * 40}px);
-                transition: opacity 0.2s ease, transform 0.2s ease;
-                border: 1px solid rgba(255,255,255,0.15);
-                box-shadow: 0 2px 12px rgba(255, 79, 216,0.4);
-                letter-spacing: 1px;
-            `;
-            document.body.appendChild(toast);
-            requestAnimationFrame(() => {
-                toast.style.opacity = '1';
-                toast.style.transform = 'translateX(0)';
-            });
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = `translateX(${dir * -30}px)`;
-            }, 700);
-            setTimeout(() => toast.remove(), 950);
+            render(source.slice(start, start + PAGE_SIZE), !randomSelection);
+            updatePaginationBar(source.length);
+            if (scroll) document.getElementById('mobileList').scrollIntoView({ block: 'start' });
         }
 
         function updatePaginationBar(totalItems) {
@@ -2940,119 +2915,83 @@
         }
 
         function goPage(dir) {
-            const totalPages = Math.ceil((activeSource || catalog).length / PAGE_SIZE);
+            if (activeTab !== 'catalog' || !activeSource) return;
             const next = currentPage + dir;
-            if (next < 0 || next >= totalPages) return;
-            _lastPageDir = dir;
-            renderPage(next, activeSource);
+            if (next < 0 || next >= Math.ceil(activeSource.length / PAGE_SIZE)) return;
+            renderPage(next, activeSource, true);
         }
 
-        // ════════════════════════════════
-        // ÍNDICE ALFABÉTICO
-        // ════════════════════════════════
-        // ════════════════════════════════
-        // ════════════════════════════════
-        // RÉGUA DE LETRAS (HORIZONTAL CAROUSEL)
-        // ════════════════════════════════
-        // ALPHA_LETTERS foi movido para o topo do script (linha ~489) para evitar TDZ
-        // alphaValidLetters e alphaRulerDebounce também foram movidos
+        function catalogLetter(song) {
+            const first = normalizeStr(song[catalogOrder]).match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase();
+            return first && /^[A-Z]$/.test(first) ? first : '#';
+        }
+
+        function sortCatalog() {
+            const secondary = catalogOrder === 'artist' ? 'title' : 'artist';
+            catalog.sort((a, b) => {
+                const aLetter = catalogLetter(a);
+                const bLetter = catalogLetter(b);
+                if (aLetter !== bLetter) {
+                    if (aLetter === '#') return 1;
+                    if (bLetter === '#') return -1;
+                    return aLetter.localeCompare(bLetter);
+                }
+                return catalogCollator.compare(a[catalogOrder], b[catalogOrder])
+                    || catalogCollator.compare(a[secondary], b[secondary])
+                    || catalogCollator.compare(a.id, b.id);
+            });
+        }
+
+        function catalogResults(term, letter) {
+            return catalog.filter(song =>
+                (!letter || catalogLetter(song) === letter)
+                && (term.length < 2 || [song.title, song.artist, song.lyrics, song.id].some(value => normalizeStr(value).includes(term)))
+            );
+        }
+
+        function refreshCatalogView() {
+            if (!catalogLoaded) return;
+            const term = normalizeStr(document.getElementById('mobileSearch').value.trim());
+            const results = randomSelection || catalogResults(term, activeAlphaFilter);
+            const label = results.length === 1 ? '1 música' : `${results.length.toLocaleString('pt-BR')} músicas`;
+            document.getElementById('catalogResults').textContent = randomSelection ? `Aleatórias · ${label}` : label;
+            document.querySelectorAll('#alphaRuler [data-letter]').forEach(button => {
+                const selected = !randomSelection && button.dataset.letter === (activeAlphaFilter || '');
+                button.setAttribute('aria-pressed', String(selected));
+            });
+            renderPage(0, results);
+        }
+
+        function refreshVisibleMusic() {
+            if (!catalogLoaded) return;
+            if (activeTab === 'catalog' && activeSource) renderPage(currentPage, activeSource);
+            else if (activeTab === 'favorites') renderFavorites();
+            else if (activeTab === 'history') renderHistory();
+        }
 
         function buildAlphaIndex() {
-            // Descobre quais letras têm artistas
-            alphaValidLetters = ALPHA_LETTERS.filter(letter =>
-                catalog.some(s => {
-                    const first = normalizeStr(s.artist)[0];
-                    return letter === '#' ? /[0-9]/.test(first) : first === letter.toLowerCase();
-                })
-            );
-            renderAlphaRuler();
-            // Mostrar régua
-            const container = document.getElementById('alphaRulerContainer');
-            if (container) container.style.display = 'block';
-        }
-
-        function renderAlphaRuler() {
             const track = document.getElementById('alphaRuler');
-            if (!track) return;
-            track.innerHTML = '';
+            const letters = new Set(catalog.map(catalogLetter));
+            track.replaceChildren();
 
-            alphaValidLetters.forEach(letter => {
-                const item = document.createElement('div');
-                item.className = 'alpha-letter-item';
-                item.textContent = letter;
-                item.onclick = () => {
-                    item.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            for (const letter of ['', ...ALPHA_LETTERS.filter(letter => letters.has(letter))]) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'alpha-letter-item';
+                button.dataset.letter = letter;
+                button.textContent = letter || 'Todas';
+                if (letter === '#') button.setAttribute('aria-label', 'Números e símbolos');
+                button.onclick = () => {
+                    if (randomSelection) document.getElementById('mobileSearch').value = '';
+                    randomSelection = null;
+                    activeAlphaFilter = letter || null;
+                    refreshCatalogView();
                 };
-                track.appendChild(item);
-            });
-
-            // Configurar IntersectionObserver para detectar letra ativa
-            const observerOptions = {
-                root: track,
-                threshold: 0.6,
-                rootMargin: '0px -40% 0px -40%'
-            };
-
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const letter = entry.target.textContent;
-                        updateActiveLetter(entry.target, letter);
-                    }
-                });
-            }, observerOptions);
-
-            track.querySelectorAll('.alpha-letter-item').forEach(el => observer.observe(el));
-
-            // Animação Idle Inicial (ajuda o usuário a perceber que é scrollável)
-            setTimeout(() => {
-                const container = document.getElementById('alphaRulerContainer');
-                container.classList.add('ruler-idle-hint');
-                setTimeout(() => container.classList.remove('ruler-idle-hint'), 3000);
-            }, 2000);
-        }
-
-        function updateActiveLetter(el, letter) {
-            // Remover 'active' de todos
-            document.querySelectorAll('.alpha-letter-item').forEach(i => i.classList.remove('active'));
-            el.classList.add('active');
-
-            // Feedback Haptic (se disponível)
-            if (window.navigator.vibrate) window.navigator.vibrate(10);
-
-            // Debounce para não filtrar enquanto o usuário ainda está arrastando freneticamente
-            clearTimeout(alphaRulerDebounce);
-            alphaRulerDebounce = setTimeout(() => {
-                navigateToAlphaLetter(letter);
-            }, 400);
-        }
-
-        function navigateToAlphaLetter(letter) {
-            const idx = catalog.findIndex(s => {
-                const first = normalizeStr(s.artist)[0];
-                return letter === '#' ? /[0-9]/.test(first) : first === letter.toLowerCase();
-            });
-            if (idx === -1) return;
-
-            const reordered = [...catalog.slice(idx), ...catalog.slice(0, idx)];
-            activeSource = reordered;
-            _lastPageDir = 1;
-            renderPage(0, reordered);
-
-            const container = document.getElementById('alphaRulerContainer');
-            if (container) {
-                container.classList.add('has-filter');
-                setTimeout(() => container.classList.remove('has-filter'), 1500);
+                track.append(button);
             }
-        }
 
-        function updateAlphaIndex() {
-            const container = document.getElementById('alphaRulerContainer');
-            if (container) container.classList.remove('has-filter');
-            activeSource = null;
+            document.getElementById('alphaRulerContainer').hidden = !letters.size;
         }
-
-        function filterByLetter() { }
 
         // ════════════════════════════════
         // SWIPE PARA TROCAR PÁGINA
