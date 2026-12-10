@@ -178,6 +178,10 @@
     const googleProvider = new firebase.auth.GoogleAuthProvider();
 
     let currentRoomCode = null;
+    let startingRoom = false;
+    let stopRoomPresence = () => {};
+    let catalogReady = false;
+    const pendingCatalogRequests = new Map();
 
     let currentRoomName = "Festa do DJ";
 
@@ -374,7 +378,7 @@
 
         db.ref('config/catalog').on('value', async snap => {
             const config = snap.val();
-            if (!config) return;
+            if (!config) { loadLocalFallback(); return; }
 
             try {
                 const totalChunks = config.totalChunks || 0;
@@ -402,6 +406,7 @@
                     console.log(`Catálogo Legacy: ${data.musicas.length} músicas`);
                 }
 
+                if (!catalogReady) loadLocalFallback();
                 const msg = document.getElementById('syncMsg');
                 if (msg) msg.remove();
             } catch (err) {
@@ -423,6 +428,9 @@
             }));
             renderSongs(catalog.slice(0, 50));
             initSearchUI();
+            catalogReady = true;
+            for (const retry of pendingCatalogRequests.values()) retry();
+            pendingCatalogRequests.clear();
         }
 
         function loadLocalFallback() {
@@ -794,7 +802,8 @@
             `;
         }
 
-        showModal(title, modalHTML, () => {
+        showModal(title, modalHTML, async () => {
+            if (startingRoom || currentRoomCode) return;
             const name = document.getElementById('newRoomName').value;
             const waInput = document.getElementById('newRoomWhatsapp');
             const whatsapp = waInput ? waInput.value : null;
@@ -822,8 +831,18 @@
                 db.ref('users/' + hostUser.uid + '/whatsapp').set(whatsapp);
             }
 
-            if (isTrial) startTrialCountdown();
-            startRoom(currentRoomName);
+            startingRoom = true;
+            try {
+                await startRoom(currentRoomName);
+                if (isTrial) startTrialCountdown();
+            } catch (error) {
+                console.warn('Falha ao abrir a sala:', error);
+                alert('Não foi possível abrir a sala. Confira sua conexão e tente novamente.');
+                if (!currentRoomCode) checkSubscriptionAndStartRoom();
+                return;
+            } finally {
+                startingRoom = false;
+            }
 
             // Inicia música ambiente se não houver reprodução ativa e fila vazia
             if (!isPlaying && queue.length === 0) {
@@ -964,63 +983,39 @@
         if (settingsModal) settingsModal.style.display = 'none';
     }
 
-    function startRoom(name) {
-        PartyHost.begin(name);
+    async function startRoom(name) {
+        const savedCode = localStorage.getItem('lastRoomCode');
+        let code = /^[A-Z2-9]{5}$/.test(savedCode || '') ? savedCode : null;
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ2346789';
+        let roomRef;
+        for (let attempt = 0; attempt < 8; attempt++) {
+            code ||= Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+            const candidate = db.ref('salas/' + code);
+            if (!(await candidate.child('info').once('value')).exists()) {
+                roomRef = candidate;
+                break;
+            }
+            code = null;
+        }
+        if (!roomRef) throw new Error('Nenhum código de sala disponível.');
 
+        await roomRef.child('info').set({
+            name,
+            hostId: hostUser.uid,
+            hostName: hostUser.displayName || 'DJ',
+            hostPhoto: hostUser.photoURL || '',
+            status: 'offline',
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+        currentRoomCode = code;
+        localStorage.setItem('lastRoomCode', code);
+        PartyHost.begin(name);
         completedPresentationsSinceAd = 0;
         if (engagementAdActive) completeInteractionAd(false);
         updateInteractionAdControl();
-
-        stopHostCommandListener();
-
-        // Remove sala anterior deste host (se existir) para não acumular
-
-        if (currentRoomCode) {
-
-            db.ref('salas/' + currentRoomCode).remove();
-
-            db.ref(`salas/${currentRoomCode}/active_users`).off(); // Desliga listener anterior
-
-        }
-
-        // Zera sugestões de nomes de cantores da festa anterior
-
         activeUsers = {};
-
         recentSingers = [];
-
         localStorage.removeItem('recentSingers');
-
-        // Gera ou recupera código de sala (v23)
-        const savedCode = localStorage.getItem('lastRoomCode');
-        if (savedCode && savedCode.length === 5) {
-            currentRoomCode = savedCode;
-        } else {
-            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ2346789";
-            currentRoomCode = "";
-            for (let i = 0; i < 5; i++) {
-                currentRoomCode += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            localStorage.setItem('lastRoomCode', currentRoomCode);
-        }
-
-        // Salva info da sala não Firebase
-
-        db.ref('salas/' + currentRoomCode + '/info').set({
-
-            name: name,
-
-            hostId: hostUser.uid,
-
-            hostName: hostUser.displayName,
-
-            hostPhoto: hostUser.photoURL || '',
-
-            status: 'online',
-
-            timestamp: firebase.database.ServerValue.TIMESTAMP
-
-        });
 
         publishHostState({
             playing: false,
@@ -1028,9 +1023,7 @@
             pitch: currentPitch
         });
 
-        // Remove sala ao fechar a janela
-
-        db.ref('salas/' + currentRoomCode).onDisconnect().remove();
+        watchRoomConnection(roomRef);
 
         // Atualiza UI — nome elegante, código bem legível (v13)
 
@@ -1078,6 +1071,36 @@
 
         }
 
+    }
+
+    function watchRoomConnection(roomRef) {
+        const connection = db.ref('.info/connected');
+        const status = roomRef.child('info/status');
+        const disconnect = status.onDisconnect();
+        const label = document.getElementById('hostConnectionLabel');
+        let revision = 0;
+
+        const onConnection = async snapshot => {
+            const attempt = ++revision;
+            if (label) label.textContent = 'CABINE DESCONECTADA · RECONECTANDO';
+            if (!snapshot.val()) return;
+
+            try {
+                await disconnect.set('offline');
+                if (attempt !== revision) return;
+                await status.set('online');
+                if (attempt === revision && label) label.textContent = 'FESTA ONLINE';
+            } catch (error) {
+                if (attempt === revision && label) label.textContent = 'FALHA NA CONEXÃO DA CABINE';
+                console.warn('Não foi possível atualizar a presença da cabine:', error);
+            }
+        };
+        connection.on('value', onConnection);
+        stopRoomPresence = () => {
+            revision++;
+            connection.off('value', onConnection);
+            return disconnect.cancel();
+        };
     }
 
     function publishHostState(values) {
@@ -1291,25 +1314,20 @@
     }
 
     async function logoutHost() {
-        stopHostCommandListener();
         if (engagementAdActive) completeInteractionAd(false);
 
         try { await PartyHost.end(); } catch (error) {
             if (!confirm("Não foi possível salvar o resumo. Sair mesmo assim?")) return;
         }
 
-        if (currentRoomCode) {
-
-            // Opcional: remover sala ao sair? Melhor manter se for um refresh acidental.
-
-            // Mas podemos marcar como offline.
-
-            db.ref('salas/' + currentRoomCode + '/info/status').set('offline');
-
-        }
-
+        const disarmPresence = stopRoomPresence();
+        stopHostCommandListener();
         SocialHost.end();
         await ChallengeHost.end();
+        if (currentRoomCode) {
+            await disarmPresence?.catch(console.warn);
+            await db.ref(`salas/${currentRoomCode}`).remove().catch(console.warn);
+        }
         stopMic();
         auth.signOut().then(() => {
 
@@ -2192,7 +2210,7 @@
 
     }
 
-    function renderQueue() {
+    function renderQueue(requestKey) {
 
         if (!queueList) return;
 
@@ -2205,18 +2223,14 @@
             queueList.innerHTML = '<div class="queue-empty-state"><i class="fas fa-microphone-lines"></i><strong>Ninguém na fila</strong><span>As músicas escolhidas aparecem aqui na ordem da TV.</span></div>';
         }
 
-        // Sincroniza fila usando o método infalível do JSON String (v13)
-
-        // Como o 'Now Playing' funciona, vamos usar a mesma lógica de enviar um único dado atômico.
-
+        let publication;
         if (currentRoomCode) {
-
+            const roomRef = db.ref(`salas/${currentRoomCode}`);
             const queuePayload = JSON.stringify(queue);
-
-            db.ref(`salas/${currentRoomCode}/queue_v13`).set(queuePayload)
-
-                .catch(err => console.error("â Œ [v13] Erro de sinc:", err));
-
+            publication = requestKey
+                ? roomRef.update({ queue_v13: queuePayload, [`pedidos/${requestKey}/processed`]: true })
+                : roomRef.child('queue_v13').set(queuePayload);
+            publication.catch(error => console.warn('Falha ao publicar a fila:', error));
         }
 
         queue.forEach((item, index) => {
@@ -2255,6 +2269,7 @@
 
         updateFullscreenQueue();
         updateWaitTimeUI();
+        return publication;
     }
 
     function updateWaitTimeUI() {
@@ -2648,7 +2663,7 @@
         peakRef.transaction(count => (count || 0) + 1);
     }
 
-    function enqueue(entry, playNow) {
+    function enqueue(entry, playNow, requestKey) {
 
         entry.singer = (entry.singer || "Convidado").trim().toUpperCase();
 
@@ -2672,11 +2687,9 @@
 
             queue.push(entry);
 
-            renderQueue();
-
+            const publication = renderQueue(requestKey);
             playNext();
-
-            return;
+            return publication;
 
         }
 
@@ -2694,7 +2707,7 @@
 
         }
 
-        renderQueue();
+        return renderQueue(requestKey);
 
     }
 
@@ -4615,7 +4628,9 @@
         songSearchRequests.clear();
         renderSongSearchRequests();
 
-        const requestsRef = db.ref('salas/' + currentRoomCode + '/pedidos');
+        const room = currentRoomCode;
+        const requestsRef = db.ref('salas/' + room + '/pedidos');
+        pendingCatalogRequests.clear();
 
         // Desativa listener anterior para evitar duplicatas (vazamento de memória)
 
@@ -4665,48 +4680,57 @@
                     return;
                 }
 
-                const song = catalog.find(s => s.id === req.id);
-
-                if (song) {
-
-                    // Usamos o timestamp do Firebase, mas garantimos que ele seja tratado como número
-
-                    const mobileTime = Number(req.timestamp);
-
-                    enqueue({
-
-                        ...song,
-
-                        singer: req.singer,
-
-                        singerUid: req.singerUid || null, // Autor de pedidos antigos
-                        requesterUid: req.singerUid || null,
-                        recipientVersion: 1,
-                        recipientUids: SingerSelection.recipients(req),
-                        performerCount: Math.max(SingerSelection.recipients(req).length, Number(req.performerCount) || 1),
-                        ...(req.challengeId ? {challengeId:req.challengeId, challenge:req.challenge} : {}),
-
-                        time: mobileTime
-
-                    }, false);
-
-                    if (req.challengeId) ChallengeHost.queued(req.challengeId);
-                    else showToast(`🔔 ${req.singer} pediu: ${song.title}`);
-
-                    requestsRef.child(snapshot.key).update({ processed: true });
-
+                if (currentRoomCode !== room) return;
+                if (!catalogReady) {
+                    pendingCatalogRequests.set(snapshot.key, () => onRequest(snapshot));
+                    return;
                 }
 
+                const song = catalog.find(item => item.id === String(req.id).padStart(5, '0'));
+                if (!song) {
+                    if (!req.challengeId) {
+                        await snapshot.ref.update({
+                            processed: true,
+                            rejected: 'Esta música não está disponível no catálogo da cabine.'
+                        });
+                    }
+                    return;
+                }
+
+                if (queue.some(item => item.requestKey === snapshot.key)) {
+                    await renderQueue(snapshot.key);
+                } else {
+                    const recipients = SingerSelection.recipients(req);
+                    await enqueue({
+                        ...song,
+                        singer: req.singer,
+                        singerUid: req.singerUid || null,
+                        requesterUid: req.requesterUid || req.singerUid || null,
+                        requestKey: snapshot.key,
+                        recipientVersion: 1,
+                        recipientUids: recipients,
+                        performerCount: Math.max(recipients.length, Number(req.performerCount) || 1),
+                        ...(req.challengeId ? { challengeId: req.challengeId, challenge: req.challenge } : {}),
+                        time: Number(req.timestamp)
+                    }, false, snapshot.key);
+                }
+                if (currentRoomCode !== room) return;
+                if (req.challengeId) ChallengeHost.queued(req.challengeId);
+                else showToast(`🔔 ${req.singer} pediu: ${song.title}`);
             }
 
         };
-        requestsRef.on('child_added', handleMobileRequest);
+        const onRequest = snapshot => handleMobileRequest(snapshot).catch(error => {
+            console.warn('Falha ao processar pedido de música:', error);
+        });
+        requestsRef.on('child_added', onRequest);
         requestsRef.on('child_changed', snapshot => {
             const req = snapshot.val();
-            if (req?.kind === 'song_search') { handleMobileRequest(snapshot); return; }
-            if (req?.challengeId && !req.processed) handleMobileRequest(snapshot);
+            if (req?.kind === 'song_search' || (req?.challengeId && !req.processed)) onRequest(snapshot);
+            if (req?.processed) pendingCatalogRequests.delete(snapshot.key);
         });
         requestsRef.on('child_removed', snapshot => {
+            pendingCatalogRequests.delete(snapshot.key);
             if (songSearchRequests.delete(snapshot.key)) renderSongSearchRequests();
         });
 
