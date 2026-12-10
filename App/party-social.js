@@ -20,9 +20,20 @@
   if(!shell){shell=el('section',undefined,'interaction-section');shell.setAttribute('aria-label','Interação');shell.append(el('h2','INTERAÇÃO'),el('div',undefined,'interaction-track'));const header=api.mount().querySelector('.singer-header');if(header)header.after(shell);else api.mount().prepend(shell);}
   return shell.querySelector('.interaction-track');
  }
- function modal(title,onClose){
-  const d=el('dialog',undefined,'challenge-dialog social-dialog'),body=el('div');
-  d.append(button('Fechar',()=>d.close()),el('h2',title),body);
+ function modal(title,onClose,voice=false){
+  const d=el('dialog',undefined,voice?'singer-flow-dialog singer-voice-dialog':'challenge-dialog social-dialog'),body=el('div');
+  const close = button('Fechar', () => d.close());
+  const heading = el('h2', title);
+  if (voice) {
+   close.className = 'singer-flow-button';
+   const header = el('header', undefined, 'singer-flow-header');
+   heading.id = 'voiceRecorderHeading';
+   d.setAttribute('aria-labelledby', heading.id);
+   header.append(heading, close);
+   d.append(header, el('p', 'Grave um recado de até 8 segundos para o intervalo.'), body);
+  } else {
+   d.append(close, heading, body);
+  }
   d.addEventListener('close',()=>{onClose?.();d.remove();});(document.fullscreenElement||document.body).append(d);d.showModal();return {d,body};
  }
  function hostCard(box,icon,title,render){
@@ -105,10 +116,11 @@
   let state=states.IDLE,stream,recorder,clock,blob,url,closed=false,starting=false,duration=0,recordedMs=0,segmentStarted=0,chunks=[];
   const release=()=>{clearInterval(clock);stream?.getTracks().forEach(t=>t.stop());stream=null;};
   let stopReceipt = () => {};
-  const {d,body}=modal('🎙 Recado para a festa',()=>{closed=true;stopReceipt();if(['recording','paused'].includes(recorder?.state))recorder.stop();release();if(url)URL.revokeObjectURL(url);});
+  const {d,body}=modal('Recado de áudio',()=>{closed=true;stopReceipt();if(['recording','paused'].includes(recorder?.state))recorder.stop();release();if(url)URL.revokeObjectURL(url);},true);
   body.classList.add('voice-recorder-body');
-  const status=el('p','', 'voice-recorder-status');status.hidden=true;
-  const receiptStatus = el('p', '', 'voice-recorder-status');
+  const status=el('p','', 'voice-recorder-status singer-flow-status');status.hidden=true;
+  status.setAttribute('role', 'status');
+  const receiptStatus = el('p', '', 'voice-recorder-status singer-flow-status');
   receiptStatus.setAttribute('role', 'status');
   receiptStatus.hidden = true;
 
@@ -116,6 +128,7 @@
    stopReceipt();
    receiptStatus.hidden = false;
    receiptStatus.textContent = 'Recado enviado. Aguardando a cabine.';
+   receiptStatus.dataset.state = 'pending';
    const reference = api.db.ref(`salas/${room}/audioReceipts/${key}`);
    const onReceipt = snapshot => {
     if (api.room() !== room || api.user()?.uid !== user.uid) { stopReceipt(); return; }
@@ -123,6 +136,7 @@
     if (!receipt) return;
     clearTimeout(timer);
     receiptStatus.textContent = receipt.message || 'A cabine respondeu ao recado.';
+    receiptStatus.dataset.state = receipt.status || (receipt.ok ? 'pending' : 'rejected');
    };
    const timer = setTimeout(() => {
     receiptStatus.textContent = 'A cabine ainda não confirmou o recado. Aguarde antes de enviar novamente.';
@@ -145,8 +159,13 @@
   const resume=button('Retomar',resumeRecording);resume.classList.add('voice-resume');
   const stop=button('Finalizar',finishRecording);stop.classList.add('voice-stop');
   const discard=button('Descartar',()=>setState(states.IDLE));discard.classList.add('voice-discard');discard.setAttribute('aria-label','Descartar gravação');
-  const send=button('Enviar',sendRecording);send.classList.add('voice-send');send.setAttribute('aria-label','Enviar gravação');
-  const controls=el('div',undefined,'voice-recorder-actions');controls.append(mic,pause,resume,stop,discard,send);
+  const send=button('Enviar áudio',sendRecording);send.classList.add('voice-send');send.setAttribute('aria-label','Enviar gravação');
+  const controls=el('div',undefined,'voice-recorder-actions singer-flow-actions');controls.append(mic,pause,resume,stop,discard,send);
+  for (const control of controls.children) {
+   control.classList.remove('challenge-btn');
+   control.classList.add('singer-flow-button');
+  }
+  for (const control of [mic,stop,send]) control.classList.add('singer-flow-primary');
   const currentMs=()=>Math.min(AUDIO_MAX_SECONDS*1000,recordedMs+(state===states.RECORDING?Date.now()-segmentStarted:0));
   const updateTime=()=>{const seconds=Math.min(AUDIO_MAX_SECONDS,Math.floor(currentMs()/1000));time.textContent=`0:${String(seconds).padStart(2,'0')}`;if(currentMs()>=AUDIO_MAX_SECONDS*1000)finishRecording();};
   function setState(next,message=''){
@@ -188,7 +207,9 @@
     if (closed) return;
     setState(states.IDLE);
     watchAudioReceipt(pending.key);
-   }finally{discard.disabled=false;send.disabled=false;}
+   } catch (error) {
+    if (!closed) setState(states.PREVIEW, error.message || 'Não foi possível enviar. Tente novamente.');
+   } finally { discard.disabled = false; send.disabled = false; }
   }
   body.append(status,receiptStatus,recorderUi,preview,controls);setState(states.IDLE);
   if (lastAudioRequest?.room === room && lastAudioRequest.uid === user.uid) {

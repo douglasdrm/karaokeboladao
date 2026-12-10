@@ -2,11 +2,14 @@
  'use strict';
  const stage=document.getElementById('audienceStage'),status=document.getElementById('audienceStatus');
  let hideTimer,observer,observedDocument,scheduled=false,vibeSignature='',vibeUntil=0;
+ const roomCard = document.getElementById('audienceRoomCard');
+ const roomQr = document.getElementById('audienceRoomQr');
+ const roomCode = document.getElementById('audienceRoomCode');
  const mirrors=new WeakMap(),videoSources=new WeakMap();
  let ambientMirror={iframe:null,ready:false,state:null,time:0,stamp:0,rate:1,retryUntil:0,lastCommand:0,video:'',revision:-1,loadedVideo:''};
  let queueYoutubeMirror={iframe:null,ready:false,state:null,time:0,stamp:0,rate:1,lastCommand:0,video:''};
- const allowed=['#player','#fsQueueOverlay','#rankingTicker','.qr-fullscreen-box','#topInfoBox','#djFooter','#screensaver','#publicScoreDisplay','#reactionContainer','.applause-overlay','.voice-playback-overlay'];
- const frame=document.createElement('main');frame.id='playerContainer';frame.className='is-native-fullscreen';stage.append(frame);
+ const allowed=['#player','#fsQueueOverlay','#rankingTicker','#topInfoBox','#djFooter','#screensaver','#publicScoreDisplay','#reactionContainer','.applause-overlay','.voice-playback-overlay'];
+ const frame=document.createElement('div');frame.id='playerContainer';frame.className='is-native-fullscreen';stage.prepend(frame);frame.append(roomCard);
  function showToolbar(){document.body.classList.remove('toolbar-hidden');clearTimeout(hideTimer);hideTimer=setTimeout(()=>document.body.classList.add('toolbar-hidden'),2200);}
  document.addEventListener('pointermove',e=>{if(e.clientY<64)showToolbar();});document.addEventListener('keydown',e=>{if(e.key==='Tab')showToolbar();});showToolbar();
  const fullscreenButton=document.getElementById('audienceFullscreen');
@@ -14,7 +17,7 @@
  fullscreenButton.onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch{alert('Use a opção de tela cheia do navegador nesta janela.');}};
  document.addEventListener('fullscreenchange',syncFullscreenButton);syncFullscreenButton();
  const roomAccess = RoomAccess.createQrVisibility(frame);
- function disconnected(message){roomAccess.sync(null);stage.querySelectorAll('video').forEach(v=>v.pause());status.textContent=message;status.hidden=false;}
+ function disconnected(message){roomAccess.sync(null);roomCard.hidden=true;stage.querySelectorAll('video').forEach(v=>v.pause());status.textContent=message;status.hidden=false;}
 
  function reconcile(parent,nodes){
   let cursor=parent.firstChild;
@@ -52,6 +55,15 @@
   if(tag==='CANVAS'){try{copy.getContext('2d').drawImage(original,0,0);}catch{}return copy;}
   reconcile(copy,[...original.childNodes].map(n=>mirror(n)).filter(Boolean));
   return copy;
+ }
+ function syncRoomCard(source) {
+  const code = source.querySelector('#qrRoomCodeFs strong')?.textContent.trim() || '';
+  const images = [...(source.querySelector('#qrcode-fs')?.children || [])]
+   .filter(node => node.tagName === 'IMG' || node.tagName === 'CANVAS');
+  roomCard.hidden = !code || !images.length;
+  if (roomCard.hidden) return;
+  if (roomCode.textContent !== code) roomCode.textContent = code;
+  reconcile(roomQr, images.map(node => mirror(node)).filter(Boolean));
  }
  function youtubeCommand(iframe,func,args=[]){
   try{iframe.contentWindow?.postMessage(JSON.stringify({event:'command',func,args}),'*');}catch{}
@@ -165,7 +177,8 @@
    const queue=container.querySelector('#fsQueueOverlay');
    const queueAvailable=queue?.dataset.queueAvailable==='true';
    const topRoots=roots.filter(n=>!(queueAvailable&&n.id==='topInfoBox')&&!roots.some(other=>other!==n&&other.contains(n)));
-   reconcile(frame,topRoots.map(n=>mirror(n,true)).filter(Boolean));
+   reconcile(frame,[...topRoots.map(n=>mirror(n,true)).filter(Boolean), roomCard]);
+   syncRoomCard(container);
    roomAccess.sync(container);
    syncAmbientPlayback(container);
    syncQueueYoutubePlayback(container);

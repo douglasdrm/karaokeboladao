@@ -1919,7 +1919,6 @@ body::before {
 .alpha-letter-item { flex: 0 0 auto; min-width: 38px; padding: 4px 9px; font-weight: 700; }
 .alpha-letter-item[aria-pressed="true"] { border-color: #ff9a53; background: #ff842b; color: #1e0d06; }
 .catalog-order select:focus-visible, .alpha-letter-item:focus-visible { outline: 2px solid #ffb47e; outline-offset: 1px; }
-#mobileList { scroll-margin-top: 235px; }
 .catalog-letter-heading {
     margin: 16px 0 7px;
     padding-left: 10px;
@@ -1928,3 +1927,26 @@ body::before {
     font-size: .93rem;
 }
 .catalog-letter-heading:first-child { margin-top: 0; }
+
+
+.catalog-views { display: flex; align-items: stretch; gap: 7px; }
+.catalog-views button {
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid #705789;
+    border-radius: 10px;
+    background: #241832;
+    color: #f6effc;
+    font: 700 .77rem/1.25 var(--font-family-interface, 'Inter', sans-serif);
+    cursor: pointer;
+}
+.catalog-views button[aria-pressed="true"] { border-color: #d6abff; background: #52336d; }
+.catalog-order[hidden] { display: none; }
+.catalog-recent-empty {
+    padding: 18px;
+    border: 1px solid #705789;
+    border-radius: 13px;
+    background: #241832;
+    color: #f6effc;
+}
+#mobileList { scroll-margin-top: 280px; }

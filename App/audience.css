@@ -31,3 +31,57 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 #audienceStage #djFooter,#audienceStage #djFooter i{animation:none!important;opacity:1!important}
 @media(max-width:700px){#audienceToolbar span{display:none}}
 #audienceStage iframe { pointer-events: none; }
+
+
+/* Acesso à festa na tela pública */
+#audienceStage {
+    --audience-access-gap: clamp(12px, 1.4vw, 26px);
+    --audience-access-width: clamp(132px, 16vw, 242px);
+}
+#audienceStage .audience-room-card {
+    position: absolute;
+    z-index: 5500;
+    top: var(--audience-access-gap);
+    right: var(--audience-access-gap);
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: clamp(6px, 1vw, 12px);
+    width: var(--audience-access-width);
+    box-sizing: border-box;
+    padding: clamp(8px, 1vw, 14px);
+    border: 1px solid var(--kp-yellow-line, #ff842b70);
+    border-radius: 16px;
+    background: var(--kp-surface-overlay, #17111f);
+    color: var(--kp-text, #f5f4fa);
+    text-align: center;
+    font: 650 clamp(12px, 1vw, 16px)/1.2 system-ui, sans-serif;
+}
+#audienceStage .audience-room-card[hidden],
+#audienceStage [data-room-qr-hidden] .audience-room-card { display: none; }
+.audience-room-card p { margin: 0; }
+.audience-qr-image {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    padding: 7%;
+    background: #fff;
+    border-radius: 8px;
+}
+.audience-qr-image :is(img, canvas) { grid-area: 1 / 1; width: 100%; height: auto; }
+.audience-room-code { display: grid; gap: 3px; }
+.audience-room-code span { color: var(--kp-text-soft, #ded5e7); font-size: .85em; }
+.audience-room-code strong { font-size: clamp(19px, 1.8vw, 30px); letter-spacing: .14em; }
+
+#audienceStage #playerContainer:not([data-room-qr-hidden]):has(.audience-room-card:not([hidden])) .party-ranking-board {
+    padding-right: calc(var(--audience-access-width) + 2 * var(--audience-access-gap));
+}
+#audienceStage #player .party-ranking-highlights { grid-template-rows: none; grid-auto-rows: minmax(75px, auto); }
+#audienceStage .party-ranking-highlight.is-empty,
+#audienceStage .party-ranking-board:not(:has(.party-ranking-highlight:not(.is-empty))) > h3 { display: none; }
+#audienceStage #player .party-ranking-board:not(:has(.party-ranking-highlight:not(.is-empty))) {
+    grid-template-columns: minmax(0, 560px);
+    grid-template-areas: 'heading' 'podium';
+}

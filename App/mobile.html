@@ -41,7 +41,7 @@
     <!-- Favicon -->
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="mobile.css?v=21">
+    <link rel="stylesheet" href="mobile.css?v=22">
 
     <!-- Driver.js Tour -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css" />
@@ -69,11 +69,11 @@
     <script src="tone-control.js?v=1"></script>
     <link rel="stylesheet" href="challenges.css?v=5">
     <script src="social-core.js?v=2"></script>
-    <script src="party-social.js?v=11"></script>
+    <script src="party-social.js?v=12"></script>
     <script src="challenge-core.js?v=3"></script>
     <script src="challenges.js?v=7"></script>
     <link rel="stylesheet" href="party-social.css?v=15">
-    <link rel="stylesheet" href="mobile-overlays.css?v=7">
+    <link rel="stylesheet" href="mobile-overlays.css?v=8">
     <link rel="stylesheet" href="karaoke-theme.css?v=4">
     <link rel="stylesheet" href="playback-theme.css?v=5">
     <script src="mobile-ui.js?v=3" defer></script>
@@ -405,11 +405,15 @@
         </div>
 
         <section class="search-container" aria-label="Navegar pelo catálogo">
+            <div class="catalog-views" role="group" aria-label="Visualização do catálogo">
+                <button type="button" id="catalogAll" aria-pressed="true">Catálogo A–Z</button>
+                <button type="button" id="catalogNew" aria-pressed="false">Adicionadas recentemente</button>
+            </div>
             <div class="catalog-search-field">
                 <input type="search" id="mobileSearch" aria-label="Buscar músicas" placeholder="Música, artista ou trecho da letra" autocomplete="off">
             </div>
             <div class="catalog-tools">
-                <label class="catalog-order">Ordenar por
+                <label class="catalog-order" id="catalogOrderLabel">Ordenar por
                     <select id="catalogOrder">
                         <option value="artist">Artista</option>
                         <option value="title">Música</option>
@@ -517,69 +521,47 @@
     <!-- ══════════════════════════════════
          MODAL — nome do cantor
     ══════════════════════════════════ -->
-    <div id="nameModalOverlay" class="mobile-modal-overlay">
-        <div class="mobile-modal">
-            <span class="mobile-modal-eyebrow">ENVIAR PARA A FILA</span>
-            <h3>Quem vai cantar? 🎤</h3>
-            <p>Selecione uma ou mais pessoas. Desmarque seu nome se você não for cantar.</p>
-            <div class="active-users-list" id="activeUsersChips"></div>
-            <input type="text" id="modalSingerName" placeholder="Nome do cantor..." autocomplete="off">
-            <div class="modal-buttons">
-                <button class="btn-cancel" onclick="closeNameModal()">Cancelar</button>
-                <button class="btn-confirm" id="confirmSongRequest" onclick="confirmNameModal()">PEDIR! 🎵</button>
-                <button class="challenge-btn" onclick="const chosen = pendingRequest; closeNameModal(); ChallengeMobile.compose(chosen)">🔥 DESAFIAR A GALERA</button>
-            </div>
+    <dialog id="nameModalOverlay" class="singer-flow-dialog" aria-labelledby="songRequestHeading">
+        <h2 id="songRequestHeading" tabindex="-1" autofocus>Quem vai cantar?</h2>
+        <div class="singer-flow-card">
+            <strong id="songRequestTitle"></strong>
+            <p id="songRequestArtist"></p>
         </div>
-    </div>
-
-    <div id="youtubeRequestOverlay" class="mobile-modal-overlay" style="display:none; z-index:11000;">
-        <div class="mobile-modal">
-            <span class="mobile-modal-eyebrow">NÃO ENCONTROU?</span>
-            <h3>Pedir ajuda ao DJ</h3>
-            <p>Escreva como você conhece a música. O DJ vai procurar no catálogo e decidir se precisa usar o YouTube.</p>
-            <input id="youtubeRequestTitle" type="text" maxlength="120" placeholder="Música, artista ou um trecho da letra" autocomplete="off">
-            <div class="modal-buttons">
-                <button class="btn-cancel" onclick="closeYoutubeRequest()">Cancelar</button>
-                <button class="btn-confirm" onclick="submitYoutubeRequest()">ENVIAR AO DJ</button>
-            </div>
+        <div class="active-users-list" id="activeUsersChips"></div>
+        <output class="singer-selection-summary" id="modalSingerName" aria-label="Cantores selecionados"></output>
+        <p class="singer-flow-status" id="songRequestStatus" role="status" hidden></p>
+        <div class="singer-flow-actions">
+            <button class="singer-flow-button" type="button" onclick="closeNameModal()">Cancelar</button>
+            <button class="singer-flow-button singer-flow-primary" id="confirmSongRequest" type="button" onclick="confirmNameModal()">Pedir música</button>
         </div>
-    </div>
+        <button class="singer-flow-button singer-flow-extra" type="button" onclick="const chosen = pendingRequest; closeNameModal(); if (chosen) ChallengeMobile.compose(chosen)">Desafiar a galera</button>
+    </dialog>
 
-    <!-- ══════════════════════════════════
-         MODAL — música surpresa
-    ══════════════════════════════════ -->
-    <div id="surpriseModalOverlay" class="mobile-modal-overlay">
-        <div class="mobile-modal"
-            style="border-color: rgba(255, 122, 0, 0.4); box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(255, 122, 0, 0.15);">
-            <span class="mobile-modal-eyebrow">ESCOLHA DO KARAOKE PARTY</span>
-            <h3>Música surpresa! 🎲</h3>
-            <p>O sistema escolheu de surpresa para você:</p>
-
-            <div id="surpriseSongBox"
-                style="margin: 20px 0; padding: 18px; background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255, 122, 0, 0.3); border-radius: 20px; box-shadow: inset 0 0 15px rgba(255, 122, 0, 0.1); text-align: left; position: relative; overflow: hidden;">
-                <div
-                    style="position: absolute; right: -10px; bottom: -10px; font-size: 4.5rem; opacity: 0.05; pointer-events: none; transform: rotate(15deg);">
-                    🎲</div>
-                <div id="surpriseSongTitle"
-                    style="font-size: 1.12rem; font-weight: 800; color: white; line-height: 1.35; font-family: 'Montserrat', sans-serif;">
-                    "Music Title"</div>
-                <div id="surpriseSongArtist"
-                    style="font-size: 0.9rem; color: var(--blue, #8A3FFC); font-weight: 700; margin-top: 6px; font-family: 'Inter', sans-serif;">
-                    Artist Name</div>
-                <div id="surpriseSongSource"
-                    style="font-size: 0.72rem; color: rgba(255,255,255,0.4); font-style: italic; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 8px;">
-                    (Baseado em seus favoritos)</div>
-            </div>
-
-            <p style="margin-bottom: 22px;">Quer mandar essa música pro palco?</p>
-            <div class="modal-buttons">
-                <button class="btn-cancel" onclick="closeSurpriseModal()">Cancelar</button>
-                <button class="btn-confirm"
-                    style="background:#FF7A00;color:#180B00;box-shadow:0 5px 20px rgba(255,122,0,.25);"
-                    onclick="confirmSurpriseModal()">BORA! 🎤</button>
-            </div>
+    <dialog id="youtubeRequestOverlay" class="singer-flow-dialog" aria-labelledby="djRequestHeading">
+        <h2 id="djRequestHeading">Pedir ajuda ao DJ</h2>
+        <p>Informe a música, o artista ou um trecho da letra.</p>
+        <label class="singer-flow-field">Qual música você procura?
+            <input id="youtubeRequestTitle" type="text" maxlength="120" autocomplete="off" autofocus>
+        </label>
+        <p class="singer-flow-status" id="djRequestStatus" role="status" hidden></p>
+        <div class="singer-flow-actions">
+            <button class="singer-flow-button" type="button" onclick="closeYoutubeRequest()">Cancelar</button>
+            <button class="singer-flow-button singer-flow-primary" id="submitDjRequest" type="button" onclick="submitYoutubeRequest()">Enviar ao DJ</button>
         </div>
-    </div>
+    </dialog>
+
+    <dialog id="surpriseModalOverlay" class="singer-flow-dialog" aria-labelledby="surpriseHeading">
+        <h2 id="surpriseHeading" tabindex="-1" autofocus>Música surpresa</h2>
+        <div id="surpriseSongBox" class="singer-flow-card">
+            <strong id="surpriseSongTitle"></strong>
+            <p id="surpriseSongArtist"></p>
+            <small id="surpriseSongSource"></small>
+        </div>
+        <div class="singer-flow-actions">
+            <button class="singer-flow-button" type="button" onclick="closeSurpriseModal()">Cancelar</button>
+            <button class="singer-flow-button singer-flow-primary" type="button" onclick="confirmSurpriseModal()">Escolher cantores</button>
+        </div>
+    </dialog>
 
     <!-- notificação de fila / sua vez -->
     <div class="queue-indicator" id="queueMsg" role="status">FOI PRA FILA! 🎤</div>
@@ -726,6 +708,8 @@
         let activeAlphaFilter = null;
         let catalogOrder = 'artist';
         let catalogLoaded = false;
+        let showRecentCatalog = false;
+        let recentCatalog = [];
         let randomSelection = null;
         let touchStartX = 0;
         let touchStartY = 0;
@@ -1456,13 +1440,8 @@
         let currentSurpriseSong = null;
 
         function closeSurpriseModal() {
-            const overlay = document.getElementById('surpriseModalOverlay');
-            overlay.style.opacity = '0';
-            overlay.querySelector('.mobile-modal').style.transform = 'scale(0.9) translateY(20px)';
-            setTimeout(() => {
-                overlay.style.display = 'none';
-                currentSurpriseSong = null;
-            }, 350);
+            currentSurpriseSong = null;
+            document.getElementById('surpriseModalOverlay').close();
         }
 
         function confirmSurpriseModal() {
@@ -1517,20 +1496,12 @@
 
             currentSurpriseSong = randomSong;
 
-            // Preenche e exibe o modal estilizado
-            document.getElementById('surpriseSongTitle').innerText = `"${randomSong.title}"`;
-            document.getElementById('surpriseSongArtist').innerText = randomSong.artist;
-            document.getElementById('surpriseSongSource').innerText = `(Baseado em ${source})`;
+            document.getElementById('surpriseSongTitle').textContent = randomSong.title;
+            document.getElementById('surpriseSongArtist').textContent = randomSong.artist;
+            document.getElementById('surpriseSongSource').textContent = 'Escolhida de ' + source;
 
-            const overlay = document.getElementById('surpriseModalOverlay');
-            const modal = overlay.querySelector('.mobile-modal');
-
-            overlay.style.display = 'flex';
-            overlay.style.opacity = '1';
-            overlay.style.pointerEvents = 'all';
-            modal.style.display = 'block';
-            modal.style.transform = 'scale(1) translateY(0)';
-            modal.style.opacity = '1';
+            const dialog = document.getElementById('surpriseModalOverlay');
+            if (!dialog.open) dialog.showModal();
         }
 
         function updateMobileVotesUI(votes) {
@@ -1671,13 +1642,27 @@
                 artist: m.artista || '',
                 title: m.titulo || '',
                 lyrics: m.inicioletra || '',
-                estilo: m.estilo || 'Pop'
+                estilo: m.estilo || 'Pop',
+                addedAt: Number(m.addedAt) || 0
             }));
+            recentCatalog = recentlyAddedSongs(catalog);
             catalogLoaded = true;
             sortCatalog();
             buildAlphaIndex();
             if (activeTab === 'catalog') refreshCatalogView();
             else refreshVisibleMusic();
+        }
+
+        function recentlyAddedSongs(songs) {
+            const seen = new Set();
+            return songs.filter(song => song.addedAt > 0 && song.id !== '00000' && song.title && song.artist)
+                .sort((a, b) => b.addedAt - a.addedAt)
+                .filter(song => {
+                    if (seen.has(song.id)) return false;
+                    seen.add(song.id);
+                    return true;
+                })
+                .slice(0, 24);
         }
 
         function loadLocalFallback() {
@@ -1697,6 +1682,15 @@
         function render(items, groupByLetter = false) {
             const list = document.getElementById('mobileList');
             if (!items.length) {
+                if (activeTab === 'catalog' && showRecentCatalog) {
+                    const empty = document.createElement('p');
+                    empty.className = 'catalog-recent-empty';
+                    empty.textContent = recentCatalog.length
+                        ? 'Nenhuma novidade corresponde à busca.'
+                        : 'As próximas músicas publicadas vão aparecer aqui.';
+                    list.replaceChildren(empty);
+                    return;
+                }
                 list.innerHTML = `<div style="text-align:center;padding:40px;opacity:0.65;"><p>Nenhuma música encontrada.</p>${currentRoomCode ? '<button class="btn-request" type="button" onclick="openYoutubeRequest()" style="margin-top:12px;width:auto;padding:12px 18px;">Pedir ajuda ao DJ</button>' : ''}</div>`;
                 return;
             }
@@ -1768,79 +1762,86 @@
         // ════════════════════════════════
         // PEDIDO DE MÚSICA
         // ════════════════════════════════
+        function updateRequestStatus(id, message = '') {
+            const status = document.getElementById(id);
+            status.hidden = !message;
+            status.textContent = message;
+        }
+
         function openYoutubeRequest() {
-            if (!currentUser) { alert('Faça login primeiro!'); return; }
-            if (!currentRoomCode) { alert('Entre em uma sala para pedir uma música.'); return; }
-            const overlay = document.getElementById('youtubeRequestOverlay');
-            overlay.style.display = 'flex'; overlay.style.opacity = '1';
-            const input = document.getElementById('youtubeRequestTitle');
-            input.value = document.getElementById('mobileSearch')?.value.trim() || '';
-            input.focus();
+            if (!currentUser || !currentRoomCode) {
+                triggernotification('Entre na sua conta e na sala para pedir uma música.');
+                return;
+            }
+            const dialog = document.getElementById('youtubeRequestOverlay');
+            document.getElementById('youtubeRequestTitle').value = document.getElementById('mobileSearch').value.trim();
+            updateRequestStatus('djRequestStatus');
+            if (!dialog.open) dialog.showModal();
         }
 
         function closeYoutubeRequest() {
-            const overlay = document.getElementById('youtubeRequestOverlay');
-            overlay.style.display = 'none';
+            document.getElementById('youtubeRequestOverlay').close();
         }
 
         async function submitYoutubeRequest() {
             if (!currentUser || !currentRoomCode) return;
+            const dialog = document.getElementById('youtubeRequestOverlay');
+            const submit = document.getElementById('submitDjRequest');
+            if (submit.disabled) return;
             const enteredTitle = document.getElementById('youtubeRequestTitle').value.trim();
-            if (enteredTitle.length < 2) { alert('Descreva qual música você procura.'); return; }
-            if (!(await ensureRoomPresence())) { alert('Ainda estamos conectando você à sala. Tente novamente em alguns segundos.'); return; }
-            const submitButton = document.querySelector('#youtubeRequestOverlay .btn-confirm');
-            submitButton.disabled = true;
-            submitButton.textContent = 'ENVIANDO…';
+            if (enteredTitle.length < 2) {
+                updateRequestStatus('djRequestStatus', 'Digite o nome da música, um artista ou um trecho.');
+                return;
+            }
+            const room = currentRoomCode;
+            const user = currentUser;
+            submit.disabled = true;
+            submit.textContent = 'Enviando…';
+            updateRequestStatus('djRequestStatus');
             try {
-                await db.ref(`salas/${currentRoomCode}/pedidos`).push().set({
+                if (!(await ensureRoomPresence())) {
+                    updateRequestStatus('djRequestStatus', 'Aguarde a conexão com a sala e tente novamente.');
+                    return;
+                }
+                if (!dialog.open || currentRoomCode !== room || currentUser?.uid !== user.uid) return;
+                await db.ref(`salas/${room}/pedidos`).push().set({
                     kind: 'song_search', id: 'song_search', query: enteredTitle.slice(0, 120),
-                    singer: currentUser.displayName || currentUser.email?.split('@')[0] || 'Participante',
-                    singerUid: currentUser.uid, processed: false,
+                    singer: user.displayName || user.email?.split('@')[0] || 'Participante',
+                    singerUid: user.uid, processed: false,
                     timestamp: firebase.database.ServerValue.TIMESTAMP
                 });
                 closeYoutubeRequest();
-                alert('Pedido enviado ao DJ. Ele vai procurar a música no catálogo.');
+                triggernotification('Pedido enviado ao DJ.');
             } catch (error) {
-                alert('Não foi possível enviar o pedido: ' + error.message);
+                updateRequestStatus('djRequestStatus', 'Não foi possível enviar. Confira sua conexão e tente novamente.');
             } finally {
-                submitButton.disabled = false;
-                submitButton.textContent = 'ENVIAR AO DJ';
+                submit.disabled = false;
+                submit.textContent = 'Enviar ao DJ';
             }
         }
 
         function requestSong(id, title, artist) {
-            console.log("🖱️ Clique em pedir música:", title);
-            if (!currentUser) { alert('Faça login primeiro!'); return; }
-            if (!currentRoomCode) { alert('Erro: Sala não identificada.'); return; }
-
+            if (!currentUser || !currentRoomCode) {
+                triggernotification('Entre na sua conta e na sala para pedir uma música.');
+                return;
+            }
             pendingRequest = { id, title, artist };
-
-            const overlay = document.getElementById('nameModalOverlay');
-            const modal = overlay.querySelector('.mobile-modal');
-            const input = document.getElementById('modalSingerName');
-
-            // Força reset de estilos para garantir visibilidade
-            overlay.style.display = 'flex';
-            overlay.style.opacity = '1';
-            overlay.style.pointerEvents = 'all';
-            modal.style.display = 'block';
-            modal.style.transform = 'scale(1) translateY(0)';
-            modal.style.opacity = '1';
-
-            SingerSelection.mount(document.getElementById('activeUsersChips'), input, activeUsers, currentUser);
-
-            setTimeout(() => input.focus(), 100);
+            const dialog = document.getElementById('nameModalOverlay');
+            document.getElementById('songRequestTitle').textContent = title;
+            document.getElementById('songRequestArtist').textContent = artist;
+            updateRequestStatus('songRequestStatus');
+            SingerSelection.mount(document.getElementById('activeUsersChips'), document.getElementById('modalSingerName'), activeUsers, currentUser);
+            if (!dialog.open) dialog.showModal();
         }
 
         function closeNameModal() {
-            const overlay = document.getElementById('nameModalOverlay');
-            overlay.style.opacity = '0';
-            overlay.querySelector('.mobile-modal').style.transform = 'scale(0.9) translateY(20px)';
             pendingRequest = null;
-            setTimeout(() => {
-                if (!pendingRequest) overlay.style.display = 'none';
-            }, 350);
+            document.getElementById('nameModalOverlay').close();
         }
+
+        document.getElementById('nameModalOverlay').addEventListener('cancel', () => {
+            pendingRequest = null;
+        });
 
         let sendingSongRequest = false;
         const waitingSongRequests = new Map();
@@ -1848,7 +1849,7 @@
             if (sendingSongRequest || !currentUser || !pendingRequest || !currentRoomCode) return;
             const selection = SingerSelection.current();
             if (!selection.singer) {
-                alert('Selecione pelo menos uma pessoa para cantar.');
+                updateRequestStatus('songRequestStatus', 'Selecione pelo menos uma pessoa para cantar.');
                 return;
             }
             const request = pendingRequest;
@@ -1863,11 +1864,12 @@
             const submit = document.getElementById('confirmSongRequest');
             sendingSongRequest = true;
             submit.disabled = true;
-            submit.textContent = 'ENVIANDO…';
+            submit.textContent = 'Enviando…';
+            updateRequestStatus('songRequestStatus');
 
             try {
                 if (!(await ensureRoomPresence())) {
-                    alert('Ainda estamos conectando você à sala. Aguarde alguns segundos e tente novamente.');
+                    updateRequestStatus('songRequestStatus', 'Aguarde a conexão com a sala e tente novamente.');
                     return;
                 }
                 if (pendingRequest !== request || currentRoomCode !== room || currentUser?.uid !== uid) return;
@@ -1887,11 +1889,11 @@
                 watchSongRequest(reference, room, uid, request, selection.singer, requestIdentity);
             } catch (error) {
                 console.warn('Falha no envio do pedido:', error);
-                alert('Não foi possível enviar o pedido. Confira sua conexão e tente novamente.');
+                updateRequestStatus('songRequestStatus', 'Não foi possível enviar. Confira sua conexão e tente novamente.');
             } finally {
                 sendingSongRequest = false;
                 submit.disabled = false;
-                submit.textContent = 'PEDIR! 🎵';
+                submit.textContent = 'Pedir música';
             }
         }
 
@@ -1937,6 +1939,16 @@
         // ════════════════════════════════
         // SEARCH & SHUFFLE
         // ════════════════════════════════
+        document.getElementById('catalogAll').onclick = () => setCatalogView(false);
+        document.getElementById('catalogNew').onclick = () => setCatalogView(true);
+
+        function setCatalogView(recent) {
+            showRecentCatalog = recent;
+            randomSelection = null;
+            activeAlphaFilter = null;
+            refreshCatalogView();
+        }
+
         document.getElementById('mobileSearch').addEventListener('input', () => {
             randomSelection = null;
             activeAlphaFilter = null;
@@ -1962,6 +1974,7 @@
                 const other = i + Math.floor(Math.random() * (shuffled.length - i));
                 [shuffled[i], shuffled[other]] = [shuffled[other], shuffled[i]];
             }
+            showRecentCatalog = false;
             randomSelection = shuffled.slice(0, count);
             if (activeTab === 'catalog') refreshCatalogView();
             else switchTab('catalog', document.getElementById('singerCatalogTab'));
@@ -2898,7 +2911,7 @@
             activeSource = source;
             currentPage = page;
             const start = page * PAGE_SIZE;
-            render(source.slice(start, start + PAGE_SIZE), !randomSelection);
+            render(source.slice(start, start + PAGE_SIZE), !randomSelection && !showRecentCatalog);
             updatePaginationBar(source.length);
             if (scroll) document.getElementById('mobileList').scrollIntoView({ block: 'start' });
         }
@@ -2943,13 +2956,18 @@
         }
 
         function catalogResults(term, letter) {
-            return catalog.filter(song =>
+            const source = showRecentCatalog ? recentCatalog : catalog;
+            return source.filter(song =>
                 (!letter || catalogLetter(song) === letter)
                 && (term.length < 2 || [song.title, song.artist, song.lyrics, song.id].some(value => normalizeStr(value).includes(term)))
             );
         }
 
         function refreshCatalogView() {
+            document.getElementById('catalogAll').setAttribute('aria-pressed', String(!showRecentCatalog));
+            document.getElementById('catalogNew').setAttribute('aria-pressed', String(showRecentCatalog));
+            document.getElementById('catalogOrderLabel').hidden = showRecentCatalog;
+            document.getElementById('alphaRulerContainer').hidden = showRecentCatalog || !catalog.length;
             if (!catalogLoaded) return;
             const term = normalizeStr(document.getElementById('mobileSearch').value.trim());
             const results = randomSelection || catalogResults(term, activeAlphaFilter);

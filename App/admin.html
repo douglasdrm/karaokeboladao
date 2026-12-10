@@ -1151,6 +1151,7 @@
                 artista: "NOVO ARTISTA",
                 titulo: "NOVA MÚSICA",
                 codigo: "00000",
+                addedAt: Date.now(),
                 estilo: "Pop",
                 idioma: "BRA",
                 inicioletra: "",
@@ -1172,6 +1173,21 @@
             }).catch(err => console.error("Erro ao salvar mestre:", err));
         }
 
+        function stampImportedSongs(songs, registerNew = fullCatalog.length > 0) {
+            const code = song => String(song.codigo ?? '').trim().padStart(5, '0');
+            const previousSongs = new Map(fullCatalog.map(song => [code(song), song]));
+            const addedAt = Date.now();
+
+            return songs.map(song => {
+                const id = code(song);
+                const previous = previousSongs.get(id);
+                if (previous?.addedAt > 0) return { ...song, addedAt: previous.addedAt };
+                if (Number.isFinite(song.addedAt) && song.addedAt > 0) return song;
+                if (previous || !registerNew || id === '00000') return song;
+                return { ...song, addedAt };
+            });
+        }
+
         // Importa um songs_atualizado.json e publica direto no Firebase
         window.importarCatalogoJSON = () => {
             const input = document.createElement('input');
@@ -1187,7 +1203,7 @@
                             return;
                         }
                         // Injeta no escopo correto do admin
-                        fullCatalog = json.musicas;
+                        fullCatalog = stampImportedSongs(json.musicas);
                         filteredCatalog = [...fullCatalog];
                         renderCatalog();
                         alert(`✅ ${fullCatalog.length} músicas carregadas!\n\nClicando OK, o sistema vai PUBLICAR tudo no site automaticamente.\nAguarde o aviso de conclusão.`);
@@ -1281,7 +1297,8 @@
             });
 
             if (confirm(`Deseja adicionar ${newSongs.length} músicas ao catálogo?`)) {
-                fullCatalog = [...newSongs, ...fullCatalog];
+                const imported = stampImportedSongs(newSongs, true);
+                fullCatalog = [...imported, ...fullCatalog];
                 filteredCatalog = [...fullCatalog];
                 saveMasterCatalog();
                 renderCatalog();

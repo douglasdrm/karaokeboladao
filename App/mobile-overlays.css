@@ -235,3 +235,111 @@ body.mobile-body .queue-indicator {
     body.mobile-body #nowPlayingBar .message-row { flex-direction: column; }
     body.mobile-body #btnSendMobileMsg { width: 100%; }
 }
+
+
+/* Pedidos de música e recados compartilham a mesma janela e os mesmos controles. */
+.singer-flow-dialog {
+    box-sizing: border-box;
+    width: min(480px, calc(100% - 28px));
+    max-height: 86dvh;
+    padding: clamp(18px, 5vw, 26px);
+    overflow: auto;
+    border: 1px solid #604375;
+    border-radius: 22px;
+    background: linear-gradient(155deg, var(--mobile-sheet-raised), var(--mobile-sheet));
+    color: var(--mobile-copy);
+    box-shadow: 0 20px 70px #0009;
+    font: .9rem/1.45 var(--font-family-interface, 'Inter', sans-serif);
+}
+.singer-flow-dialog::backdrop {
+    background: var(--color-bg-scrim, rgba(6, 3, 10, .78));
+    backdrop-filter: blur(8px);
+}
+.singer-flow-dialog h2 { margin: 0; font-size: clamp(1.23rem, 4.8vw, 1.55rem); line-height: 1.2; }
+.singer-flow-dialog > p { margin: 8px 0 16px; color: var(--kp-text-soft, #ded5e7); }
+.singer-flow-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.singer-flow-card, .singer-flow-status {
+    box-sizing: border-box;
+    margin: 14px 0;
+    padding: 12px 14px;
+    border: 1px solid #715286;
+    border-radius: 13px;
+    background: #281a35;
+    overflow-wrap: anywhere;
+}
+.singer-flow-dialog #surpriseSongBox.singer-flow-card { margin: 14px 0 !important; padding: 12px 14px !important; }
+.singer-flow-card strong { display: block; font-size: 1rem; }
+.singer-flow-card p { margin: 4px 0 0; color: var(--kp-text-soft, #ded5e7); }
+.singer-flow-card small { display: block; margin-top: 8px; color: var(--kp-text-soft, #ded5e7); }
+.singer-flow-field { display: grid; gap: 6px; }
+.singer-flow-dialog input:not([type="checkbox"]) {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #715286;
+    border-radius: 11px;
+    background: var(--mobile-sheet);
+    color: var(--mobile-copy);
+    font: inherit;
+}
+.singer-flow-dialog .active-users-list {
+    display: grid;
+    justify-content: stretch !important;
+    gap: 9px;
+    max-height: 35dvh !important;
+    padding: 2px !important;
+    margin: 12px 0 !important;
+}
+.singer-flow-dialog .active-users-list > p { margin: 0; }
+.singer-flow-dialog .active-users-list .user-chip {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    white-space: normal;
+    text-align: left;
+}
+.singer-selection-summary { display: block; font-weight: 700; color: var(--kp-text-soft, #ded5e7); }
+.singer-selection-summary:empty { display: none; }
+.singer-flow-actions { display: flex; gap: 9px; margin-top: 14px; }
+.singer-flow-actions > .singer-flow-button { flex: 1 1 0; }
+body.mobile-body .singer-flow-dialog .singer-flow-button {
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid #715286 !important;
+    border-radius: 11px !important;
+    background: #2a1c38 !important;
+    color: var(--mobile-copy) !important;
+    font: 750 .83rem/1.15 var(--font-family-interface, 'Inter', sans-serif);
+    cursor: pointer;
+}
+body.mobile-body .singer-flow-dialog .singer-flow-primary {
+    border-color: var(--mobile-yellow) !important;
+    background: var(--mobile-yellow) !important;
+    color: #180b00 !important;
+}
+body.mobile-body .singer-flow-dialog .singer-flow-extra {
+    width: 100%;
+    margin-top: 8px;
+    border-color: transparent !important;
+    background: transparent !important;
+}
+.singer-flow-dialog .singer-flow-button[hidden],
+.singer-flow-status[hidden] { display: none; }
+.singer-flow-status { min-height: 0; font-size: .84rem; }
+.singer-flow-status[data-state="rejected"] { border-color: var(--color-state-danger, #ff6475); }
+.singer-voice-dialog .voice-recorder-body { text-align: left; }
+.singer-voice-dialog .voice-recorder-ui { border-radius: 13px; }
+.singer-voice-dialog .voice-recorder-body audio { display: block; width: 100%; }
+.singer-voice-dialog .voice-recorder-body audio[hidden] { display: none; }
+@media (max-width: 520px) {
+    .singer-flow-dialog {
+        inset: auto 0 0;
+        margin: 0;
+        width: 100%;
+        max-width: none;
+        padding-bottom: max(20px, env(safe-area-inset-bottom));
+        border-radius: 22px 22px 0 0;
+    }
+}
