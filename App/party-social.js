@@ -17,7 +17,7 @@
    return panel.querySelector('.host-interaction-actions');
   }
   let shell=api.mount().querySelector('.interaction-section');
-  if(!shell){shell=el('section',undefined,'interaction-section');shell.setAttribute('aria-label','Interação');shell.append(el('h2','INTERAÇÃO'),el('div',undefined,'interaction-track'));api.mount().prepend(shell);}
+  if(!shell){shell=el('section',undefined,'interaction-section');shell.setAttribute('aria-label','Interação');shell.append(el('h2','INTERAÇÃO'),el('div',undefined,'interaction-track'));const header=api.mount().querySelector('.singer-header');if(header)header.after(shell);else api.mount().prepend(shell);}
   return shell.querySelector('.interaction-track');
  }
  function modal(title,onClose){
@@ -57,7 +57,17 @@
    inviteCard=hostCard(box,'megaphone','Chamadas para cantar',body=>inviteContent(api,body));
   }else{
    const rankingButton=button('Participação na festa',()=>{const {body}=modal('🏆 Participação na festa');rankingContent(body,()=>rows);body.append(el('p','Solo +10 · dupla +8 por pessoa · grupo +6 por pessoa. Desafio concluído +10 extra; desafio lançado +5. Convite confirmado +5. Cada voto recebido +2. Recado aprovado pelo DJ +3.','challenge-muted'),el('p','Somente participantes com login. Não há pontos por apresentações puladas nem voto na própria formação.','challenge-muted'));});decorate(rankingButton,'trophy','Participação');box.append(rankingButton);
-   const audioButton=button('Enviar recado de áudio',()=>record(api));decorate(audioButton,'audio','Recado de áudio');box.append(audioButton);
+   const audioButton = button('Mandar áudio', () => record(api));
+   if (api.audioMount) {
+    audioButton.className = 'singer-action';
+    const icon = el('i', undefined, 'fas fa-microphone');
+    icon.setAttribute('aria-hidden', 'true');
+    audioButton.replaceChildren(icon, el('span', 'Mandar áudio'));
+    api.audioMount.append(audioButton);
+   } else {
+    decorate(audioButton, 'audio', 'Recado de áudio');
+    box.append(audioButton);
+   }
    const invites=button('Chamadas para cantar',()=>showInvites(api));decorate(invites,'megaphone','Chamadas');box.append(invites);
   }
   interactionMount(api).append(box);
