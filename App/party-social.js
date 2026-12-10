@@ -51,7 +51,7 @@
    return refresh;
   }
   let field='points';body.replaceChildren();const options=el('select');options.setAttribute('aria-label','Ranking');
-  for(const [value,title] of [['points','Pontuação geral'],['songs','Rei/Rainha do Karaokê'],['launched','Maior desafiador'],['challenges','Mais corajoso'],['groups','Parceiro de Palco'],['recruits','Recrutador'],['receivedVotes','Queridinho da Galera'],['streak','Incendiário'],['audios','Locutor da festa']]){const o=el('option',title);o.value=value;options.append(o);}
+  for(const [value,title] of [['points','Pontos de participação'],['songs','Rei/Rainha do Karaokê'],['launched','Maior desafiador'],['challenges','Mais corajoso'],['groups','Parceiro de Palco'],['recruits','Recrutador'],['receivedVotes','Queridinho da Galera'],['streak','Incendiário'],['audios','Locutor da festa']]){const o=el('option',title);o.value=value;options.append(o);}
   const list=el('ol',undefined,'social-ranking');
   const render = () => {
    list.replaceChildren();
@@ -86,7 +86,7 @@
    audioCard=hostCard(box,'audio','Recados de áudio',body=>host.showAudio(body));audioCard.toggle.classList.add('social-audio-host');host.audioView=audioCard;
    inviteCard=hostCard(box,'megaphone','Chamadas para cantar',body=>inviteContent(api,body));
   }else{
-   const rankingButton=button('Participação na festa',()=>{const {body}=modal('🏆 Participação na festa',()=>{refreshOpenRanking=null;});refreshOpenRanking=rankingContent(body,()=>rows);body.append(el('p','Solo +10 · dupla +8 por pessoa · grupo +6 por pessoa. Desafio concluído +10 extra; desafio lançado +5. Convite confirmado +5. Cada voto recebido +2. Cinco votos ou mais na mesma apresentação dão +5. Cada apresentação seguida após a primeira dá +3. Recado aprovado pelo DJ +3.','challenge-muted'),el('p','Somente participantes com login. Não há pontos por apresentações puladas nem voto na própria formação.','challenge-muted'));});decorate(rankingButton,'trophy','Participação');box.append(rankingButton);
+   const rankingButton=button('Participação na festa',()=>{const {body}=modal('🏆 Participação na festa',()=>{refreshOpenRanking=null;});refreshOpenRanking=rankingContent(body,()=>rows);body.append(el('p','Solo +10 · dupla +8 por pessoa · grupo +6 por pessoa. Desafio concluído +10 extra; desafio lançado +5. Convite aceito +5 quando a pessoa convidada cantar. Cada voto recebido +2. Cinco votos ou mais na mesma apresentação dão +5. Cada apresentação seguida após a primeira dá +3. Recado reproduzido até o fim +3.','challenge-muted'),el('p','Somente participantes com login. Não há pontos por apresentações puladas nem voto na própria formação.','challenge-muted'));});decorate(rankingButton,'trophy','Participação');box.append(rankingButton);
    const audioButton = button('Mandar áudio', () => record(api));
    if (api.audioMount) {
     audioButton.className = 'singer-action';
@@ -256,7 +256,11 @@
      }else{
       const invite=Object.hasOwn(all,req.inviteId)?all[req.inviteId]:null;
       if(invite?.targetUid===req.singerUid&&invite.status==='pending'){ok=true;message=req.accept?'Convite aceito! Escolha uma música no catálogo.':'Convite encerrado.';changes['socialInvites/'+req.inviteId+'/status']=req.accept?'accepted':'declined';
-       if(req.accept)activity={type:'recruit',uid:invite.uid,name:invite.name,targetUid:invite.targetUid};
+       if (req.accept) {
+        const acceptedAt = Date.now();
+        changes['socialInvites/'+req.inviteId+'/acceptedAt'] = acceptedAt;
+        activity = { type: 'invite-accepted', uid: invite.uid, name: invite.name, targetUid: invite.targetUid, acceptedAt };
+       }
       }
      }
     }
@@ -271,7 +275,6 @@
    const changes={['pedidos/'+key]:null,['audioReceipts/'+key]:{ok,status,message,at:Date.now()}};
    if(ok)changes['audioClips/'+key]={uid:req.singerUid,name:name(member),photo:member.photo||'',audio:req.audio,duration:req.duration,status:automatic?'approved':'pending',at:req.timestamp};
    await base.update(changes);
-   if(ok&&automatic)root.PartyHost?.activity('audio_'+key,{type:'audio',uid:req.singerUid,name:name(member)});
   }).catch(e=>console.warn('Recado pendente:',e));},
   showAudio(target){
    const body=target||modal('🎙 Recados da festa').body;
@@ -286,7 +289,6 @@
        [`audioClips/${id}/status`]: 'approved',
        [`audioReceipts/${id}`]: { ok: true, status: 'approved', message: 'Recado aprovado pelo DJ.', at: Date.now() }
       });
-      root.PartyHost?.activity('audio_'+id,{type:'audio',uid:c.uid,name:c.name});
      }));
      else card.append(button('Reproduzir',()=>{if(api.busy()||active)throw Error('Aguarde o intervalo.');this.play(c,id,false);}));
      card.append(button('Descartar', () => api.db.ref(`salas/${room}`).update({
@@ -310,7 +312,19 @@
    const audio=new Audio(clip.audio),token={audio,proceed,timer:null,transition,overlay:this.showPlayback(clip)};active=token;audio.volume=.8;
    const clipRef=id?api.db.ref(`salas/${room}/audioClips/${id}`):null;
    token.clipRef=clipRef;token.consume=!!id;
-   const finish=()=>{if(active!==token)return;if(id){delete clips[id];clipRef.remove().catch(console.warn);}this.stopAudio(true);};
+   const finish = () => {
+    if (active !== token) return;
+    if (id && clip.status === 'approved') {
+     token.consume = false;
+     delete clips[id];
+     root.PartyHost?.activity('audio_'+id, { type: 'audio-played', uid: clip.uid, name: clip.name });
+     clipRef.parent.parent.update({
+      [`audioClips/${id}`]: null,
+      [`audioReceipts/${id}`]: { ok: true, status: 'played', message: 'Seu recado tocou na festa.', at: Date.now() }
+     }).catch(console.warn);
+    }
+    this.stopAudio(true);
+   };
    const failed = () => {
     if (active !== token) return;
     token.consume = false;
@@ -324,7 +338,11 @@
     }
     this.stopAudio(true);
    };
-   audio.onended=finish;audio.onerror=failed;token.timer=setTimeout(finish,(AUDIO_MAX_SECONDS+1)*1000);
+   audio.onended = finish;
+   audio.onerror = failed;
+   token.timer = setTimeout(() => {
+    if (active === token) this.stopAudio(true);
+   }, (AUDIO_MAX_SECONDS + 1) * 1000);
    if(id)delete clips[id];
    audio.play().catch(failed);
   },

@@ -43,12 +43,12 @@
     let displayedPartyRanking = '';
     let rankingRefreshTimer = null;
     const PARTY_RANKING_CATEGORIES = [
-        ['points', 'Pontuação geral', 'fa-star', 'pts'],
+        ['points', 'Participação na festa', 'fa-star', 'pts'],
         ['songs', 'Rei/Rainha do Karaokê', 'fa-microphone', 'músicas'],
         ['launched', 'Maior desafiador', 'fa-fire', 'desafios'],
         ['challenges', 'Mais corajoso', 'fa-shield-halved', 'concluídos'],
         ['groups', 'Parceiro de palco', 'fa-people-group', 'grupos'],
-        ['recruits', 'Recrutador', 'fa-bullhorn', 'convites'],
+        ['recruits', 'Recrutador', 'fa-bullhorn', 'recrutados'],
         ['receivedVotes', 'Queridinho da galera', 'fa-heart', 'votos'],
         ['streak', 'Incendiário', 'fa-bolt', 'sequência'],
         ['audios', 'Locutor da festa', 'fa-microphone-lines', 'recados']
@@ -2842,13 +2842,14 @@
     }
 
     function refreshPartyRankingBoard(board, model) {
-        const signature = JSON.stringify(model.map(category => category.entries));
+        const topScores = sessionRanking.slice(0, 3);
+        const signature = JSON.stringify([model.map(category => category.entries), topScores]);
         if (displayedPartyRanking === signature) return;
         displayedPartyRanking = signature;
         const [main, ...highlights] = model;
         const heading = document.createElement('header'); heading.className = 'party-ranking-board-heading';
         const eyebrow = document.createElement('span'); eyebrow.textContent = 'PLACAR DA FESTA';
-        const title = document.createElement('h2'); title.textContent = 'Pontuação geral';
+        const title = document.createElement('h2'); title.textContent = 'Participação na festa';
         heading.append(eyebrow, title);
         const podium = document.createElement('ol'); podium.className = 'party-ranking-podium';
         if (!main.entries.length) {
@@ -2871,7 +2872,32 @@
             card.classList.toggle('is-empty', !category.entries.length);
             card.append(icon, label, leader, value); grid.append(card);
         });
-        board.replaceChildren(heading, podium, subtitle, grid);
+        const ladders = document.createElement('div');
+        ladders.className = 'party-ranking-ladders';
+        const scoresHeading = document.createElement('h3');
+        scoresHeading.id = 'party-scores-heading';
+        scoresHeading.textContent = 'Melhores notas da noite';
+        const scores = document.createElement('ol');
+        scores.className = 'party-ranking-podium';
+        scores.setAttribute('aria-labelledby', scoresHeading.id);
+        if (!topScores.length) {
+            const empty = document.createElement('li');
+            empty.className = 'is-empty';
+            empty.textContent = 'Sem notas registradas';
+            scores.append(empty);
+        } else topScores.forEach((entry, index) => {
+            const row = document.createElement('li');
+            const position = document.createElement('b'); position.textContent = `${index + 1}º`;
+            const label = document.createElement('div'); label.className = 'party-ranking-score-label';
+            const name = document.createElement('strong'); name.textContent = entry.singer;
+            const title = document.createElement('small'); title.textContent = entry.title;
+            const value = document.createElement('span'); value.textContent = `${entry.score}/100`;
+            label.append(name, title);
+            row.append(position, label, value);
+            scores.append(row);
+        });
+        ladders.append(podium, scoresHeading, scores);
+        board.replaceChildren(heading, ladders, subtitle, grid);
     }
 
     function showPartyRankingCarousel(onComplete, options = {}) {
@@ -3448,9 +3474,8 @@
         maxVolume = 0;
         console.log("📊 [SCORE] Nota calculada:", finalScore, "| Cantor:", singer, "| Origem:", scoreMeta);
 
-        // Salva pontuação no ranking da noite
-        if (queue[0]) {
-            updateDJStats(queue[0], finalScore);
+        if (queue[0]) updateDJStats(queue[0], finalScore);
+        if (queue[0] && scoreEnabled) {
             sessionRanking.push({
                 singer: singer,
                 title: queue[0].title,
@@ -3870,7 +3895,7 @@
         panel.replaceChildren();
 
         const eyebrow = document.createElement('span'); eyebrow.className = 'ambient-rank-eyebrow'; eyebrow.textContent = 'PLACAR DA FESTA';
-        const heading = document.createElement('h2'); heading.textContent = 'Pontuação geral';
+        const heading = document.createElement('h2'); heading.textContent = 'Participação na festa';
         const podium = document.createElement('ol'); podium.className = 'ambient-rank-podium';
         if (!main.entries.length) {
             const empty = document.createElement('li'); empty.className = 'is-empty'; empty.textContent = 'A festa está só começando'; podium.append(empty);
@@ -5014,7 +5039,7 @@
         });
 
         board.innerHTML = `
-            <h2 class="ranking-title">🏆 Melhores da Noite</h2>
+            <h2 class="ranking-title">Melhores notas da noite</h2>
             <div class="ranking-list">
                 ${itemsHtml}
             </div>

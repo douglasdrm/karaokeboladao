@@ -68,3 +68,43 @@ body.mobile-body .social-dialog .voice-recorder-status{display:flex;align-items:
 .ranking-ticker-card-title,.ranking-ticker-card-title i{font-size:11px}
 .ranking-ticker-leader{font-size:14px}
 .ranking-ticker-value{font-size:11px}
+
+
+.party-ranking-ladders {
+    grid-area: podium;
+    align-self: start;
+    display: grid;
+    gap: clamp(6px, 1vh, 12px);
+    min-width: 0;
+}
+.party-ranking-ladders > h3 {
+    margin: 4px 0 0;
+    color: var(--kp-text-soft, #e3d6eb);
+    font: 750 clamp(12px, 1.3vw, 18px)/1.2 system-ui, sans-serif;
+}
+.party-ranking-ladders .party-ranking-podium { gap: 6px; }
+.party-ranking-ladders .party-ranking-podium li {
+    min-height: clamp(38px, 6vh, 56px);
+    grid-template-columns: clamp(20px, 3vw, 38px) minmax(0, 1fr) auto;
+    grid-template-rows: 1fr;
+}
+.party-ranking-ladders .party-ranking-podium .is-empty { grid-template-columns: minmax(0, 1fr); }
+.party-ranking-ladders .party-ranking-podium li > span { grid-column: auto; }
+.party-ranking-score-label { min-width: 0; }
+.party-ranking-score-label strong, .party-ranking-score-label small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.party-ranking-score-label small {
+    color: var(--kp-text-soft, #ded5e7);
+    font-size: clamp(9px, .8vw, 13px);
+}
+@media (min-aspect-ratio: 4/3) and (max-width: 1100px) {
+    #player .party-ranking-board:has(.party-ranking-ladders) {
+        grid-template-columns: minmax(0, .85fr) minmax(0, 1.35fr);
+        grid-template-areas: 'heading subtitle' 'podium highlights';
+    }
+    #player .party-ranking-ladders .party-ranking-podium { grid-template-columns: 1fr; }
+}
