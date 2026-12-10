@@ -432,9 +432,16 @@
         }
     }
 
-    async function publishQueue() {
+    async function publishQueue(requestKey) {
         renderQueue();
-        if (roomRef) await roomRef.child('queue_v13').set(JSON.stringify(queue));
+        if (roomRef) {
+            const payload = JSON.stringify(queue);
+            if (requestKey) {
+                await roomRef.update({ queue_v13: payload, [`pedidos/${requestKey}/processed`]: true });
+            } else {
+                await roomRef.child('queue_v13').set(payload);
+            }
+        }
         saveSession();
     }
 
@@ -455,11 +462,12 @@
     }
 
     async function enqueue(song, singer, playNext = false, extra = {}) {
-        const entry = { ...song, ...extra, singer: String(singer || 'Convidado').trim().toUpperCase(), time: Number(extra.time) || Date.now() };
+        const { confirmRequest, ...details } = extra;
+        const entry = { ...song, ...details, singer: String(singer || 'Convidado').trim().toUpperCase(), time: Number(extra.time) || Date.now() };
         const wasEmpty = queue.length === 0;
         if (playNext && currentSongId) queue.splice(1, 0, entry);
         else { queue.push(entry); rebalanceQueue(); }
-        await publishQueue();
+        await publishQueue(confirmRequest ? details.requestKey : undefined);
         if (wasEmpty && !currentSongId) playCurrent();
     }
 
@@ -805,24 +813,46 @@
 
     async function handleRequest(snapshot) {
         const request = snapshot.val() || {};
-        if (request.processed || request.kind) return;
-        if (processedRequestKeys.has(snapshot.key) || queue.some(item => item.requestKey === snapshot.key)) return;
+        if (request.processed) return;
+        if (request.kind === 'social' && request.action === 'audio') {
+            await snapshot.ref.parent.parent.update({
+                [`pedidos/${snapshot.key}`]: null,
+                [`audioReceipts/${snapshot.key}`]: {
+                    ok: false,
+                    status: 'rejected',
+                    message: 'Recados de áudio estão disponíveis nas festas com Cabine PC.',
+                    at: Date.now()
+                }
+            });
+            return;
+        }
+        if (request.kind) return;
+        if (processedRequestKeys.has(snapshot.key) || queue.some(item => item.requestKey === snapshot.key)) {
+            await publishQueue(snapshot.key);
+            return;
+        }
         if (request.source === 'youtube') {
             console.warn('Pedido direto do YouTube ignorado: somente o DJ pode adicionar vídeos.');
             snapshot.ref.remove().catch(() => {});
             return;
         }
         const song = catalog.find(item => item.id === String(request.id || '').padStart(5, '0'));
-        if (!song || !request.singer) return;
+        if (!song || !request.singer) {
+            await snapshot.ref.update({
+                processed: true,
+                rejected: 'Esta música não está disponível no catálogo da cabine.'
+            });
+            return;
+        }
         await enqueue(song, request.singer, false, {
             singerUid: request.singerUid || null,
             requesterUid: request.requesterUid || request.singerUid || null,
             requestKey: snapshot.key,
+            confirmRequest: true,
             time: Number(request.timestamp) || Date.now()
         });
         processedRequestKeys.add(snapshot.key);
         saveSession();
-        snapshot.ref.update({ processed: true }).catch(() => {});
     }
 
     function stopRoomListeners() {

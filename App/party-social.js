@@ -83,16 +83,49 @@
    if(i.targetUid===uid&&i.status==='pending')card.append(button('Eu vou cantar!',()=>command(api,'inviteReply',{inviteId:id,accept:true})),button('Agora não',()=>command(api,'inviteReply',{inviteId:id,accept:false})));list.append(card);
   }});d.addEventListener('close',()=>ref.off());
  }
+ let lastAudioRequest = null;
  async function record(api){
   const user=api.user(),room=api.room();if(!user||!room)throw Error('Entre na sua conta e na sala.');
+  if (api.roomMode?.() === 'tv-standalone') {
+   throw Error('Recados de áudio estão disponíveis nas festas com Cabine PC.');
+  }
   if(root.ensureRoomPresence&&!(await root.ensureRoomPresence()))throw Error('Ainda estamos conectando você à sala. Tente novamente em alguns segundos.');
   if(!navigator.mediaDevices?.getUserMedia||!root.MediaRecorder)throw Error('Este navegador não oferece gravação de áudio. Use um navegador atualizado.');
   const states=Object.freeze({IDLE:'IDLE',RECORDING:'RECORDING',PAUSED:'PAUSED',PREVIEW:'PREVIEW'});
   let state=states.IDLE,stream,recorder,clock,blob,url,closed=false,starting=false,duration=0,recordedMs=0,segmentStarted=0,chunks=[];
   const release=()=>{clearInterval(clock);stream?.getTracks().forEach(t=>t.stop());stream=null;};
-  const {d,body}=modal('🎙 Recado para a festa',()=>{closed=true;if(['recording','paused'].includes(recorder?.state))recorder.stop();release();if(url)URL.revokeObjectURL(url);});
+  let stopReceipt = () => {};
+  const {d,body}=modal('🎙 Recado para a festa',()=>{closed=true;stopReceipt();if(['recording','paused'].includes(recorder?.state))recorder.stop();release();if(url)URL.revokeObjectURL(url);});
   body.classList.add('voice-recorder-body');
   const status=el('p','', 'voice-recorder-status');status.hidden=true;
+  const receiptStatus = el('p', '', 'voice-recorder-status');
+  receiptStatus.setAttribute('role', 'status');
+  receiptStatus.hidden = true;
+
+  function watchAudioReceipt(key) {
+   stopReceipt();
+   receiptStatus.hidden = false;
+   receiptStatus.textContent = 'Recado enviado. Aguardando a cabine.';
+   const reference = api.db.ref(`salas/${room}/audioReceipts/${key}`);
+   const onReceipt = snapshot => {
+    if (api.room() !== room || api.user()?.uid !== user.uid) { stopReceipt(); return; }
+    const receipt = snapshot.val();
+    if (!receipt) return;
+    clearTimeout(timer);
+    receiptStatus.textContent = receipt.message || 'A cabine respondeu ao recado.';
+   };
+   const timer = setTimeout(() => {
+    receiptStatus.textContent = 'A cabine ainda não confirmou o recado. Aguarde antes de enviar novamente.';
+   }, 25000);
+   stopReceipt = () => {
+    clearTimeout(timer);
+    reference.off('value', onReceipt);
+   };
+   reference.on('value', onReceipt, () => {
+    stopReceipt();
+    receiptStatus.textContent = 'Não foi possível consultar o status do recado.';
+   });
+  }
   const recorderUi=el('div',undefined,'voice-recorder-ui'),time=el('span','0:00','voice-recorder-time'),wave=el('div',undefined,'voice-recorder-wave');
   for(let i=0;i<22;i++)wave.append(el('i'));
   recorderUi.append(time,wave);recorderUi.hidden=true;
@@ -138,12 +171,22 @@
    const captured=blob,capturedDuration=duration;discard.disabled=true;send.disabled=true;
    try{
     const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('Falha ao ler a gravação.'));r.readAsDataURL(captured);});if(!SocialCore.validAudio({audio:data,duration:capturedDuration}))throw Error('Gravação muito grande ou incompatível. Tente novamente.');
-    const pending=api.db.ref(`salas/${room}/pedidos`).push();await pending.set({kind:'social',action:'audio',id:'audio',singer:name(user),singerUid:user.uid,processed:false,timestamp:firebase.database.ServerValue.TIMESTAMP,audio:data,duration:capturedDuration});setState(states.IDLE);
-    const ack=api.db.ref(`salas/${room}/audioReceipts/${pending.key}`),unsubscribe=()=>ack.off();ack.on('value',s=>{if(s.exists())unsubscribe();});d.addEventListener('close',unsubscribe,{once:true});
+    if (closed || api.room() !== room || api.user()?.uid !== user.uid) return;
+    const pending = api.db.ref(`salas/${room}/pedidos`).push();
+    await pending.set({kind:'social',action:'audio',id:'audio',singer:name(user),singerUid:user.uid,processed:false,timestamp:firebase.database.ServerValue.TIMESTAMP,audio:data,duration:capturedDuration});
+    lastAudioRequest = { room, uid: user.uid, key: pending.key };
+    if (closed) return;
+    setState(states.IDLE);
+    watchAudioReceipt(pending.key);
    }finally{discard.disabled=false;send.disabled=false;}
   }
-  body.append(status,recorderUi,preview,controls);setState(states.IDLE);
-  root.addEventListener('pagehide',()=>{closed=true;release();},{once:true});
+  body.append(status,receiptStatus,recorderUi,preview,controls);setState(states.IDLE);
+  if (lastAudioRequest?.room === room && lastAudioRequest.uid === user.uid) {
+   watchAudioReceipt(lastAudioRequest.key);
+  }
+  const onPageHide = () => d.close();
+  root.addEventListener('pagehide', onPageHide, { once: true });
+  d.addEventListener('close', () => root.removeEventListener('pagehide', onPageHide), { once: true });
  }
  let api,room=null,audioRef,challengeRef,clips={},chain=Promise.resolve(),active=null,renderAudio=null,idleTimer=null;
  const host={
@@ -171,10 +214,11 @@
    }
    const list=(await base.child('audioClips').once('value')).val()||{};
    const automatic=api.autoApproveAudio?.()===true;
-   let message=automatic?'Recado liberado! Ele tocará em um próximo intervalo.':'Recado recebido! Aguarde a aprovação do DJ.',ok=true;
+   let message=automatic?'Recado aprovado pelo DJ.':'Recado recebido! Aguarde a aprovação do DJ.',ok=true;
    if(!member||!Number.isFinite(req.timestamp)||Math.abs(Date.now()-req.timestamp)>180000||!SocialCore.validAudio(req)){ok=false;message='Recado inválido ou expirado. Grave novamente.';}
    else if(Object.keys(list).length>=20){ok=false;message='A fila de recados está cheia. Aguarde um intervalo.';}
-   const changes={['pedidos/'+key]:null,['audioReceipts/'+key]:{ok,message,at:Date.now()}};
+   const status = ok ? (automatic ? 'approved' : 'pending') : 'rejected';
+   const changes={['pedidos/'+key]:null,['audioReceipts/'+key]:{ok,status,message,at:Date.now()}};
    if(ok)changes['audioClips/'+key]={uid:req.singerUid,name:name(member),photo:member.photo||'',audio:req.audio,duration:req.duration,status:automatic?'approved':'pending',at:req.timestamp};
    await base.update(changes);
    if(ok&&automatic)root.PartyHost?.activity('audio_'+key,{type:'audio',uid:req.singerUid,name:name(member)});
@@ -187,9 +231,18 @@
     if(!entries.length)body.append(el('p','Nenhum recado aguardando.'));
     for(const [id,c] of entries){const card=el('div',undefined,'host-inline-item');card.append(el('strong',c.name),el('small',c.status==='approved'?'Aprovado · aguardando reprodução':'Aguardando aprovação'));
      card.append(button('Ouvir',()=>{if(api.busy()||active)throw Error('Aguarde o intervalo entre músicas.');this.play(c,null,false);}));
-     if(c.status!=='approved')card.append(button('Aprovar',async()=>{await api.db.ref(`salas/${room}/audioClips/${id}/status`).set('approved');root.PartyHost?.activity('audio_'+id,{type:'audio',uid:c.uid,name:c.name});}));
+     if(c.status!=='approved')card.append(button('Aprovar', async () => {
+      await api.db.ref(`salas/${room}`).update({
+       [`audioClips/${id}/status`]: 'approved',
+       [`audioReceipts/${id}`]: { ok: true, status: 'approved', message: 'Recado aprovado pelo DJ.', at: Date.now() }
+      });
+      root.PartyHost?.activity('audio_'+id,{type:'audio',uid:c.uid,name:c.name});
+     }));
      else card.append(button('Reproduzir',()=>{if(api.busy()||active)throw Error('Aguarde o intervalo.');this.play(c,id,false);}));
-     card.append(button('Descartar',()=>api.db.ref(`salas/${room}/audioClips/${id}`).remove()));body.append(card);
+     card.append(button('Descartar', () => api.db.ref(`salas/${room}`).update({
+      [`audioClips/${id}`]: null,
+      [`audioReceipts/${id}`]: { ok: false, status: 'rejected', message: 'O DJ descartou este recado.', at: Date.now() }
+     })));body.append(card);
     }
    };renderAudio=render;render();
   },
@@ -208,7 +261,19 @@
    const clipRef=id?api.db.ref(`salas/${room}/audioClips/${id}`):null;
    token.clipRef=clipRef;token.consume=!!id;
    const finish=()=>{if(active!==token)return;if(id){delete clips[id];clipRef.remove().catch(console.warn);}this.stopAudio(true);};
-   const failed=()=>{if(active!==token)return;token.consume=false;if(id){clip.status='pending';clips[id]=clip;clipRef.child('status').set('pending').catch(console.warn);}this.stopAudio(true);};
+   const failed = () => {
+    if (active !== token) return;
+    token.consume = false;
+    if (id) {
+     clip.status = 'pending';
+     clips[id] = clip;
+     clipRef.parent.parent.update({
+      [`audioClips/${id}/status`]: 'pending',
+      [`audioReceipts/${id}`]: { ok: true, status: 'pending', message: 'A cabine não conseguiu tocar o recado. O DJ pode tentar novamente.', at: Date.now() }
+     }).catch(console.warn);
+    }
+    this.stopAudio(true);
+   };
    audio.onended=finish;audio.onerror=failed;token.timer=setTimeout(finish,(AUDIO_MAX_SECONDS+1)*1000);
    if(id)delete clips[id];
    audio.play().catch(failed);

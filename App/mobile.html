@@ -69,7 +69,7 @@
     <script src="tone-control.js?v=1"></script>
     <link rel="stylesheet" href="challenges.css?v=5">
     <script src="social-core.js?v=2"></script>
-    <script src="party-social.js?v=9"></script>
+    <script src="party-social.js?v=10"></script>
     <script src="challenge-core.js?v=3"></script>
     <script src="challenges.js?v=7"></script>
     <link rel="stylesheet" href="party-social.css?v=15">
@@ -496,7 +496,7 @@
             <input type="text" id="modalSingerName" placeholder="Nome do cantor..." autocomplete="off">
             <div class="modal-buttons">
                 <button class="btn-cancel" onclick="closeNameModal()">Cancelar</button>
-                <button class="btn-confirm" onclick="confirmNameModal()">PEDIR! 🎵</button>
+                <button class="btn-confirm" id="confirmSongRequest" onclick="confirmNameModal()">PEDIR! 🎵</button>
                 <button class="challenge-btn" onclick="const chosen = pendingRequest; closeNameModal(); ChallengeMobile.compose(chosen)">🔥 DESAFIAR A GALERA</button>
             </div>
         </div>
@@ -552,7 +552,7 @@
     </div>
 
     <!-- notificação de fila / sua vez -->
-    <div class="queue-indicator" id="queueMsg">FOI PRA FILA! 🎤</div>
+    <div class="queue-indicator" id="queueMsg" role="status">FOI PRA FILA! 🎤</div>
 
     <!-- Overlay "Prepara o Gogó" -->
     <div id="voiceAlert" class="voice-alert-overlay" onclick="closeVoiceAlert()">
@@ -619,6 +619,7 @@
         let lastSongTitle = ""; // v10.1
         let currentUser = null;
         let roomPresenceReady = false;
+        let currentRoomMode = '';
         let roomPresencePromise = null;
         let firebaseConnected = false;
 
@@ -1225,6 +1226,7 @@
             // Nome do DJ na barra de status (v13)
             db.ref(`salas/${currentRoomCode}/info`).on('value', snap => {
                 const info = snap.val();
+                currentRoomMode = info?.mode || '';
                 const roomT = document.getElementById('statusRoomText');
                 if (info && roomT) {
                     roomT.innerText = `${info.name.toUpperCase()} (${currentRoomCode})`;
@@ -1562,9 +1564,11 @@
 
 
 
+        let queueMessageTimer;
         function triggernotification(msg, isSuaVez = false) {
             const el = document.getElementById('queueMsg');
-            el.innerHTML = msg;
+            clearTimeout(queueMessageTimer);
+            el.textContent = msg;
             el.style.display = 'block';
             if (isSuaVez) {
                 el.classList.add('sua-vez');
@@ -1574,7 +1578,7 @@
                 el.style.background = 'linear-gradient(90deg, #FF4FD8, #8A3FFC)';
             }
             if ('vibrate' in navigator) navigator.vibrate([200, 100, 200, 100, 400]);
-            setTimeout(() => {
+            queueMessageTimer = setTimeout(() => {
                 el.style.display = 'none';
                 el.classList.remove('sua-vez');
             }, 8000);
@@ -1796,49 +1800,94 @@
             const overlay = document.getElementById('nameModalOverlay');
             overlay.style.opacity = '0';
             overlay.querySelector('.mobile-modal').style.transform = 'scale(0.9) translateY(20px)';
-            setTimeout(() => { overlay.style.display = 'none'; pendingRequest = null; }, 350);
+            pendingRequest = null;
+            setTimeout(() => {
+                if (!pendingRequest) overlay.style.display = 'none';
+            }, 350);
         }
 
         let sendingSongRequest = false;
+        const waitingSongRequests = new Map();
         async function confirmNameModal() {
-            if (sendingSongRequest || !currentUser) return;
+            if (sendingSongRequest || !currentUser || !pendingRequest || !currentRoomCode) return;
             const selection = SingerSelection.current();
-            if (!selection.singer) { alert("Selecione pelo menos uma pessoa para cantar."); return; }
-            const name = selection.singer;
-            if (!pendingRequest) { console.error("❌ Erro: Nenhum pedido pendente."); return; }
-            if (!currentRoomCode) {
-                alert("❌ Erro: Sem código de sala. Tente escanear o QR Code novamente.");
-                console.error("❌ Erro: currentRoomCode nulo não envio.");
+            if (!selection.singer) {
+                alert('Selecione pelo menos uma pessoa para cantar.');
                 return;
             }
-            if (!(await ensureRoomPresence())) {
-                alert('Ainda estamos conectando você à sala. Aguarde alguns segundos e tente novamente.');
-                return;
-            }
-
-            console.log("📤 Enviando pedido para Firebase:", pendingRequest.title, "Cantor:", name);
-
-            const request = { ...pendingRequest };
-            sendingSongRequest = true;
-            db.ref(`salas/${currentRoomCode}/pedidos`).push({
-                id: pendingRequest.id,
-                title: pendingRequest.title,
-                artist: pendingRequest.artist,
-                singer: name,
-                singerUid: currentUser.uid, // Autor legado, mantido para as regras existentes
-                requesterUid: currentUser.uid,
-                ...selection,
-                processed: false,
-                timestamp: firebase.database.ServerValue.TIMESTAMP
-            }).then(() => {
-                console.log("✅ Pedido enviado com sucesso!");
-                triggernotification(`🎤 NA FILA, ${name.toUpperCase()}!`);
-                updateHistory(request.id, request.title, request.artist);
+            const request = pendingRequest;
+            const room = currentRoomCode;
+            const uid = currentUser.uid;
+            const requestIdentity = JSON.stringify([room, uid, request.id, selection]);
+            if (waitingSongRequests.has(requestIdentity)) {
                 closeNameModal();
-            }).catch(err => {
-                console.error("❌ Falha não envio do Firebase:", err);
-                alert('Erro ao enviar pedido: ' + err.message);
-            }).finally(() => { sendingSongRequest = false; });
+                triggernotification('Este pedido já foi enviado. Aguardando a cabine.');
+                return;
+            }
+            const submit = document.getElementById('confirmSongRequest');
+            sendingSongRequest = true;
+            submit.disabled = true;
+            submit.textContent = 'ENVIANDO…';
+
+            try {
+                if (!(await ensureRoomPresence())) {
+                    alert('Ainda estamos conectando você à sala. Aguarde alguns segundos e tente novamente.');
+                    return;
+                }
+                if (pendingRequest !== request || currentRoomCode !== room || currentUser?.uid !== uid) return;
+
+                const reference = db.ref(`salas/${room}/pedidos`).push();
+                await reference.set({
+                    ...request,
+                    ...selection,
+                    singerUid: uid,
+                    requesterUid: uid,
+                    processed: false,
+                    timestamp: firebase.database.ServerValue.TIMESTAMP
+                });
+                if (currentRoomCode !== room || currentUser?.uid !== uid) return;
+                if (pendingRequest === request) closeNameModal();
+                triggernotification('Pedido enviado. Aguardando a cabine.');
+                watchSongRequest(reference, room, uid, request, selection.singer, requestIdentity);
+            } catch (error) {
+                console.warn('Falha no envio do pedido:', error);
+                alert('Não foi possível enviar o pedido. Confira sua conexão e tente novamente.');
+            } finally {
+                sendingSongRequest = false;
+                submit.disabled = false;
+                submit.textContent = 'PEDIR! 🎵';
+            }
+        }
+
+        function watchSongRequest(reference, room, uid, request, singer, requestIdentity) {
+            waitingSongRequests.set(requestIdentity, reference.key);
+            const inSameRoom = () => currentRoomCode === room && currentUser?.uid === uid;
+            const stop = () => {
+                clearTimeout(timer);
+                reference.off('value', onStatus);
+                if (waitingSongRequests.get(requestIdentity) === reference.key) waitingSongRequests.delete(requestIdentity);
+                window.removeEventListener('pagehide', stop);
+            };
+            const onStatus = snapshot => {
+                if (!inSameRoom()) { stop(); return; }
+                const result = snapshot.val();
+                if (!result?.processed) return;
+                stop();
+                if (result.rejected) {
+                    triggernotification(result.rejected);
+                    return;
+                }
+                triggernotification(`🎤 NA FILA, ${singer.toUpperCase()}!`);
+                updateHistory(request.id, request.title, request.artist);
+            };
+            const timer = setTimeout(() => {
+                if (inSameRoom()) triggernotification('A cabine ainda não confirmou este pedido. Você pode acompanhar pela fila.');
+            }, 25000);
+            window.addEventListener('pagehide', stop, { once: true });
+            reference.on('value', onStatus, () => {
+                stop();
+                if (inSameRoom()) triggernotification('Não foi possível confirmar o pedido. Confira a fila.');
+            });
         }
 
         function updateHistory(id, title, artist) {
@@ -3041,7 +3090,7 @@
     </script>
 
     <script>MobileTone.init({db, auth, getRoom: () => currentRoomCode});
-    SocialMobile.init({db, user: () => currentUser, room: () => currentRoomCode, mount: () => document.getElementById('mainContent')});
+    SocialMobile.init({db, user: () => currentUser, room: () => currentRoomCode, roomMode: () => currentRoomMode, mount: () => document.getElementById('mainContent')});
     ChallengeMobile.init({db, user: () => currentUser, room: () => currentRoomCode, catalog: () => catalog, users: () => activeUsers, mount: () => document.getElementById('mainContent')});</script>
 </body>
 
