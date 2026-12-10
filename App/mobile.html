@@ -41,7 +41,7 @@
     <!-- Favicon -->
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="mobile.css?v=22">
+    <link rel="stylesheet" href="mobile.css?v=23">
 
     <!-- Driver.js Tour -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css" />
@@ -419,12 +419,25 @@
                         <option value="title">Música</option>
                     </select>
                 </label>
+                <button class="catalog-letter-trigger" type="button" id="catalogLetterTrigger" aria-haspopup="dialog" aria-controls="catalogLetterDialog" aria-expanded="false" hidden>
+                    Letra <strong id="catalogLetterValue">Todas</strong>
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </button>
                 <small id="catalogResults" role="status"></small>
             </div>
-            <div id="alphaRulerContainer" hidden>
-                <div class="alpha-ruler-track" id="alphaRuler" role="group" aria-label="Filtrar pela letra inicial"></div>
-            </div>
         </section>
+
+        <dialog id="catalogLetterDialog" class="singer-flow-dialog catalog-letter-dialog" aria-labelledby="catalogLetterHeading">
+            <header class="singer-flow-header">
+                <h2 id="catalogLetterHeading">Escolha uma letra</h2>
+                <form method="dialog">
+                    <button class="singer-flow-button" type="submit">Fechar</button>
+                </form>
+            </header>
+            <p id="catalogLetterHint"></p>
+            <div class="catalog-letter-grid" id="catalogLetterGrid" role="group" aria-label="Letras do catálogo"></div>
+            <button class="singer-flow-button catalog-letter-clear" type="button" id="catalogLetterClear" data-letter="">Todas as letras</button>
+        </dialog>
 
         <!-- Lista de músicas -->
         <div id="mobileList">
@@ -1939,6 +1952,23 @@
         // ════════════════════════════════
         // SEARCH & SHUFFLE
         // ════════════════════════════════
+        const catalogLetterDialog = document.getElementById('catalogLetterDialog');
+        const catalogLetterTrigger = document.getElementById('catalogLetterTrigger');
+        const catalogLetterClear = document.getElementById('catalogLetterClear');
+
+        catalogLetterTrigger.onclick = () => {
+            document.getElementById('catalogLetterHint').textContent = catalogOrder === 'artist'
+                ? 'Pela inicial do artista.'
+                : 'Pela inicial da música.';
+            catalogLetterDialog.showModal();
+            catalogLetterTrigger.setAttribute('aria-expanded', 'true');
+            catalogLetterDialog.querySelector('[data-letter][aria-pressed="true"]')?.focus();
+        };
+        catalogLetterDialog.addEventListener('close', () => {
+            catalogLetterTrigger.setAttribute('aria-expanded', 'false');
+        });
+        catalogLetterClear.onclick = () => selectCatalogLetter(null);
+
         document.getElementById('catalogAll').onclick = () => setCatalogView(false);
         document.getElementById('catalogNew').onclick = () => setCatalogView(true);
 
@@ -2967,13 +2997,16 @@
             document.getElementById('catalogAll').setAttribute('aria-pressed', String(!showRecentCatalog));
             document.getElementById('catalogNew').setAttribute('aria-pressed', String(showRecentCatalog));
             document.getElementById('catalogOrderLabel').hidden = showRecentCatalog;
-            document.getElementById('alphaRulerContainer').hidden = showRecentCatalog || !catalog.length;
+            catalogLetterTrigger.hidden = showRecentCatalog || !catalog.length;
+            catalogLetterTrigger.classList.toggle('is-filtered', Boolean(activeAlphaFilter));
+            const letter = activeAlphaFilter === '#' ? '0–9 e símbolos' : (activeAlphaFilter || 'Todas');
+            document.getElementById('catalogLetterValue').textContent = letter;
             if (!catalogLoaded) return;
             const term = normalizeStr(document.getElementById('mobileSearch').value.trim());
             const results = randomSelection || catalogResults(term, activeAlphaFilter);
             const label = results.length === 1 ? '1 música' : `${results.length.toLocaleString('pt-BR')} músicas`;
             document.getElementById('catalogResults').textContent = randomSelection ? `Aleatórias · ${label}` : label;
-            document.querySelectorAll('#alphaRuler [data-letter]').forEach(button => {
+            catalogLetterDialog.querySelectorAll('[data-letter]').forEach(button => {
                 const selected = !randomSelection && button.dataset.letter === (activeAlphaFilter || '');
                 button.setAttribute('aria-pressed', String(selected));
             });
@@ -2987,28 +3020,30 @@
             else if (activeTab === 'history') renderHistory();
         }
 
-        function buildAlphaIndex() {
-            const track = document.getElementById('alphaRuler');
-            const letters = new Set(catalog.map(catalogLetter));
-            track.replaceChildren();
+        function selectCatalogLetter(letter) {
+            if (randomSelection) document.getElementById('mobileSearch').value = '';
+            randomSelection = null;
+            activeAlphaFilter = letter;
+            refreshCatalogView();
+            catalogLetterDialog.close();
+        }
 
-            for (const letter of ['', ...ALPHA_LETTERS.filter(letter => letters.has(letter))]) {
+        function buildAlphaIndex() {
+            const grid = document.getElementById('catalogLetterGrid');
+            const letters = new Set(catalog.map(catalogLetter));
+            grid.replaceChildren();
+
+            for (const letter of ALPHA_LETTERS) {
                 const button = document.createElement('button');
                 button.type = 'button';
-                button.className = 'alpha-letter-item';
+                button.className = 'catalog-letter-option';
                 button.dataset.letter = letter;
-                button.textContent = letter || 'Todas';
+                button.textContent = letter;
+                button.disabled = !letters.has(letter);
                 if (letter === '#') button.setAttribute('aria-label', 'Números e símbolos');
-                button.onclick = () => {
-                    if (randomSelection) document.getElementById('mobileSearch').value = '';
-                    randomSelection = null;
-                    activeAlphaFilter = letter || null;
-                    refreshCatalogView();
-                };
-                track.append(button);
+                button.onclick = () => selectCatalogLetter(letter);
+                grid.append(button);
             }
-
-            document.getElementById('alphaRulerContainer').hidden = !letters.size;
         }
 
         // ════════════════════════════════

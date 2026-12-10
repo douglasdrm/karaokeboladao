@@ -1898,7 +1898,7 @@ body::before {
     font-size: .8rem;
 }
 .catalog-order { display: flex; align-items: center; gap: 6px; }
-.catalog-order select, .alpha-letter-item {
+.catalog-order select, .catalog-letter-trigger, .catalog-letter-option {
     min-height: 38px;
     border: 1px solid #705789;
     border-radius: 9px;
@@ -1909,16 +1909,39 @@ body::before {
 }
 .catalog-order select { padding: 4px 8px; }
 #catalogResults { font-size: inherit; }
-.alpha-ruler-track {
-    display: flex;
-    gap: 5px;
-    overflow-x: auto;
-    padding: 2px 1px 6px;
-    scrollbar-width: thin;
+.catalog-letter-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 4px 9px;
+    color: #e5d8ef;
 }
-.alpha-letter-item { flex: 0 0 auto; min-width: 38px; padding: 4px 9px; font-weight: 700; }
-.alpha-letter-item[aria-pressed="true"] { border-color: #ff9a53; background: #ff842b; color: #1e0d06; }
-.catalog-order select:focus-visible, .alpha-letter-item:focus-visible { outline: 2px solid #ffb47e; outline-offset: 1px; }
+.catalog-letter-trigger[hidden] { display: none; }
+.catalog-letter-trigger strong { color: #f6effc; }
+.catalog-letter-trigger i { font-size: .62rem; }
+.catalog-letter-trigger.is-filtered { border-color: #d6abff; background: #52336d; }
+.catalog-letter-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+}
+.catalog-letter-option {
+    min-height: 44px;
+    padding: 2px;
+    font-weight: 750;
+}
+.catalog-letter-option[aria-pressed="true"],
+body.mobile-body .catalog-letter-dialog .catalog-letter-clear[aria-pressed="true"] {
+    border-color: #d6abff !important;
+    background: #52336d !important;
+    color: #fff !important;
+}
+.catalog-letter-option:disabled { opacity: .3; }
+.catalog-letter-clear { width: 100%; margin-top: 12px; }
+.catalog-order select:focus-visible,
+.catalog-letter-trigger:focus-visible,
+.catalog-letter-option:focus-visible { outline: 2px solid #ffb47e; outline-offset: 1px; }
 .catalog-letter-heading {
     margin: 16px 0 7px;
     padding-left: 10px;
@@ -1949,4 +1972,4 @@ body::before {
     background: #241832;
     color: #f6effc;
 }
-#mobileList { scroll-margin-top: 280px; }
+#mobileList { scroll-margin-top: 240px; }
