@@ -41,7 +41,7 @@
     <!-- Favicon -->
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="mobile.css?v=19">
+    <link rel="stylesheet" href="mobile.css?v=20">
 
     <!-- Driver.js Tour -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css" />
@@ -69,7 +69,7 @@
     <script src="tone-control.js?v=1"></script>
     <link rel="stylesheet" href="challenges.css?v=5">
     <script src="social-core.js?v=2"></script>
-    <script src="party-social.js?v=10"></script>
+    <script src="party-social.js?v=11"></script>
     <script src="challenge-core.js?v=3"></script>
     <script src="challenges.js?v=7"></script>
     <link rel="stylesheet" href="party-social.css?v=15">
@@ -306,6 +306,49 @@
          CONTEÚDO PRINCIPAL
     ══════════════════════════════════ -->
     <div class="main-content" id="mainContent">
+        <header class="mobile-header singer-header">
+            <div class="singer-heading">
+                <div>
+                    <h1>Área do Cantor</h1>
+                    <p id="singerRoomName">Catálogo de músicas</p>
+                </div>
+                <button id="btnHeaderQr" class="singer-qr-button" type="button" onclick="startQrScanner()" aria-label="Escanear QR da festa">
+                    <i class="fas fa-qrcode" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div id="singerJoinActions">
+                <button id="btnConnectRoom" class="singer-join" type="button" onclick="showRoomFinderModal()">
+                    <i class="fas fa-ticket" aria-hidden="true"></i>
+                    Entrar na festa
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+                <p class="singer-join-help">Entre com o código da sala ou escaneie o QR da festa.</p>
+            </div>
+            <div id="singerPartyActions" class="singer-party-actions" aria-label="Ações da festa" hidden>
+                <button class="singer-action singer-action--primary" type="button" onclick="focusSingerSearch()">
+                    <i class="fas fa-music" aria-hidden="true"></i>
+                    <span>Buscar música</span>
+                </button>
+                <button class="singer-action" type="button" onclick="openSingerQueue()">
+                    <i class="fas fa-list-ol" aria-hidden="true"></i>
+                    <span>Ver fila</span>
+                    <small id="singerQueueSummary" aria-live="polite">Carregando…</small>
+                </button>
+                <div id="singerAudioAction"></div>
+            </div>
+        </header>
+
+        <dialog id="singerQueue" class="singer-queue" aria-labelledby="singerQueueTitle">
+            <div class="singer-queue-heading">
+                <h2 id="singerQueueTitle">Fila da festa</h2>
+                <form method="dialog">
+                    <button type="submit" autofocus>Fechar</button>
+                </form>
+            </div>
+            <ol id="queueContent" class="singer-queue-list">
+                <li class="singer-queue-empty">Carregando a fila…</li>
+            </ol>
+        </dialog>
 
         <!-- Now Playing Bar + VOTAÇÃO (v9) -->
         <div id="nowPlayingBar" class="now-playing-bar"
@@ -361,29 +404,9 @@
             </div>
         </div>
 
-        <!-- Header da Sala -->
-        <header class="mobile-header">
-            <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-                <div>
-                    <h1 id="welcomeTitle">KARAOKE PARTY</h1>
-                    <p id="roomHostName">🎙 Catálogo Oficial Premium</p>
-                </div>
-                <div style="display:flex; gap:10px;">
-                    <button id="btnConnectRoom" onclick="showRoomFinderModal()"
-                        style="background:rgba(255, 122, 0, 0.1); border:1px solid #FF7A00; color:#FF7A00; padding: 0 12px; height:44px; border-radius:12px; font-weight:700; font-size:0.75rem; cursor:pointer;">
-                        CONECTAR <br> À SALA
-                    </button>
-                    <button id="btnHeaderQr" onclick="startQrScanner()"
-                        style="background:rgba(255, 79, 216,0.15); border:1px solid var(--accent); color:var(--accent); width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:0.75rem; cursor:pointer; box-shadow:0 5px 15px rgba(255, 79, 216,0.2);">
-                        <i class="fas fa-qrcode"></i>
-                    </button>
-                </div>
-            </div>
-        </header>
-
         <!-- Search + Letra -->
         <div class="search-container">
-            <input type="text" id="mobileSearch" placeholder="Cantar o que? 🎤" autocomplete="off">
+            <input type="text" id="mobileSearch" aria-label="Buscar músicas" placeholder="Música, artista ou trecho da letra" autocomplete="off">
             <div id="alphaRulerContainer" style="display:none;">
                 <div class="alpha-ruler-track" id="alphaRuler">
                     <!-- Letras injetadas via JS -->
@@ -466,7 +489,7 @@
          BOTTOM NAVIGATION
     ══════════════════════════════════ -->
     <nav class="bottom-nav">
-        <button class="nav-item active" onclick="switchTab('catalog', this)">
+        <button class="nav-item active" id="singerCatalogTab" onclick="switchTab('catalog', this)">
             <i class="fas fa-music"></i>
             <span>Músicas</span>
         </button>
@@ -589,6 +612,9 @@
         const urlParams = new URLSearchParams(window.location.search);
         // Aceita 'room' ou 'sala'
         let currentRoomCode = (urlParams.get('room') || urlParams.get('sala'))?.toUpperCase();
+        document.getElementById('singerPartyActions').hidden = !currentRoomCode;
+        document.getElementById('singerJoinActions').hidden = Boolean(currentRoomCode);
+        if (currentRoomCode) document.getElementById('singerRoomName').textContent = 'Sala ' + currentRoomCode;
 
         const djReturnLink = document.getElementById('djReturnLink');
         if (djReturnLink && urlParams.get('from') === 'dj' && currentRoomCode) {
@@ -713,9 +739,13 @@
         }
 
         function showRoomFinder() {
-            // Esconde conteúdo principal
-            document.getElementById('mainContent').style.display = 'none';
-            document.getElementById('userProfile').style.display = 'none';
+            if (document.getElementById('roomFinder')) return;
+            const content = document.getElementById('mainContent');
+            const profile = document.getElementById('userProfile');
+            const previousContent = content.style.display;
+            const previousProfile = profile.style.display;
+            content.style.display = 'none';
+            profile.style.display = 'none';
 
             const finder = document.createElement('div');
             finder.id = 'roomFinder';
@@ -744,10 +774,23 @@
                         ENTRAR ▶
                     </button>
                 </div>`;
+            const back = document.createElement('button');
+            back.type = 'button';
+            back.className = 'singer-finder-back';
+            back.textContent = 'Voltar ao catálogo';
+            back.onclick = () => {
+                closeRoomFinder();
+                content.style.display = previousContent;
+                profile.style.display = previousProfile;
+                document.getElementById('btnConnectRoom').focus();
+            };
+            finder.append(back);
             document.body.appendChild(finder);
 
             const searchInput = document.getElementById('roomSearchInput');
             const results = document.getElementById('roomSearchResults');
+            searchInput.setAttribute('aria-label', 'Código ou nome da festa');
+            searchInput.focus();
 
             searchInput.addEventListener('focus', () => searchInput.style.borderColor = 'var(--color-focus)');
             searchInput.addEventListener('blur', () => searchInput.style.borderColor = 'var(--color-border-default)');
@@ -798,8 +841,11 @@
 
         function enterRoomFromFinder() {
             const val = (document.getElementById('roomSearchInput')?.value || '').trim().toUpperCase();
-            if (!val || val.length < 5) { alert('Digite o código de 5 letras ou selecione uma sala da lista!'); return; }
-            window.location.search = 'room=' + val.slice(0, 5);
+            if (!/^[A-Z0-9]{5}$/.test(val)) {
+                alert('Digite o código de 5 caracteres ou selecione a festa na lista.');
+                return;
+            }
+            window.location.search = new URLSearchParams({ room: val }).toString();
         }
 
         function closeRoomFinder() {
@@ -823,9 +869,6 @@
             const roomInfo = document.getElementById('roomInfoSmall');
             if (roomInfo) roomInfo.style.display = 'flex';
 
-            // Esconde botão de conectar se já estiver em modo explorador no header
-            const btnConnect = document.getElementById('btnConnectRoom');
-            if (btnConnect) btnConnect.style.display = 'block';
             const alphaRuler = document.getElementById('alphaRulerContainer');
             if (alphaRuler) alphaRuler.style.display = 'block';
         }
@@ -834,7 +877,7 @@
         function startQrScanner() {
             // Verifica se a biblioteca foi carregada (pode estar bloqueada no Brave)
             if (typeof Html5Qrcode === 'undefined' || Html5Qrcode === null) {
-                alert("Scanner QR não disponível neste navegador.\nUse o botão 'CONECTAR À SALA' e digite o código manualmente.");
+                alert("Scanner QR não disponível neste navegador.\nUse o botão 'Entrar na festa' e digite o código manualmente.");
                 return;
             }
 
@@ -995,9 +1038,6 @@
                     content.style.display = 'block';
                     const alphaRuler = document.getElementById('alphaRulerContainer');
                     if (alphaRuler) alphaRuler.style.display = 'block';
-                    // Mostra botão "Conectar à Sala" para convidar login
-                    const btnConnect = document.getElementById('btnConnectRoom');
-                    if (btnConnect) btnConnect.style.display = 'block';
                 } else {
                     // COM SALA: login obrigatório
                     overlay.style.display = 'flex';
@@ -1197,38 +1237,18 @@
                     queue = [];
                 }
 
-                console.log(`🎵 Fila Recebida v13 (${queue.length} músicas)`);
-
-                const badge = document.getElementById('queueCountBadge');
-                if (badge) {
-                    badge.innerText = queue.length;
-                    badge.style.display = queue.length > 0 ? 'inline-block' : 'none';
-                }
-
-                const queueContainer = document.getElementById('queueContent');
-                if (queue.length === 0) {
-                    if (queueContainer) {
-                        queueContainer.innerHTML = `
-                            <div style="text-align:center; padding:50px 20px; opacity:0.6;">
-                                <i class="fas fa-microphone-slash" style="font-size:3rem; margin-bottom:15px; color:var(--accent);"></i><br>
-                                <strong style="color:white; display:block; margin-bottom:5px;">FILA VAZIA</strong>
-                                <span style="font-size:0.8rem;">Seja o primeiro a cantar! Escolha uma música não catálogo.</span>
-                            </div>
-                        `;
-                    }
-                } else {
-                    renderQueueSync(queue);
-                }
-
-                checkProximityAlerts(queue);
+                const items = Array.isArray(queue) ? queue.filter(Boolean) : [];
+                renderQueueSync(items);
+                checkProximityAlerts(items);
             });
 
             // Nome do DJ na barra de status (v13)
             db.ref(`salas/${currentRoomCode}/info`).on('value', snap => {
                 const info = snap.val();
                 currentRoomMode = info?.mode || '';
+                document.getElementById('singerRoomName').textContent = info?.name || ('Sala ' + currentRoomCode);
                 const roomT = document.getElementById('statusRoomText');
-                if (info && roomT) {
+                if (info?.name && roomT) {
                     roomT.innerText = `${info.name.toUpperCase()} (${currentRoomCode})`;
                 }
             });
@@ -1284,40 +1304,60 @@
             });
         }
 
-        let syncedQueue = [];
         let currentProgress = { current: 0, total: 0 };
         let hasAlertedNext = false;
         let isAlreadySinging = false;
 
-        function renderQueueSync(queue) {
-            syncedQueue = queue;
-            const container = document.getElementById('queueContent');
-            if (!container) { console.error("❌ Erro: Container 'queueContent' não encontrado."); return; }
-
-            container.innerHTML = '';
-            queue.forEach((item, index) => {
-                const isMe = currentUser && (item.singer.toLowerCase().includes(currentUser.displayName?.split(' ')[0].toLowerCase()));
-                const isNow = index === 0;
-
-                const card = document.createElement('div');
-                card.className = `queue-card ${isMe ? 'is-me' : ''} ${isNow ? 'is-active' : ''}`;
-                card.innerHTML = `
-                    <div class="queue-index">${isNow ? '▶' : index + 1}</div>
-                    <div class="queue-details">
-                        <div class="queue-song-title">${item.title}</div>
-                        <div class="queue-song-artist">${item.artist}</div>
-                        <div class="queue-singer-name">🎤 ${item.singer.toUpperCase()} ${isNow ? '(CANTANDO)' : ''}</div>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
+        function focusSingerSearch() {
+            if (activeTab !== 'catalog') switchTab('catalog', document.getElementById('singerCatalogTab'));
+            const search = document.getElementById('mobileSearch');
+            search.scrollIntoView({ block: 'center' });
+            search.focus({ preventScroll: true });
         }
 
-        function forceSyncQueue() {
-            if (!currentRoomCode) return;
-            console.log("🔄 Forçando sincronização...");
-            db.ref(`salas/${currentRoomCode}/queue_sync`).once('value', snap => {
-                renderQueueSync(snap.val() || []);
+        function openSingerQueue() {
+            document.getElementById('singerQueue').showModal();
+        }
+
+        function renderQueueSync(queue) {
+            const list = document.getElementById('queueContent');
+            const summary = document.getElementById('singerQueueSummary');
+            const mine = item => currentUser && SingerSelection.recipients(item).includes(currentUser.uid);
+            const myIndex = queue.findIndex(mine);
+            summary.textContent = queue.length === 0 ? 'Vazia'
+                : myIndex === 0 ? 'Você é o 1º'
+                : myIndex > 0 ? `Sua posição: ${myIndex + 1}ª`
+                : queue.length === 1 ? '1 música' : `${queue.length} músicas`;
+
+            list.replaceChildren();
+            if (!queue.length) {
+                const empty = document.createElement('li');
+                empty.className = 'singer-queue-empty';
+                empty.textContent = 'A fila está vazia. Escolha uma música para cantar.';
+                list.append(empty);
+                return;
+            }
+
+            queue.forEach((item, index) => {
+                const row = document.createElement('li');
+                const position = document.createElement('span');
+                const details = document.createElement('div');
+                const title = document.createElement('strong');
+                const performer = document.createElement('p');
+                row.className = 'singer-queue-row';
+                row.classList.toggle('singer-queue-row--mine', Boolean(mine(item)));
+                position.className = 'singer-queue-position';
+                position.textContent = String(index + 1);
+                title.textContent = item.title || 'Música';
+                performer.textContent = [item.singer, item.artist].filter(Boolean).join(' · ');
+                details.append(title, performer);
+                if (index === 0) {
+                    const next = document.createElement('small');
+                    next.textContent = 'No palco ou a seguir';
+                    details.append(next);
+                }
+                row.append(position, details);
+                list.append(row);
             });
         }
 
@@ -1415,16 +1455,6 @@
                 console.error("Erro ao enviar mensagem:", e);
                 alert("Erro ao enviar: " + e.message);
             });
-        }
-
-        // --- POPULARIDADE DETERMINÍSTICA DAS MÚSICAS (Novo!) ---
-        function getSongPopularity(songId) {
-            let hash = 0;
-            for (let i = 0; i < songId.length; i++) {
-                hash = songId.charCodeAt(i) + ((hash << 5) - hash);
-            }
-            const baseRequests = Math.abs(hash % 5) + 1; // De 1 a 5 pedidos (perfeito e super realista!)
-            return baseRequests;
         }
 
         let currentSurpriseSong = null;
@@ -1687,22 +1717,18 @@
                         ${song.lyrics ? `<span class="lyrics-preview">${song.lyrics}</span>` : ''}
                         <div style="display:flex; align-items:center; gap:8px;">
                             <div class="song-id"># ${song.id}</div>
-                            <span style="font-size:0.65rem; color:var(--color-social); font-weight:700;"><i class="fas fa-fire" style="color:var(--color-social); margin-right:3px;"></i> ${getSongPopularity(song.id)} ${getSongPopularity(song.id) === 1 ? 'pedido' : 'pedidos'}</span>
                         </div>
                     </div>
                     <div class="song-actions">
                         <i class="fas fa-star star-btn ${isFav ? 'active' : ''}"
                            onclick="toggleFavorite('${song.id}', this)"></i>
-                        ${currentRoomCode ? `
-                        <button class="btn-request"
-                                onclick="requestSong('${song.id}','${song.title.replace(/'/g, "\\'")}','${song.artist.replace(/'/g, "\\'")}')">
-                            <i class="fas fa-paper-plane"></i>
-                        </button>` : `
-                        <button class="btn-request connect-hint" onclick="showRoomFinderModal()" title="Conecte-se a uma sala para pedir">
-                            <i class="fas fa-link"></i>
-                        </button>
-                        `}
+                        <button class="btn-request singer-request-button" type="button">${currentRoomCode ? 'Pedir' : 'Entrar'}</button>
                     </div>`;
+                const requestButton = div.querySelector('.singer-request-button');
+                requestButton.setAttribute('aria-label', currentRoomCode ? 'Pedir ' + song.title : 'Entrar na festa para pedir ' + song.title);
+                requestButton.onclick = currentRoomCode
+                    ? () => requestSong(song.id, song.title, song.artist)
+                    : showRoomFinderModal;
                 list.appendChild(div);
             });
         }
@@ -3090,7 +3116,7 @@
     </script>
 
     <script>MobileTone.init({db, auth, getRoom: () => currentRoomCode});
-    SocialMobile.init({db, user: () => currentUser, room: () => currentRoomCode, roomMode: () => currentRoomMode, mount: () => document.getElementById('mainContent')});
+    SocialMobile.init({db, user: () => currentUser, room: () => currentRoomCode, roomMode: () => currentRoomMode, audioMount: document.getElementById('singerAudioAction'), mount: () => document.getElementById('mainContent')});
     ChallengeMobile.init({db, user: () => currentUser, room: () => currentRoomCode, catalog: () => catalog, users: () => activeUsers, mount: () => document.getElementById('mainContent')});</script>
 </body>
 

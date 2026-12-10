@@ -1856,3 +1856,114 @@ body::before {
 /* ════════════════════════════════
    ÍNDICE ALFABÉTICO
 ════════════════════════════════ */
+
+
+/* Área do Cantor */
+.singer-header {
+    margin: 12px 14px 10px;
+    border: 1px solid rgba(164, 107, 255, .36);
+    border-radius: 20px;
+    background: linear-gradient(145deg, #2c1841, #171020 76%);
+}
+.singer-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.singer-header .singer-heading h1 { font-size: clamp(1.35rem, 5vw, 1.85rem) !important; }
+.singer-header .singer-heading p { margin: 5px 0 0; color: #e2d6f4; font-size: .86rem; overflow-wrap: anywhere; }
+.singer-qr-button {
+    flex: 0 0 44px;
+    height: 44px;
+    border: 1px solid;
+    border-radius: 12px;
+    cursor: pointer;
+}
+#btnConnectRoom.singer-join {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    margin-top: 16px;
+    border: 1px solid #ff9a53 !important;
+    background: #ff842b !important;
+    color: #1e0d06 !important;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+.singer-join .fa-chevron-right { margin-left: auto; }
+.singer-header .singer-join-help { margin: 8px 0 0; color: #e2d6f4; font-size: .8rem; }
+.singer-party-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.singer-party-actions[hidden] { display: none; }
+.singer-action {
+    display: flex;
+    width: 100%;
+    min-height: 80px;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 4px;
+    border: 1px solid #74549a;
+    border-radius: 13px;
+    background: #321c48;
+    color: #f8f3ff;
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 750;
+    cursor: pointer;
+}
+.singer-action i { font-size: 1rem; }
+.singer-action small { font-size: .67rem; font-weight: 550; color: #e4cdfd; }
+.singer-action--primary { border-color: #ff9a53; background: #ff842b; color: #1e0d06; }
+.singer-action:disabled { cursor: wait; opacity: .7; }
+.singer-header button:focus-visible, .singer-queue button:focus-visible, .singer-finder-back:focus-visible {
+    outline: 2px solid #ffc496;
+    outline-offset: 3px;
+}
+.singer-request-button { min-width: 65px; font-size: .79rem; font-weight: 800; }
+.singer-finder-back {
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 8px 14px;
+    border: 1px solid #74549a;
+    border-radius: 12px;
+    background: #231631;
+    color: #f8f3ff;
+    cursor: pointer;
+}
+.singer-queue {
+    box-sizing: border-box;
+    width: min(480px, calc(100% - 24px));
+    max-height: min(75dvh, 650px);
+    padding: 16px;
+    border: 1px solid #74549a;
+    border-radius: 20px;
+    background: #1d1229;
+    color: #f8f3ff;
+}
+.singer-queue::backdrop { background: rgba(8, 4, 15, .76); }
+.singer-queue-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.singer-queue-heading h2 { margin: 0; font-size: 1.25rem; }
+.singer-queue-heading button {
+    min-height: 44px;
+    padding: 7px 12px;
+    border: 1px solid #74549a;
+    border-radius: 10px;
+    background: #321c48;
+    color: #f8f3ff;
+    cursor: pointer;
+}
+.singer-queue-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.singer-queue-row, .singer-queue-empty { padding: 11px; border-radius: 12px; background: #2a1b39; }
+.singer-queue-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    border: 1px solid transparent;
+    overflow-wrap: anywhere;
+}
+.singer-queue-row--mine { border-color: #ff9a53; }
+.singer-queue-position { text-align: center; font-weight: 800; color: #ffc496; }
+.singer-queue-row p, .singer-queue-row small { margin: 4px 0 0; font-size: .8rem; color: #dfccee; }
