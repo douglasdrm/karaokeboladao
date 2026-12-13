@@ -258,21 +258,31 @@ exports.notifyChallenge = onValueWritten(
         const { room, challengeId } = event.params;
         const url = `/App/mobile.html?room=${encodeURIComponent(room)}&challenge=${encodeURIComponent(challengeId)}`;
         const song = after.suspense ? `música surpresa de ${after.artist}` : `${after.title} — ${after.artist}`;
-        if (after.status === 'open' && before?.status !== 'open' && after.targetUid && after.targetUid !== after.authorUid) {
+    const author = after.authorRole === 'dj' ? 'DJ ' + (after.authorName || 'Alguém') : (after.authorName || 'Alguém');
+        if (after.status === 'open' && before?.status !== 'open' && after.targetUid && (after.targetUid !== after.authorUid || after.authorRole === 'dj')) {
             await sendPushToUser(after.targetUid, {
                 type: 'challenge', room, challengeId, url,
                 title: '🔥 Você foi desafiado!',
-                body: `${after.authorName || 'Alguém'} desafiou você: ${song}`
+                body: `${author} desafiou você: ${song}`
             });
         }
-        if (after.status === 'forming' && after.members) {
+        if (after.status === 'open' && before?.status !== 'open' && !after.targetUid) {
+        const activeUsers = (await admin.database().ref('salas/' + room + '/active_users').once('value')).val() || {};
+        const recipients = Object.keys(activeUsers).filter(uid => after.authorRole === 'dj' || uid !== after.authorUid);
+        await Promise.all(recipients.map(uid => sendPushToUser(uid, {
+            type: 'challenge', room, challengeId, url,
+            title: '🔥 Novo desafio na festa!',
+            body: author + ' desafiou a galera: ' + song
+        })));
+    }
+    if (after.status === 'forming' && after.members) {
             const invited = Object.entries(after.members)
-                .filter(([uid, member]) => uid !== after.authorUid && !member.confirmed && !before?.members?.[uid])
+                .filter(([uid, member]) => (uid !== after.authorUid || after.authorRole === 'dj') && !member.confirmed && !before?.members?.[uid])
                 .map(([uid]) => uid);
             await Promise.all(invited.map(uid => sendPushToUser(uid, {
                 type: 'challenge', room, challengeId, url,
                 title: '🔥 Desafio em grupo!',
-                body: `${after.authorName || 'Alguém'} chamou você para cantar: ${song}`
+                body: `${author} chamou você para cantar: ${song}`
             })));
         }
     }
