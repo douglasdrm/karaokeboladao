@@ -200,13 +200,20 @@
    if(!listBody)return;listBody.replaceChildren();
    const items=Object.values(state.items||{}).filter(c=>visible(c)&&!['cancelled','expired'].includes(c.status)).sort((a,b)=>b.createdAt-a.createdAt);
    const hasOwnOpen=items.some(c=>c.authorUid===uid&&ChallengeCore.open(c));
-   listBody.append(btn(hasOwnOpen?'＋ Lançar outro desafio':'＋ Lançar um desafio',()=>compose()));
+   const actionsRow=el('div',undefined,'challenge-actions-row');
+   actionsRow.append(btn(hasOwnOpen?'＋ Lançar outro desafio':'＋ Lançar um desafio',()=>compose()));
    if (!api.host && 'Notification' in root && navigator.serviceWorker) {
-    listBody.append(btn(Notification.permission === 'granted' ? '🔔 Notificações ativadas' : 'Ativar notificações de desafios', async () => {
+    const granted=Notification.permission === 'granted';
+    const notifBtn=btn(granted ? '🔔' : '🔕 Ativar', async () => {
      const permission = window.KaraokePush ? await window.KaraokePush.enable() : await Notification.requestPermission();
      if (permission === 'granted') renderList();
-    }));
+    });
+    notifBtn.classList.add('challenge-notif-btn');
+    notifBtn.title=granted ? 'Notificações ativadas' : 'Ativar notificações de desafios';
+    notifBtn.setAttribute('aria-label',notifBtn.title);
+    actionsRow.append(notifBtn);
    }
+   listBody.append(actionsRow);
    if(state.available!==true)listBody.append(el('p','A cabine está desconectada. Os desafios ficam disponíveis quando o DJ retornar.','challenge-feedback'));
    if(!items.length)listBody.append(el('p','Ainda não há desafios. Escolha uma música e convide a galera!','challenge-muted'));
    for(const c of items){
