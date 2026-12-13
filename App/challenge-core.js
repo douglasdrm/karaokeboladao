@@ -7,7 +7,7 @@
  function notificationKind(challenge, uid) {
   if (!uid || !challenge) return null;
   if (challenge.status === 'forming' && challenge.members?.[uid] && !challenge.members[uid].confirmed) return 'group';
-  if (challenge.status !== 'open' || challenge.authorUid === uid) return null;
+  if (challenge.status !== 'open' || (challenge.authorUid === uid && challenge.authorRole !== 'dj')) return null;
   if (challenge.targetUid) return challenge.targetUid === uid ? 'directed' : null;
   return 'public';
  }
@@ -26,9 +26,9 @@
    const song=Object.hasOwn(env.songs,String(command.songId))?env.songs[String(command.songId)]:null;if(!song)return deny('Música não encontrada no catálogo.');
    if(command.suspense&&!clean(command.note,140))return deny('Escreva uma pista para o desafio surpresa.');
    const targetUid=typeof command.targetUid==='string'&&command.targetUid?command.targetUid:null;
-   if(targetUid===uid)return deny('Escolha outra pessoa para o desafio.');
+   if(targetUid===uid&&command.authorRole!=='dj')return deny('Escolha outra pessoa para o desafio.');
    if(targetUid&&!Object.hasOwn(env.members,targetUid))return deny('Essa pessoa não está mais disponível na sala.');
-   c={id:key,songId:String(song.id),title:clean(song.title,180),artist:clean(song.artist,120),authorUid:uid,authorName:clean(env.members[uid].name),note:clean(command.note,140),suspense:command.suspense===true,status:'open',createdAt:env.now,reactions:{},...(targetUid?{targetUid,targetName:clean(env.members[targetUid].name)}:{})};
+   c={id:key,songId:String(song.id),title:clean(song.title,180),artist:clean(song.artist,120),authorUid:uid,authorName:clean(env.members[uid].name),authorRole:command.authorRole==='dj'?'dj':'singer',note:clean(command.note,140),suspense:command.suspense===true,status:'open',createdAt:env.now,reactions:{},...(targetUid?{targetUid,targetName:clean(env.members[targetUid].name)}:{})};
    state.items[key]=c;receipt.challengeId=key;receipt.message=targetUid?`Desafio enviado para ${c.targetName}!`:'Desafio lançado para a galera!';
   }else{
    if(!c)return deny('Esse desafio não está mais disponível.');
