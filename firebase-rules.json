@@ -82,6 +82,9 @@
         "whatsapp": {
           ".write": "auth != null && auth.uid === $uid"
         },
+        "pushTokens": {
+          ".write": "auth != null && auth.uid === $uid"
+        },
         "lastLogin": {
           ".write": "auth != null && auth.uid === $uid"
         },

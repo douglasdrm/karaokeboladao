@@ -203,7 +203,7 @@
    listBody.append(btn(hasOwnOpen?'＋ Lançar outro desafio':'＋ Lançar um desafio',()=>compose()));
    if (!api.host && 'Notification' in root && Notification.permission === 'default' && navigator.serviceWorker) {
     listBody.append(btn('Ativar notificações de desafios', async () => {
-     const permission = await Notification.requestPermission();
+     const permission = window.KaraokePush ? await window.KaraokePush.enable() : await Notification.requestPermission();
      if (permission === 'granted') renderList();
     }));
    }
