@@ -31,7 +31,7 @@
         </section>
 
         <section id="tvAuth" class="tv-setup-card" hidden>
-            <p class="tv-eyebrow">CABINE AUTÔNOMA · TV BOX</p>
+            <p class="tv-eyebrow" id="tvDeviceEyebrow">CABINE AUTÔNOMA · TV</p>
             <h1>Conecte pelo celular</h1>
             <p class="tv-description">Use o QR Code para entrar, dar nome à festa e transformar seu celular no controle do DJ.</p>
             <button id="tvStartPairing" class="tv-primary-button" type="button">Gerar QR Code de conexão</button>
@@ -177,6 +177,12 @@
         </nav>
     </main>
 
+        <script>
+        if (new URLSearchParams(window.location.search).get('device') === 'android-tv') {
+            document.getElementById('tvDeviceEyebrow').textContent = 'CABINE AUTÔNOMA · TV BOX';
+            document.title = 'Cabine na TV Box | Karaoke Party';
+        }
+    </script>
     <script src="qrcode.min.js"></script>
     <script src="cabine-tv.js?v=15" defer></script>
 </body>
