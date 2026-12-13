@@ -179,3 +179,7 @@ body.mobile-body .challenge-directed-badge { margin-bottom: 7px; }
     border-color: var(--color-action-primary, #ff7a00);
     color: #180b00;
 }
+.challenge-actions-row{display:flex;gap:10px;align-items:stretch;margin:4px 0 6px}
+.challenge-actions-row .challenge-btn:first-child{flex:1}
+.challenge-notif-btn,body.mobile-body .challenge-dialog .challenge-actions-row .challenge-btn.challenge-notif-btn{flex:0 0 auto;width:auto;background:transparent !important;border:1px solid rgba(255,255,255,.22) !important;color:#fff !important;font-size:15px;padding:10px 14px;border-radius:14px;box-shadow:none !important;opacity:.85}
+.challenge-notif-btn:hover,body.mobile-body .challenge-dialog .challenge-actions-row .challenge-btn.challenge-notif-btn:hover{opacity:1}
