@@ -220,6 +220,73 @@ body {
     line-height: 1.6;
 }
 
+.step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-primary);
+    color: var(--accent-primary);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+}
+
+.faq-section {
+    padding: 100px 20px;
+    max-width: 860px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: left;
+}
+
+.faq-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 22px 26px;
+}
+
+.faq-item summary {
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-item summary::after {
+    content: '+';
+    float: right;
+    color: var(--accent-primary);
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+.faq-item[open] summary::after {
+    content: '−';
+}
+
+.faq-item p {
+    opacity: 0.65;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-top: 14px;
+}
+
 .mobile-experience {
     display: flex;
     align-items: center;
