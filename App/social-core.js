@@ -1,6 +1,7 @@
 (function(root){
  'use strict';
  const AUDIO_MAX_SECONDS=8;
+ const AUDIO_MAX_DATA_LENGTH = 220000;
  const weights=Object.freeze({solo:10,duet:8,group:6,challenge:10,challenger:5,streak:3,recruit:5,receivedVote:2,popular:5,popularThreshold:5,audio:3});
  const clean=v=>String(v||'Participante').replace(/[<>]/g,'').trim().slice(0,80);
  function ranking(songs,activities={},challenges={}){
@@ -38,8 +39,44 @@
   }
   return Object.values(people).sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name,'pt-BR'));
  }
- function validAudio(req){
-  return typeof req.audio==='string'&&req.audio.length<=220000&&/^data:audio\/(webm|ogg|mp4)(;codecs=[a-zA-Z0-9.,_-]+)?;base64,[A-Za-z0-9+/]+={0,2}$/.test(req.audio)&&Number.isFinite(req.duration)&&req.duration>0&&req.duration<=AUDIO_MAX_SECONDS;
+ function audioMimeType(value) {
+  const type = String(value || '').split(';')[0].trim().toLowerCase();
+  if (type === 'audio/x-wav' || type === 'audio/wave') return 'audio/wav';
+  return ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/wav'].includes(type) ? type : '';
  }
- const api={weights,ranking,clean,validAudio};root.SocialCore=api;if(typeof module!=='undefined')module.exports=api;
+ function normalizeAudioData(value) {
+  if (typeof value !== 'string' || value.length > AUDIO_MAX_DATA_LENGTH) return null;
+  // Ignore codec metadata only; the actual container and base64 payload are kept intact.
+  // A quoted codec list may include commas, so locate the base64 marker instead.
+  const match = /^data:(audio\/(?:webm|ogg|mp4|wav|x-wav|wave))(?:\s*;\s*codecs\s*=\s*(?:"[a-z0-9.,_ -]+"|[a-z0-9.,_-]+))?\s*;\s*base64,/i.exec(value);
+  if (!match) return null;
+  const payload = value.slice(match[0].length);
+  if (!payload || payload.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(payload)) return null;
+  return `data:${audioMimeType(match[1])};base64,${payload}`;
+ }
+ function validAudio(req) {
+  return Boolean(req && normalizeAudioData(req.audio)) && Number.isFinite(req.duration)
+   && req.duration > 0 && req.duration <= AUDIO_MAX_SECONDS;
+ }
+ function audioWav(buffer) {
+  const channels = Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index));
+  const rate = buffer.sampleRate;
+  if (rate !== 8000 || !channels.length || !buffer.length) throw Error('Não foi possível preparar o áudio para envio.');
+  const length = Math.min(buffer.length, rate * AUDIO_MAX_SECONDS);
+  const bytes = new ArrayBuffer(44 + length * 2);
+  const view = new DataView(bytes);
+  const fourcc = (offset, value) => Array.from(value).forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)));
+  fourcc(0, 'RIFF'); view.setUint32(4, bytes.byteLength - 8, true);
+  fourcc(8, 'WAVE'); fourcc(12, 'fmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true); view.setUint32(24, rate, true);
+  view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true); fourcc(36, 'data'); view.setUint32(40, length * 2, true);
+  for (let index = 0; index < length; index++) {
+   const sample = Math.max(-1, Math.min(1, channels.reduce((sum, channel) => sum + channel[index], 0) / channels.length));
+   view.setInt16(44 + index * 2, Math.round(sample * (sample < 0 ? 32768 : 32767)), true);
+  }
+  return bytes;
+ }
+ const api={weights,ranking,clean,validAudio,audioMimeType,normalizeAudioData,audioWav};root.SocialCore=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

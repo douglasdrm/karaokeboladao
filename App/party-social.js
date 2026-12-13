@@ -124,6 +124,44 @@
   }});d.addEventListener('close',()=>ref.off());
  }
  let lastAudioRequest = null;
+
+ function readAudioData(blob) {
+  return new Promise((resolve, reject) => {
+   const reader = new FileReader();
+   reader.onload = () => resolve(reader.result);
+   reader.onerror = () => reject(Error('Falha ao ler a gravação.'));
+   reader.readAsDataURL(blob);
+  });
+ }
+
+ async function prepareVoiceRecording(blob, duration) {
+  if (!Number.isFinite(duration) || duration <= 0 || duration > AUDIO_MAX_SECONDS || !blob.size) {
+   throw Error('A gravação ficou vazia. Grave novamente.');
+  }
+
+  const type = SocialCore.audioMimeType(blob.type);
+  if (type) {
+   const data = await readAudioData(new Blob([blob], { type }));
+   if (SocialCore.validAudio({ audio: data, duration })) return data;
+  }
+
+  // Browser encoders may choose a higher bitrate than requested. Use a compact
+  // mono PCM recording when the device's original format is too large.
+  const Context = root.OfflineAudioContext || root.webkitOfflineAudioContext;
+  if (!Context) throw Error('O áudio ficou muito grande ou incompatível. Grave um recado mais curto.');
+  try {
+   const context = new Context(1, 1, 8000);
+   const source = await blob.arrayBuffer();
+   const decoded = await new Promise((resolve, reject) => context.decodeAudioData(source, resolve, reject));
+   const wav = new Blob([SocialCore.audioWav(decoded)], { type: 'audio/wav' });
+   const data = await readAudioData(wav);
+   if (SocialCore.validAudio({ audio: data, duration })) return data;
+  } catch (error) {
+   console.warn('Falha ao preparar recado de áudio:', error?.name);
+  }
+  throw Error('Não foi possível preparar esta gravação. Tente gravar um recado mais curto.');
+ }
+
  async function record(api){
   const user=api.user(),room=api.room();if(!user||!room)throw Error('Entre na sua conta e na sala.');
   if (api.roomMode?.() === 'tv-standalone') {
@@ -197,10 +235,13 @@
    if(state!==states.IDLE||starting)return;starting=true;mic.disabled=true;
    try{
     stream=await navigator.mediaDevices.getUserMedia({audio:true});if(closed){release();return;}
-    const type=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t));recorder=new MediaRecorder(stream,{...(type?{mimeType:type}:{}),audioBitsPerSecond:48000});chunks=[];recordedMs=0;
+    const formats = ['audio/webm;codecs=opus', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    const type = formats.find(format => MediaRecorder.isTypeSupported?.(format));
+    recorder = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 48000 });
+    chunks = [];recordedMs = 0;
     recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
     recorder.onerror=()=>{release();setState(states.IDLE,'Não foi possível gravar. Tente novamente.');};
-    recorder.onstop=()=>{release();if(closed)return;duration=Math.min(AUDIO_MAX_SECONDS,recordedMs/1000);if(!chunks.length){setState(states.IDLE,'A gravação ficou vazia. Tente novamente.');return;}blob=new Blob(chunks,{type:recorder.mimeType});url=URL.createObjectURL(blob);preview.src=url;setState(states.PREVIEW);};
+    recorder.onstop=()=>{release();if(closed)return;duration=Math.min(AUDIO_MAX_SECONDS,recordedMs/1000);if(!chunks.length){setState(states.IDLE,'A gravação ficou vazia. Tente novamente.');return;}const actualType=chunks.find(chunk=>chunk.type)?.type||recorder.mimeType||type||'';blob=new Blob(chunks,{type:SocialCore.audioMimeType(actualType)||actualType});url=URL.createObjectURL(blob);preview.src=url;setState(states.PREVIEW);};
     recorder.start();segmentStarted=Date.now();setState(states.RECORDING);clock=setInterval(updateTime,100);updateTime();
    }catch(e){release();setState(states.IDLE,e.message||'Não foi possível acessar o microfone.');}
    finally{starting=false;mic.disabled=false;}
@@ -218,7 +259,9 @@
    if(state!==states.PREVIEW||!blob||closed)return;if(api.room()!==room||api.user()?.uid!==user.uid)throw Error('A sala mudou. Grave novamente.');
    const captured=blob,capturedDuration=duration;discard.disabled=true;send.disabled=true;
    try{
-    const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('Falha ao ler a gravação.'));r.readAsDataURL(captured);});if(!SocialCore.validAudio({audio:data,duration:capturedDuration}))throw Error('Gravação muito grande ou incompatível. Tente novamente.');
+    status.hidden = false;
+    status.textContent = 'Preparando e enviando áudio…';
+    const data = await prepareVoiceRecording(captured, capturedDuration);
     if (closed || api.room() !== room || api.user()?.uid !== user.uid) return;
     const pending = api.db.ref(`salas/${room}/pedidos`).push();
     await pending.set({kind:'social',action:'audio',id:'audio',singer:name(user),singerUid:user.uid,processed:false,timestamp:firebase.database.ServerValue.TIMESTAMP,audio:data,duration:capturedDuration});
@@ -267,13 +310,14 @@
     changes['audioReceipts/'+key]={ok,message,at:Date.now()};await base.update(changes);if(activity)root.PartyHost?.activity('invite_'+req.inviteId,activity);return;
    }
    const list=(await base.child('audioClips').once('value')).val()||{};
+   const audio = SocialCore.normalizeAudioData(req.audio);
    const automatic=api.autoApproveAudio?.()===true;
    let message=automatic?'Recado aprovado pelo DJ.':'Recado recebido! Aguarde a aprovação do DJ.',ok=true;
-   if(!member||!Number.isFinite(req.timestamp)||Math.abs(Date.now()-req.timestamp)>180000||!SocialCore.validAudio(req)){ok=false;message='Recado inválido ou expirado. Grave novamente.';}
+   if(!member||!Number.isFinite(req.timestamp)||Math.abs(Date.now()-req.timestamp)>180000||!SocialCore.validAudio({audio,duration:req.duration})){ok=false;message='Recado inválido ou expirado. Grave novamente.';}
    else if(Object.keys(list).length>=20){ok=false;message='A fila de recados está cheia. Aguarde um intervalo.';}
    const status = ok ? (automatic ? 'approved' : 'pending') : 'rejected';
    const changes={['pedidos/'+key]:null,['audioReceipts/'+key]:{ok,status,message,at:Date.now()}};
-   if(ok)changes['audioClips/'+key]={uid:req.singerUid,name:name(member),photo:member.photo||'',audio:req.audio,duration:req.duration,status:automatic?'approved':'pending',at:req.timestamp};
+   if(ok)changes['audioClips/'+key]={uid:req.singerUid,name:name(member),photo:member.photo||'',audio,duration:req.duration,status:automatic?'approved':'pending',at:req.timestamp};
    await base.update(changes);
   }).catch(e=>console.warn('Recado pendente:',e));},
   showAudio(target){
