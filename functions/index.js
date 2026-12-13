@@ -1,4 +1,5 @@
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
+const { onValueWritten } = require('firebase-functions/v2/database');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const admin = require('firebase-admin');
 const { defineSecret } = require('firebase-functions/params');
@@ -222,5 +223,57 @@ exports.stripeWebhook = onRequest(
             }
         }
         res.status(200).json({ received: true });
+    }
+);
+
+
+async function sendPushToUser(uid, data) {
+    const snapshot = await admin.database().ref(`users/${uid}/pushTokens`).once('value');
+    const entries = [];
+    snapshot.forEach(child => { if (child.val()?.token) entries.push([child.key, child.val().token]); });
+    if (!entries.length) return;
+    const response = await admin.messaging().sendEachForMulticast({
+        tokens: entries.map(([, token]) => token),
+        data,
+        webpush: { headers: { Urgency: 'high' } }
+    });
+    const removals = {};
+    response.responses.forEach((result, index) => {
+        const code = result.error?.code || '';
+        if (code.includes('registration-token-not-registered') || code.includes('invalid-argument')) {
+            removals[entries[index][0]] = null;
+        }
+    });
+    if (Object.keys(removals).length) {
+        await admin.database().ref(`users/${uid}/pushTokens`).update(removals);
+    }
+}
+
+exports.notifyChallenge = onValueWritten(
+    'salas/{room}/challengeState/items/{challengeId}',
+    async (event) => {
+        const before = event.data.before.val();
+        const after = event.data.after.val();
+        if (!after) return;
+        const { room, challengeId } = event.params;
+        const url = `/App/mobile.html?room=${encodeURIComponent(room)}&challenge=${encodeURIComponent(challengeId)}`;
+        const song = after.suspense ? `música surpresa de ${after.artist}` : `${after.title} — ${after.artist}`;
+        if (after.status === 'open' && before?.status !== 'open' && after.targetUid && after.targetUid !== after.authorUid) {
+            await sendPushToUser(after.targetUid, {
+                type: 'challenge', room, challengeId, url,
+                title: '🔥 Você foi desafiado!',
+                body: `${after.authorName || 'Alguém'} desafiou você: ${song}`
+            });
+        }
+        if (after.status === 'forming' && after.members) {
+            const invited = Object.entries(after.members)
+                .filter(([uid, member]) => uid !== after.authorUid && !member.confirmed && !before?.members?.[uid])
+                .map(([uid]) => uid);
+            await Promise.all(invited.map(uid => sendPushToUser(uid, {
+                type: 'challenge', room, challengeId, url,
+                title: '🔥 Desafio em grupo!',
+                body: `${after.authorName || 'Alguém'} chamou você para cantar: ${song}`
+            })));
+        }
     }
 );
