@@ -201,8 +201,8 @@
    const items=Object.values(state.items||{}).filter(c=>visible(c)&&!['cancelled','expired'].includes(c.status)).sort((a,b)=>b.createdAt-a.createdAt);
    const hasOwnOpen=items.some(c=>c.authorUid===uid&&ChallengeCore.open(c));
    listBody.append(btn(hasOwnOpen?'＋ Lançar outro desafio':'＋ Lançar um desafio',()=>compose()));
-   if (!api.host && 'Notification' in root && Notification.permission === 'default' && navigator.serviceWorker) {
-    listBody.append(btn('Ativar notificações de desafios', async () => {
+   if (!api.host && 'Notification' in root && navigator.serviceWorker) {
+    listBody.append(btn(Notification.permission === 'granted' ? '🔔 Notificações ativadas' : 'Ativar notificações de desafios', async () => {
      const permission = window.KaraokePush ? await window.KaraokePush.enable() : await Notification.requestPermission();
      if (permission === 'granted') renderList();
     }));
