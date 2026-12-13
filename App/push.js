@@ -27,8 +27,8 @@
             if (document.visibilityState === 'visible') return;
             registration.showNotification(data.title || 'Karaoke Party', {
                 body: data.body || '',
-                icon: '../Assets/brand/icon-192.png',
-                badge: '../Assets/brand/icon-192.png',
+                icon: '/Assets/brand/icon-512.png',
+                badge: '/Assets/brand/favicon-64.png',
                 vibrate: [300, 100, 300, 100, 500],
                 requireInteraction: true,
                 tag: data.challengeId ? 'challenge-' + data.challengeId : 'karaoke-push',
