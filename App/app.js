@@ -4953,13 +4953,9 @@
         // Sanitização usando textContent contra XSS
         el.querySelector('.msg-text').textContent = text;
 
-        // Posição horizontal aleatória (mais lateralizada)
+        // Posiciona a mensagem dentro da largura do player, inclusive na cabine com as laterais abertas.
         const side = Math.random() > 0.5 ? 'left' : 'right';
-        if (side === 'left') {
-            el.style.left = (Math.random() * 20 + 8) + "vw"; // 8% a 28%
-        } else {
-            el.style.right = (Math.random() * 20 + 8) + "vw"; // 8% a 28%
-        }
+        el.style[side] = (Math.random() * 8 + 6) + "%";
 
         container.appendChild(el);
 

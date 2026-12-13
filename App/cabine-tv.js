@@ -611,7 +611,7 @@
             sender.textContent = reaction.sender || 'Convidado';
             text.textContent = String(reaction.text).slice(0, 80);
             node.append(sender, text);
-            node.style.setProperty('--reaction-left', `${8 + Math.random() * 36}%`);
+            node.style.setProperty('--reaction-left', `${6 + Math.random() * 8}%`);
         } else if (reaction.emoji) {
             node.className = 'tv-floating-emoji';
             node.textContent = String(reaction.emoji).slice(0, 4);

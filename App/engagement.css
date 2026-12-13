@@ -11,6 +11,7 @@
     pointer-events: none;
     z-index: 10000; 
     overflow: hidden;
+    container-type: inline-size;
 }
 
 .floating-emoji {
@@ -117,22 +118,23 @@
     bottom: -80px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: clamp(10px, 1.5cqw, 22px);
+    box-sizing: border-box;
     background: rgba(10, 10, 15, 0.9);
     backdrop-filter: blur(12px);
     border: 1.5px solid var(--accent-primary);
     border-radius: 20px 20px 20px 5px;
-    padding: 16px 24px;
+    padding: clamp(12px, 1.2cqw, 22px) clamp(14px, 2cqw, 30px);
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 79, 216, 0.3);
-    max-width: 460px;
+    max-width: min(74%, 800px);
     z-index: 10005;
     animation: messageFloat 6s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
     pointer-events: none;
 }
 
 .msg-avatar {
-    width: 48px;
-    height: 48px;
+    width: clamp(44px, 5cqw, 76px);
+    height: clamp(44px, 5cqw, 76px);
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid var(--accent-primary);
@@ -140,13 +142,13 @@
 }
 
 .msg-avatar-initials {
-    width: 48px;
-    height: 48px;
+    width: clamp(44px, 5cqw, 76px);
+    height: clamp(44px, 5cqw, 76px);
     border-radius: 50%;
     background: linear-gradient(135deg, var(--kp-lilac, #8A3FFC), var(--kp-blue, #9C5BFF));
     color: white;
     font-weight: 800;
-    font-size: 1.25rem;
+    font-size: clamp(18px, 2.4cqw, 32px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -161,7 +163,9 @@
 }
 
 .msg-sender {
-    font-size: 0.9rem;
+    font-size: clamp(14px, 1.6vw, 24px);
+    font-size: clamp(14px, 1.6cqw, 24px);
+    overflow-wrap: anywhere;
     font-weight: 900;
     color: var(--accent-primary);
     text-transform: uppercase;
@@ -169,12 +173,13 @@
 }
 
 .msg-text {
-    font-size: 1.2rem;
+    font-size: clamp(22px, 3.2vw, 48px);
+    font-size: clamp(22px, 3.2cqw, 48px);
     color: white;
     margin: 3px 0 0 0;
-    line-height: 1.35;
-    word-break: break-word;
-    font-weight: 500;
+    line-height: 1.22;
+    overflow-wrap: anywhere;
+    font-weight: 750;
 }
 
 @keyframes messageFloat {
