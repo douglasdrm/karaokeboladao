@@ -54,3 +54,19 @@ self.addEventListener('notificationclick', (event) => {
     return clients.openWindow('./App/mobile.html');
   })());
 });
+
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (e) { payload = {}; }
+  const data = payload.data || {};
+  event.waitUntil(self.registration.showNotification(data.title || 'Karaoke Party', {
+    body: data.body || '',
+    icon: './Assets/brand/icon-192.png',
+    badge: './Assets/brand/icon-192.png',
+    vibrate: [300, 100, 300, 100, 500],
+    requireInteraction: true,
+    tag: data.challengeId ? 'challenge-' + data.challengeId : 'karaoke-push',
+    data
+  }));
+});
