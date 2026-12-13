@@ -129,6 +129,8 @@
             </button>
 
 
+            <p id="googleLoginStatus" role="status" hidden></p>
+
             <div class="auth-separator">
                 <span>ou use e-mail</span>
             </div>
@@ -1046,28 +1048,44 @@
             }
         });
 
-        document.getElementById('btnLoginGoogle').addEventListener('click', () => {
+        const googleLoginButton = document.getElementById('btnLoginGoogle');
+        const googleLoginStatus = document.getElementById('googleLoginStatus');
+
+        function setGoogleLoginStatus(message = '') {
+            googleLoginStatus.hidden = !message;
+            googleLoginStatus.textContent = message;
+        }
+
+        function handleGoogleLoginError(error) {
+            console.warn('Erro no login Google:', error.code);
+            if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(error.code)) {
+                setGoogleLoginStatus('O login foi interrompido. Tente novamente.');
+            } else if (error.code === 'auth/popup-blocked') {
+                setGoogleLoginStatus('O navegador bloqueou a janela. Abra o link da festa diretamente no Safari ou Chrome e tente novamente.');
+            } else {
+                setGoogleLoginStatus('Não foi possível entrar com Google. Tente novamente ou use seu e-mail e senha, se já cadastrados.');
+            }
+        }
+
+        googleLoginButton.addEventListener('click', async () => {
+            if (googleLoginButton.disabled) return;
+            googleLoginButton.disabled = true;
+            setGoogleLoginStatus('Abrindo login do Google…');
             const provider = new firebase.auth.GoogleAuthProvider();
-            // Usar Popup por padrão (solicitado pelo usuário e mais confiável)
-            auth.signInWithPopup(provider).catch(err => {
-                console.error('❌ Erro Login Google:', err);
-                if (err.code === 'auth/popup-blocked') {
-                    alert('O login foi bloqueado pelo seu navegador. Por favor, permita pop-ups para este site.');
-                } else if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
-                    alert('Erro ao fazer login: ' + err.code + '\n' + err.message);
-                }
-            });
+            try {
+                await auth.signInWithPopup(provider);
+                setGoogleLoginStatus();
+            } catch (error) {
+                handleGoogleLoginError(error);
+            } finally {
+                googleLoginButton.disabled = false;
+            }
         });
 
-        // Processar resultado de redirect (caso o popup seja bloqueado e o navegador use redirect)
         auth.getRedirectResult().then(result => {
-            if (result && result.user) {
-                console.log('✅ Login por redirect bem-sucedido:', result.user.email);
-            }
-        }).catch(err => {
-            if (err.code && err.code !== 'auth/no-auth-event') {
-                console.warn('⚠️ Erro ao processar redirect:', err.code);
-            }
+            if (result?.user) setGoogleLoginStatus();
+        }).catch(error => {
+            if (error.code && error.code !== 'auth/no-auth-event') handleGoogleLoginError(error);
         });
 
 
