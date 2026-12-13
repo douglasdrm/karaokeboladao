@@ -597,9 +597,14 @@
         // ════════════════════════════════
         // FIREBASE CONFIG
         // ════════════════════════════════
+        const isIOSDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+            || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const sameOriginGoogleAuth = isIOSDevice && window.location.protocol === 'https:'
+            && window.location.hostname === 'karaoke.unodev.com.br';
+
         const firebaseConfig = {
             apiKey: "AIzaSyCnZ8hoE3NGNx2t490Yw12AxlCqVjSguig",
-            authDomain: "karaoke-party-online.firebaseapp.com",
+            authDomain: sameOriginGoogleAuth ? window.location.hostname : "karaoke-party-online.firebaseapp.com",
             databaseURL: "https://karaoke-party-online-default-rtdb.firebaseio.com",
             projectId: "karaoke-party-online",
             storageBucket: "karaoke-party-online.firebasestorage.app",
@@ -1073,6 +1078,10 @@
             setGoogleLoginStatus('Abrindo login do Google…');
             const provider = new firebase.auth.GoogleAuthProvider();
             try {
+                if (sameOriginGoogleAuth) {
+                    await auth.signInWithRedirect(provider);
+                    return;
+                }
                 await auth.signInWithPopup(provider);
                 setGoogleLoginStatus();
             } catch (error) {
