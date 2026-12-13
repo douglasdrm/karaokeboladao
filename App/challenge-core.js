@@ -4,6 +4,13 @@
  const clean=(v,n=80)=>String(v||'').replace(/[<>]/g,'').trim().slice(0,n);
  const targeted=c=>Boolean(c?.targetUid);
  const canView=(c,uid,hostUid)=>Boolean(c&&(!targeted(c)||uid===c.authorUid||uid===c.targetUid||uid===hostUid||Object.hasOwn(c.members||{},uid)));
+ function notificationKind(challenge, uid) {
+  if (!uid || !challenge) return null;
+  if (challenge.status === 'forming' && challenge.members?.[uid] && !challenge.members[uid].confirmed) return 'group';
+  if (challenge.status !== 'open' || challenge.authorUid === uid) return null;
+  if (challenge.targetUid) return challenge.targetUid === uid ? 'directed' : null;
+  return 'public';
+ }
  function reduce(input,command,env){
   const state=JSON.parse(JSON.stringify(input||{items:{},receipts:{}}));state.items ||= {};state.receipts ||= {};
   const {key,uid,action}=command;
@@ -70,5 +77,5 @@
   const ids=Object.keys(c.members||{});if(c.status!=='ready'||!ids.length||!Object.values(c.members).every(m=>m.confirmed))return null;
   return {id:c.songId,singer:ids.map(id=>c.members[id].name).join(' E '),singerUid:c.leaderUid,requesterUid:c.leaderUid,recipientVersion:1,recipientUids:ids,processed:false,timestamp:c.acceptedAt,challengeId:c.id,challenge:{id:c.id,authorName:c.authorName,authorUid:c.authorUid,...(c.targetUid?{targetUid:c.targetUid,targetName:c.targetName}:{}),singers:ids.map(uid=>({uid,name:c.members[uid].name}))}};
  }
- const api={reduce,request,open,targeted,canView};root.ChallengeCore=api;if(typeof module!=='undefined')module.exports=api;
+ const api={reduce,request,open,targeted,canView,notificationKind};root.ChallengeCore=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -31,10 +31,26 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      if (clientList.length > 0) return clientList[0].focus();
-      return clients.openWindow('./App/mobile.html');
-    })
-  );
+  event.waitUntil((async () => {
+    const clientList = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const data = event.notification.data;
+    if (data?.type === 'challenge' && typeof data.room === 'string' && typeof data.challengeId === 'string') {
+      const target = new URL('App/mobile.html', self.registration.scope);
+      target.searchParams.set('room', data.room);
+      target.searchParams.set('challenge', data.challengeId);
+      const roomClient = clientList.find(client => {
+        const url = new URL(client.url);
+        const room = url.searchParams.get('room') || url.searchParams.get('sala');
+        return url.origin === target.origin && url.pathname === target.pathname && room?.toUpperCase() === data.room.toUpperCase();
+      });
+      if (roomClient) {
+        await roomClient.focus();
+        roomClient.postMessage({type: 'OPEN_CHALLENGE', room: data.room, challengeId: data.challengeId});
+        return;
+      }
+      return clients.openWindow(target.href);
+    }
+    if (clientList.length > 0) return clientList[0].focus();
+    return clients.openWindow('./App/mobile.html');
+  })());
 });

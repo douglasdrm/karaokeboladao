@@ -5,6 +5,8 @@
  const name=u=>u?.customName||u?.name||u?.displayName||'Participante';
  function ui(api){
   let room=null,uid=null,ref=null,state={},info=null,seen=new Map(),dialog=null,listBody=null,mode=null,hostDetails=null,hostCount=null;
+  let sessionNotified = new Set(), unread = new Map(), toastTimer, toast = null, mobileCount;
+  let pendingChallenge = api.host ? null : new URLSearchParams(root.location.search).get('challenge');
   const dock=el('div',undefined,api.host?'challenge-host-dock':'challenge-mobile-dock');
   const launch=btn('Desafios da festa',showList);launch.className='challenge-launch';
   const caption=el('small','Lance uma música ou aceite um desafio.');launch.append(caption);dock.append(launch);
@@ -20,6 +22,9 @@
   }else{
    let shell=api.mount().querySelector('.interaction-section');if(!shell){shell=el('section',undefined,'interaction-section');shell.setAttribute('aria-label','Interação');shell.append(el('h2','INTERAÇÃO'),el('div',undefined,'interaction-track'));api.mount().prepend(shell);}
    launch.classList.add('interaction-chip');launch.innerHTML='<span class="interaction-chip-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2c1 4-2 5-2 8 0 1.5 1 2.5 2.5 2.5 2 0 3.5-1.7 3.5-4.5 3 2.5 4 5.2 3 8a8 8 0 1 1-14-7c0 3 1.5 4.5 3 4.5C7 8 10 6 13 2Z"/></svg></span><span class="interaction-chip-label">Desafios</span>';
+   mobileCount = el('span', '0', 'challenge-unread-count');
+   mobileCount.hidden = true;
+   launch.append(mobileCount);
    shell.querySelector('.interaction-track').prepend(dock);shell.append(announcement);
   }
   let screenBar=null;
@@ -34,9 +39,116 @@
    dialog.addEventListener('close',()=>{if(dialog===opened){mode=null;listBody=null;dialog=null;}opened.remove();});
    document.body.append(dialog);dialog.showModal();const body=el('div');dialog.append(body);return body;
   }
+  function notificationStorageKey() { return 'karaoke_challenge_alerts:' + room + ':' + uid; }
+  function loadNotifications() {
+   try { return new Set(JSON.parse(sessionStorage.getItem(notificationStorageKey()) || '[]')); }
+   catch { return new Set(); }
+  }
+  function saveNotifications() {
+   try { sessionStorage.setItem(notificationStorageKey(), JSON.stringify([...sessionNotified].slice(-200))); }
+   catch {}
+  }
+  function updateUnreadCount() {
+   if (!mobileCount) return;
+   mobileCount.textContent = String(unread.size);
+   mobileCount.hidden = unread.size === 0;
+   launch.setAttribute('aria-label', unread.size ? `Desafios, ${unread.size} novos` : 'Desafios');
+  }
+  function hideChallengeToast() {
+   clearTimeout(toastTimer);
+   toast?.remove();
+   toast = null;
+  }
+  function openChallenge(id) {
+   if (!uid || !room || !state.items?.[id] || !visible(state.items[id])) return;
+   showList();
+   const card = [...(listBody?.querySelectorAll('[data-challenge-id]') || [])].find(node => node.dataset.challengeId === id);
+   card?.scrollIntoView({ block: 'nearest' });
+  }
+  function routeChallenge(id) {
+   pendingChallenge = id;
+   if (room && uid && state.items?.[id] && visible(state.items[id])) {
+    pendingChallenge = null;
+    openChallenge(id);
+   }
+  }
+  if (!api.host && navigator.serviceWorker) {
+   navigator.serviceWorker.addEventListener('message', event => {
+    if (event.data?.type === 'OPEN_CHALLENGE' && event.data.room === api.room()) routeChallenge(event.data.challengeId);
+   });
+  }
+  function showChallengeToast(events) {
+   if (!events.length) return;
+   const latest = events[events.length - 1];
+   const title = latest.kind === 'directed' ? 'Desafio para você!' : latest.kind === 'group' ? 'Convite para cantar!' : 'Novo desafio da festa!';
+   const song = latest.challenge.suspense && latest.challenge.status === 'open'
+    ? 'Música surpresa de ' + latest.challenge.artist
+    : latest.challenge.title + ' — ' + latest.challenge.artist;
+   const sender = latest.kind === 'group' ? latest.challenge.members?.[latest.challenge.leaderUid]?.name || 'Alguém da festa' : latest.challenge.authorName;
+   const message = sender + ': ' + song;
+   hideChallengeToast();
+   toast = el('aside', undefined, 'challenge-notice');
+   toast.setAttribute('role', 'status');
+   const copy = el('div', undefined, 'challenge-notice-copy');
+   copy.append(el('strong', title), el('p', message));
+   if (events.length > 1) copy.append(el('small', `${events.length} novos desafios ou convites`));
+   const actions = el('div', undefined, 'challenge-notice-actions');
+   const view = el('button', events.length > 1 ? 'Ver desafios' : 'Ver desafio');
+   view.type = 'button';
+   view.onclick = () => {
+    hideChallengeToast();
+    if (events.length > 1) showList(); else openChallenge(latest.challenge.id);
+   };
+   const dismiss = el('button', 'Fechar');
+   dismiss.type = 'button';dismiss.onclick = hideChallengeToast;
+   actions.append(view, dismiss);
+   toast.append(copy, actions);
+   const opened = [...document.querySelectorAll('dialog[open]')].at(-1);
+   (opened || document.body).append(toast);
+   toastTimer = setTimeout(hideChallengeToast, 12000);
+   try { if (navigator.vibrate) navigator.vibrate([180, 100, 180]); } catch {}
+   if (document.hidden && 'Notification' in root && Notification.permission === 'granted' && navigator.serviceWorker) {
+    const noticeRoom = room, noticeUid = uid;
+    navigator.serviceWorker.ready.then(reg => {
+     if (room !== noticeRoom || uid !== noticeUid) return;
+     return Promise.all(events.map(({ challenge, kind }) => {
+      if (ChallengeCore.notificationKind(state.items?.[challenge.id], noticeUid) !== kind) return;
+      const alertTitle = kind === 'directed' ? 'Desafio para você!' : kind === 'group' ? 'Convite para cantar!' : 'Novo desafio da festa!';
+      const alertSong = challenge.suspense && challenge.status === 'open' ? 'Música surpresa de ' + challenge.artist : challenge.title + ' — ' + challenge.artist;
+      return reg.showNotification(alertTitle, {
+       body: alertSong,
+       tag: 'challenge-' + noticeRoom + '-' + challenge.id + '-' + kind,
+       icon: new URL('Assets/brand/icon-192.png', reg.scope).href,
+       data: { type: 'challenge', room: noticeRoom, challengeId: challenge.id }
+      });
+     }));
+    }).catch(() => {});
+   }
+  }
+  function updateChallengeNotifications(items) {
+   const eligible = new Map(items.map(challenge => [challenge.id, ChallengeCore.notificationKind(challenge, uid)]).filter(([,kind]) => kind));
+   for (const id of unread.keys()) if (!eligible.has(id)) unread.delete(id);
+   const events = [];
+   for (const challenge of items) {
+    const kind = eligible.get(challenge.id);
+    if (!kind) continue;
+    const key = challenge.id + ':' + kind;
+    if (sessionNotified.has(key)) continue;
+    sessionNotified.add(key);
+    if (mode !== 'list') unread.set(challenge.id, kind);
+    events.push({challenge, kind});
+   }
+   if (events.length) {
+    saveNotifications();
+    showChallengeToast(events);
+   } else if (!unread.size && mode !== 'list') hideChallengeToast();
+   updateUnreadCount();
+  }
   function sync(){
    const u=api.user(),r=api.room();if(r===room&&u?.uid===uid){if(mode==='list')renderList();return;}
    ref?.off();room=r;uid=u?.uid||null;state={};seen.clear();announcement.hidden=true;
+   clearTimeout(info);unread.clear();hideChallengeToast();updateUnreadCount();
+   sessionNotified = uid && room && !api.host ? loadNotifications() : new Set();
    if(dialog)dialog.close();dock.hidden=!uid||!room;
    if(!uid||!room)return;
    const capturedRoom=room,capturedUid=uid;ref=api.db.ref(`salas/${room}/challengeState`);
@@ -48,6 +160,7 @@
     caption.textContent=state.available===false?'Cabine desconectada. Aguarde o DJ.':`${open.length} desafio(s) aberto(s) · toque para participar`;if(hostCount){hostCount.textContent=String(open.length);hostCount.hidden=!open.length;}
     if(screenBar)screenBar.textContent='🔥 Desafios da festa · '+open.length+' aberto(s)';
     const changes=items.filter(c=>seen.get(c.id)!==c.status && (c.status==='open'||c.status==='forming'||c.status==='queued'||c.status==='declined'));
+    if (!api.host) updateChallengeNotifications(items);
     if(!initial&&changes.length){
      const c=changes.sort((a,b)=>(b.updatedAt||b.createdAt)-(a.updatedAt||a.createdAt))[0];
      const who=Object.values(c.members||{}).map(m=>m.name).join(' e ');
@@ -55,16 +168,14 @@
      const text=c.status==='declined'?`🔥 ${c.targetName} recusou o desafio de ${c.authorName}`:c.status==='queued'?`🔥 ${who} aceitou: ${c.title} — ${c.artist}`:c.status==='forming'?`🔥 ${c.authorName}: desafio aguardando confirmação do grupo`:`🔥 ${c.authorName} desafiou${target}: ${c.suspense?'música surpresa de '+c.artist:c.title+' — '+c.artist}`;
      announcement.textContent=text;announcement.hidden=false;
      if(screenBar)screenBar.textContent=text;
-     if(!api.host&&document.hidden&&'Notification' in root&&Notification.permission==='granted'){
-      if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(reg=>reg?.showNotification('Desafios da festa',{body:text,tag:'challenge-'+room,silent:true})).catch(()=>{});
-     }
      clearTimeout(info);info=setTimeout(()=>{announcement.hidden=true;},12000);
     }
     initial=false;seen=new Map(items.map(c=>[c.id,c.status]));
     if(mode==='list')renderList();
+    if (!api.host && pendingChallenge && state.items?.[pendingChallenge] && visible(state.items[pendingChallenge])) routeChallenge(pendingChallenge);
    },()=>{caption.textContent='Não foi possível carregar os desafios. Confira a conexão.';});
   }
-  sync();const timer=setInterval(sync,1000);root.addEventListener('pagehide',()=>{clearInterval(timer);ref?.off();});
+  sync();const timer=setInterval(sync,1000);root.addEventListener('pagehide',()=>{clearInterval(timer);clearTimeout(info);hideChallengeToast();ref?.off();});
   async function send(action,extra={}){
    sync();if(!uid||!room)throw Error('Faça login e entre na sala para participar.');
    if(root.ensureRoomPresence&&!(await root.ensureRoomPresence()))throw Error('Ainda estamos conectando você à sala. Tente novamente em alguns segundos.');
@@ -90,10 +201,17 @@
    const items=Object.values(state.items||{}).filter(c=>visible(c)&&!['cancelled','expired'].includes(c.status)).sort((a,b)=>b.createdAt-a.createdAt);
    const hasOwnOpen=items.some(c=>c.authorUid===uid&&ChallengeCore.open(c));
    listBody.append(btn(hasOwnOpen?'＋ Lançar outro desafio':'＋ Lançar um desafio',()=>compose()));
+   if (!api.host && 'Notification' in root && Notification.permission === 'default' && navigator.serviceWorker) {
+    listBody.append(btn('Ativar notificações de desafios', async () => {
+     const permission = await Notification.requestPermission();
+     if (permission === 'granted') renderList();
+    }));
+   }
    if(state.available!==true)listBody.append(el('p','A cabine está desconectada. Os desafios ficam disponíveis quando o DJ retornar.','challenge-feedback'));
    if(!items.length)listBody.append(el('p','Ainda não há desafios. Escolha uma música e convide a galera!','challenge-muted'));
    for(const c of items){
     const card=el('article',undefined,'challenge-card');
+    card.dataset.challengeId=c.id;
     if(c.targetUid)card.classList.add('challenge-directed');
     if(c.status==='forming'&&c.members?.[uid]&&!c.members[uid].confirmed)card.classList.add('challenge-invite');
     card.append(el('h3',c.targetUid?`${c.authorName} desafiou ${c.targetName}`:`${c.authorName} desafiou a galera`));
@@ -120,7 +238,7 @@
     card.append(actions);listBody.append(card);
    }
   }
-  function showList(){sync();if(!uid)return alert('Faça login para participar.');if(api.host&&hostDetails){const opening=hostDetails.hidden;(dock.closest('.host-interaction-actions')||dock).querySelectorAll('.host-action-details').forEach(node=>{node.hidden=true;node.previousElementSibling?.setAttribute('aria-expanded','false');});hostDetails.hidden=!opening;launch.setAttribute('aria-expanded',String(opening));if(!opening){listBody=null;mode=null;return;}listBody=hostDetails;mode='list';renderList();return;}listBody=dialogBox('🔥 Desafios da festa');mode='list';renderList();}
+  function showList(){sync();if(!uid)return alert('Faça login para participar.');if(api.host&&hostDetails){const opening=hostDetails.hidden;(dock.closest('.host-interaction-actions')||dock).querySelectorAll('.host-action-details').forEach(node=>{node.hidden=true;node.previousElementSibling?.setAttribute('aria-expanded','false');});hostDetails.hidden=!opening;launch.setAttribute('aria-expanded',String(opening));if(!opening){listBody=null;mode=null;return;}listBody=hostDetails;mode='list';renderList();return;}unread.clear();updateUnreadCount();hideChallengeToast();listBody=dialogBox('🔥 Desafios da festa');mode='list';renderList();}
   function songInfo(body,c){body.append(el('p',c.title,'challenge-hero'),el('p',c.artist),el('p','A música só entra na fila depois da confirmação de todos. A ordem normal será respeitada.','challenge-muted'));}
   function confirmInvite(c){const body=dialogBox('Seu convite para cantar');songInfo(body,c);body.append(btn('Confirmar minha participação',async()=>{await send('confirm',{challengeId:c.id,revealed:true});showList();}),btn('Voltar',showList));}
   function accept(c,group){
