@@ -411,6 +411,7 @@
                     <div style="display: flex; gap: 8px;">
                         <button class="btn-action btn-activate" onclick="showAddSongModal()"><i class="fas fa-plus"></i> NOVA MÚSICA</button>
                         <button class="btn-action" style="border-color:var(--color-state-warning); color:var(--color-state-warning);" onclick="showImportModal()"><i class="fas fa-file-import"></i> IMPORTAR FHD</button>
+                        <button class="btn-action" style="border-color:var(--color-state-warning); color:var(--color-state-warning);" onclick="importarCatalogoJSON()"><i class="fas fa-file-import"></i> IMPORTAR JSON</button>
                         <button class="btn-action" id="btnPublishCatalog" style="border-color:var(--action); color:var(--action);" onclick="publishCatalog()">
                             <i class="fas fa-cloud-upload-alt"></i> PUBLICAR NO SITE
                         </button>
@@ -1094,7 +1095,7 @@
                     <td>
                         <div class="action-group">
                             <button class="btn-action" onclick="editSongDetails(${globalIdx})"><i class="fas fa-edit"></i></button>
-                            <button class="btn-action btn-cancel" onclick="deleteSong(${globalIdx})"><i class="fas fa-trash"></i></button>
+                            <button class="btn-action btn-cancel" title="Excluir música do catálogo" onclick="deleteSong(${globalIdx})"><i class="fas fa-trash"></i></button>
                         </div>
                     </td>
                 `;
@@ -1137,13 +1138,26 @@
             }
         };
 
-        window.deleteSong = (filteredIdx) => {
-            if (!confirm("Tem certeza que deseja excluir esta música do catálogo?")) return;
+        window.deleteSong = async (filteredIdx) => {
             const songToDelete = filteredCatalog[filteredIdx];
+            if (!songToDelete) return;
+            const label = `${songToDelete.artista || ''} - ${songToDelete.titulo || ''} (código ${songToDelete.codigo || ''})`;
+            if (!confirm(`Excluir esta música do catálogo?\n\n${label}\n\nEla sai do rascunho agora e do site na próxima publicação.`)) return;
+            const previousFull = fullCatalog;
+            const previousFiltered = filteredCatalog;
             fullCatalog = fullCatalog.filter(s => s !== songToDelete);
-            filteredCatalog.splice(filteredIdx, 1);
-            saveMasterCatalog();
+            filteredCatalog = filteredCatalog.filter(s => s !== songToDelete);
+            const totalPages = Math.max(1, Math.ceil(filteredCatalog.length / catalogPageSize));
+            if (catalogPage > totalPages) catalogPage = totalPages;
             renderCatalog();
+            try {
+                await saveMasterCatalog();
+            } catch (err) {
+                fullCatalog = previousFull;
+                filteredCatalog = previousFiltered;
+                renderCatalog();
+                alert("Não foi possível excluir: " + err.message);
+            }
         };
 
         window.showAddSongModal = () => {
@@ -1167,10 +1181,10 @@
 
         async function saveMasterCatalog() {
             // Salva o estado atual no Realtime Database (Mestre)
-            db.ref('master_catalog').set({
+            return db.ref('master_catalog').set({
                 lastUpdate: firebase.database.ServerValue.TIMESTAMP,
                 musicas: fullCatalog
-            }).catch(err => console.error("Erro ao salvar mestre:", err));
+            });
         }
 
         function stampImportedSongs(songs, registerNew = fullCatalog.length > 0) {
@@ -1205,7 +1219,9 @@
                         // Injeta no escopo correto do admin
                         fullCatalog = stampImportedSongs(json.musicas);
                         filteredCatalog = [...fullCatalog];
+                        catalogPage = 1;
                         renderCatalog();
+                        await saveMasterCatalog();
                         alert(`✅ ${fullCatalog.length} músicas carregadas!\n\nClicando OK, o sistema vai PUBLICAR tudo no site automaticamente.\nAguarde o aviso de conclusão.`);
                         // Chama o publish que já tem acesso ao fullCatalog correto
                         await publishCatalog();
