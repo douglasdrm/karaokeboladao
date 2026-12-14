@@ -13,7 +13,8 @@
         { id: 'romantico', label: '❤️ Romântico' },
         { id: 'rock', label: '🎸 Rock' },
         { id: 'nostalgia', label: '📼 Nostalgia' },
-       { id: 'gospel', label: '🙏 Gospel' },
+        { id: 'gospel', label: '🙏 Gospel' },
+        { id: 'nacional', label: '🇧🇷 Nacional' },
         { id: 'internacional', label: '🌎 Internacional' }
     ];
     var ERAS = [
@@ -332,6 +333,7 @@
         });
         if (song.idioma && norm(song.idioma) !== 'bra' && norm(song.idioma) !== 'pt' &&
             norm(song.idioma) !== 'portugues') moods.internacional = true;
+        else moods.nacional = true;
         return moods;
     }
 
@@ -359,8 +361,12 @@
                 var matched = selection.moods.filter(function (m) { return moods[m]; }).length;
                 if (!matched) return;
                 score += matched * 25;
-                /* internacional pedido = só internacional; não pedido, leve preferência nacional */
-                if (selection.moods.indexOf('internacional') > -1 && !moods.internacional) return;
+                /* nacional ou internacional pedido sozinho = só aquele lado;
+                   os dois marcados = vale tudo */
+                var querNacional = selection.moods.indexOf('nacional') > -1;
+                var querInternacional = selection.moods.indexOf('internacional') > -1;
+                if (querInternacional && !querNacional && !moods.internacional) return;
+                if (querNacional && !querInternacional && !moods.nacional) return;
             }
             if (selection.eras.length) {
                 if (hit && selection.eras.indexOf(hit.era) > -1) score += 30;
