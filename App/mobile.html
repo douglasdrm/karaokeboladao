@@ -41,7 +41,7 @@
     <!-- Favicon -->
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="mobile.css?v=23">
+    <link rel="stylesheet" href="mobile.css?v=24">
 
     <!-- Driver.js Tour -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css" />
@@ -70,12 +70,12 @@
     <script src="tone-control.js?v=1"></script>
     <link rel="stylesheet" href="challenges.css?v=7">
     <script src="social-core.js?v=4"></script>
-    <script src="party-social.js?v=15"></script>
+    <script src="party-social.js?v=16"></script>
     <script src="challenge-core.js?v=5"></script>
-    <script src="challenges.js?v=11"></script>
+    <script src="challenges.js?v=12"></script>
     <link rel="stylesheet" href="party-social.css?v=15">
     <link rel="stylesheet" href="mobile-overlays.css?v=8">
-    <link rel="stylesheet" href="suggest.css?v=1">
+    <link rel="stylesheet" href="suggest.css?v=2">
     <link rel="stylesheet" href="karaoke-theme.css?v=4">
     <link rel="stylesheet" href="playback-theme.css?v=5">
     <script src="mobile-ui.js?v=3" defer></script>
@@ -97,6 +97,10 @@
             <div class="modal-buttons" style="margin-top:10px;">
                 <button id="btnSaveWhatsapp" class="btn-confirm" onclick="saveWhatsapp()" disabled style="opacity:0.5;">
                     CONFIRMAR E CURTIR
+                </button>
+                <button id="btnCancelWhatsapp" class="btn-confirm" onclick="closeWhatsappEditor()"
+                    style="display:none; margin-top:8px; background:rgba(255,255,255,0.08);">
+                    CANCELAR
                 </button>
             </div>
         </div>
@@ -176,16 +180,9 @@
                 </div>
             </div>
         </div>
-        <div class="profile-random-actions" aria-label="Sugestões de músicas">
-            <button class="profile-random-btn" id="btnMobileShuffle" type="button"
-                title="Mostrar músicas aleatórias" aria-label="Mostrar músicas aleatórias">
-                <i class="fas fa-random" aria-hidden="true"></i>
-            </button>
-            <button class="profile-random-btn profile-random-btn--surprise" id="btnMobileSurprise" type="button"
-                onclick="requestSurpriseSong()" title="Sortear uma música surpresa"
-                aria-label="Sortear uma música surpresa">🎲</button>
-        </div>
-        <button class="btn-logout" onclick="firebase.auth().signOut()">SAIR</button>
+        <button id="btnHeaderQr" class="singer-qr-button" type="button" onclick="startQrScanner()" aria-label="Escanear QR da festa">
+            <i class="fas fa-qrcode" aria-hidden="true"></i>
+        </button>
     </div>
 
     <!-- ══════════════════════════════════
@@ -310,15 +307,14 @@
          CONTEÚDO PRINCIPAL
     ══════════════════════════════════ -->
     <div class="main-content" id="mainContent">
+        <!-- ÁREA: FESTA (início) -->
+        <section class="singer-area" id="areaFesta" data-area="festa" aria-label="Festa">
         <header class="mobile-header singer-header">
             <div class="singer-heading">
                 <div>
                     <h1>Área do Cantor</h1>
                     <p id="singerRoomName">Catálogo de músicas</p>
                 </div>
-                <button id="btnHeaderQr" class="singer-qr-button" type="button" onclick="startQrScanner()" aria-label="Escanear QR da festa">
-                    <i class="fas fa-qrcode" aria-hidden="true"></i>
-                </button>
             </div>
             <div id="singerJoinActions">
                 <button id="btnConnectRoom" class="singer-join" type="button" onclick="showRoomFinderModal()">
@@ -329,16 +325,15 @@
                 <p class="singer-join-help">Entre com o código da sala ou escaneie o QR da festa.</p>
             </div>
             <div id="singerPartyActions" class="singer-party-actions" aria-label="Ações da festa" hidden>
-                <button class="singer-action singer-action--primary" type="button" onclick="focusSingerSearch()">
+                <button class="singer-action singer-action--primary" type="button" onclick="switchTab('catalog', document.getElementById('singerCatalogTab'))">
                     <i class="fas fa-music" aria-hidden="true"></i>
-                    <span>Buscar música</span>
+                    <span>Pedir uma música</span>
                 </button>
                 <button class="singer-action" type="button" onclick="openSingerQueue()">
                     <i class="fas fa-list-ol" aria-hidden="true"></i>
                     <span>Ver fila</span>
                     <small id="singerQueueSummary" aria-live="polite">Carregando…</small>
                 </button>
-                <div id="singerAudioAction"></div>
             </div>
         </header>
 
@@ -364,6 +359,7 @@
                     <div class="np-singer" id="npSinger">—</div>
                 </div>
             </div>
+            <div class="now-playing-actions">
             <!-- Estrelas de Votação Galera (v10) -->
             <div class="voting-container audience-rating" id="votingSection"
                 style="display:flex; flex-direction:column; align-items:center; gap:8px; border-top:1px solid rgba(255,255,255,0.08); padding-top:10px; width:100%;">
@@ -398,25 +394,23 @@
                 </div>
             </div>
 
-            <!-- CHAT / MENSAGENS NA TELA (Novo!) -->
-            <div class="message-row"
-                style="display:flex; gap:8px; margin-top:12px; border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; width:100%; box-sizing:border-box;">
-                <input type="text" id="mobileMsgText" placeholder="Envie uma mensagem na tela... 💬" maxlength="80"
-                    style="flex:1; padding:8px 12px; border-radius:20px; background:rgba(255,255,255,0.06); border:1px solid rgba(255, 79, 216,0.3); color:white; font-size:0.8rem; outline:none; font-family:'Inter',sans-serif;">
-                <button id="btnSendMobileMsg" onclick="sendTextMessage()"
-                    style="padding:8px 16px; border-radius:20px; background:linear-gradient(135deg,#FF4FD8,#8A3FFC); border:none; color:white; font-size:0.75rem; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif; flex-shrink:0;">ENVIAR</button>
             </div>
         </div>
+        </section>
 
+        <!-- ÁREA: MÚSICAS -->
+        <section class="singer-area" id="areaMusicas" data-area="musicas" aria-label="Músicas" hidden>
         <section class="search-container" aria-label="Navegar pelo catálogo">
-            <div class="catalog-views" role="group" aria-label="Visualização do catálogo">
-                <button type="button" id="catalogAll" aria-pressed="true">Catálogo A–Z</button>
-                <button type="button" id="catalogNew" aria-pressed="false">Adicionadas recentemente</button>
-            </div>
             <div class="catalog-search-field">
                 <input type="search" id="mobileSearch" aria-label="Buscar músicas" placeholder="Música, artista ou trecho da letra" autocomplete="off">
             </div>
             <button type="button" class="suggest-open-button" onclick="window.KaraokeSuggest && KaraokeSuggest.open()">🤔 Não sabe o que cantar? Me ajuda a escolher</button>
+            <details class="catalog-filter">
+                <summary><i class="fas fa-sliders" aria-hidden="true"></i> Filtrar e ordenar</summary>
+            <div class="catalog-views" role="group" aria-label="Visualização do catálogo">
+                <button type="button" id="catalogAll" aria-pressed="true">Catálogo A–Z</button>
+                <button type="button" id="catalogNew" aria-pressed="false">Adicionadas recentemente</button>
+            </div>
             <div class="catalog-tools">
                 <label class="catalog-order" id="catalogOrderLabel">Ordenar por
                     <select id="catalogOrder">
@@ -430,6 +424,7 @@
                 </button>
                 <small id="catalogResults" role="status"></small>
             </div>
+            </details>
         </section>
 
         <dialog id="catalogLetterDialog" class="singer-flow-dialog catalog-letter-dialog" aria-labelledby="catalogLetterHeading">
@@ -444,16 +439,8 @@
             <button class="singer-flow-button catalog-letter-clear" type="button" id="catalogLetterClear" data-letter="">Todas as letras</button>
         </dialog>
 
-        <dialog id="suggestDialog" class="singer-flow-dialog" aria-labelledby="suggestHeading">
-            <header class="singer-flow-header">
-                <h2 id="suggestHeading">Me ajuda a escolher 🎤</h2>
-                <form method="dialog">
-                    <button class="singer-flow-button" type="submit">Fechar</button>
-                </form>
-            </header>
-            <div id="suggestBody"></div>
-        </dialog>
 
+        <div id="musicasListMount">
         <!-- Lista de músicas -->
         <div id="mobileList">
             <div style="text-align:center; padding: 50px 20px; opacity:0.4;">
@@ -468,12 +455,64 @@
             <span id="pageIndicator"></span>
             <button id="btnNextPage" class="btn-page" onclick="goPage(1)">Próxima →</button>
         </div>
+        </div>
+        </section>
 
+        <!-- ÁREA: DIVERSÃO -->
+        <section class="singer-area" id="areaDiversao" data-area="diversao" aria-label="Diversão" hidden>
+            <section class="interaction-section" aria-label="Diversão">
+                <h2>🎉 DIVERSÃO</h2>
+                <div class="interaction-track"><div id="singerAudioAction"></div></div>
+            </section>
+            <div class="singer-message-card">
+                <h3>💬 Mensagem no telão</h3>
+            <!-- CHAT / MENSAGENS NA TELA (Novo!) -->
+            <div class="message-row"
+                style="display:flex; gap:8px; margin-top:12px; border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; width:100%; box-sizing:border-box;">
+                <input type="text" id="mobileMsgText" placeholder="Envie uma mensagem na tela... 💬" maxlength="80"
+                    style="flex:1; padding:8px 12px; border-radius:20px; background:rgba(255,255,255,0.06); border:1px solid rgba(255, 79, 216,0.3); color:white; font-size:0.8rem; outline:none; font-family:'Inter',sans-serif;">
+                <button id="btnSendMobileMsg" onclick="sendTextMessage()"
+                    style="padding:8px 16px; border-radius:20px; background:linear-gradient(135deg,#FF4FD8,#8A3FFC); border:none; color:white; font-size:0.75rem; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif; flex-shrink:0;">ENVIAR</button>
+            </div>
+            </div>
+        </section>
+
+        <!-- ÁREA: MINHAS -->
+        <section class="singer-area" id="areaMinhas" data-area="minhas" aria-label="Minhas músicas" hidden>
+            <div class="minhas-tabs" role="group" aria-label="Favoritos e Meus Hits">
+                <button type="button" class="minhas-tab active" data-tab="favorites" aria-pressed="true"
+                    onclick="switchTab('favorites', this)"><i class="fas fa-star" aria-hidden="true"></i> Favoritos</button>
+                <button type="button" class="minhas-tab" data-tab="history" aria-pressed="false"
+                    onclick="switchTab('history', this)"><i class="fas fa-fire" aria-hidden="true"></i> Meus Hits</button>
+            </div>
+            <div id="minhasListMount"></div>
+        </section>
+
+        <!-- ÁREA: PERFIL -->
+        <section class="singer-area" id="areaPerfil" data-area="perfil" aria-label="Perfil" hidden>
+            <div class="perfil-actions">
+                <button type="button" class="perfil-action" onclick="openPhotoEditModal()">
+                    <i class="fas fa-user-pen" aria-hidden="true"></i>
+                    <span>Foto e nome</span>
+                </button>
+                <button type="button" class="perfil-action" onclick="openBgPicker()">
+                    <i class="fas fa-image" aria-hidden="true"></i>
+                    <span>Foto de fundo do card</span>
+                </button>
+                <button type="button" class="perfil-action" onclick="openWhatsappEditor()">
+                    <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                    <span>WhatsApp</span>
+                </button>
+                <button type="button" class="perfil-action perfil-action--logout" onclick="firebase.auth().signOut()">
+                    <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
+                    <span>Sair da conta</span>
+                </button>
+            </div>
         <!-- Feedback / Suporte (Aba) -->
-        <div id="mobileFeedback" style="display:none; padding-bottom:120px;">
+        <div id="mobileFeedback">
             <div style="display:flex; justify-content:center; align-items:center; padding: 15px 20px;">
                 <h2 class="queue-section-title" style="margin:0; font-size:1.1rem; color:var(--accent);"><i
-                        class="fas fa-headset"></i> SUPORTE E FEEDBACK</h2>
+                        class="fas fa-headset"></i> AJUDA E FEEDBACK</h2>
             </div>
 
             <div class="feedback-container">
@@ -522,27 +561,52 @@
             </div>
         </div>
 
+        </section>
     </div>
+
+        <dialog id="suggestDialog" class="singer-flow-dialog" aria-labelledby="suggestHeading">
+            <header class="singer-flow-header">
+                <h2 id="suggestHeading">Me ajuda a escolher 🎤</h2>
+                <form method="dialog">
+                    <button class="singer-flow-button" type="submit">Fechar</button>
+                </form>
+            </header>
+            <div id="suggestBody"></div>
+            <div class="suggest-extra-actions" aria-label="Outros jeitos de escolher">
+                <button class="singer-flow-button" id="btnMobileShuffle" type="button">
+                    🔀 Misturar o catálogo
+                </button>
+                <button class="singer-flow-button" id="btnMobileSurprise" type="button"
+                    onclick="closeSuggestDialog(); requestSurpriseSong()">
+                    🎲 Surpresa pra mim
+                </button>
+            </div>
+        </dialog>
 
     <!-- ══════════════════════════════════
          BOTTOM NAVIGATION
     ══════════════════════════════════ -->
-    <nav class="bottom-nav">
-        <button class="nav-item active" id="singerCatalogTab" onclick="switchTab('catalog', this)">
+    <nav class="bottom-nav" aria-label="Áreas do cantor">
+        <button class="nav-item active" id="singerFestaTab" data-area="festa" onclick="switchTab('festa', this)">
+            <i class="fas fa-microphone"></i>
+            <span>Festa</span>
+        </button>
+        <button class="nav-item" id="singerCatalogTab" data-area="musicas" onclick="switchTab('catalog', this)">
             <i class="fas fa-music"></i>
             <span>Músicas</span>
         </button>
-        <button class="nav-item" onclick="switchTab('favorites', this)">
+        <button class="nav-item" id="singerDiversaoTab" data-area="diversao" onclick="switchTab('diversao', this)">
+            <i class="fas fa-gamepad"></i>
+            <span>Diversão</span>
+            <span class="nav-badge" id="diversaoBadge" hidden></span>
+        </button>
+        <button class="nav-item" id="singerMinhasTab" data-area="minhas" onclick="switchTab('minhas', this)">
             <i class="fas fa-star"></i>
-            <span>Favoritos</span>
+            <span>Minhas</span>
         </button>
-        <button class="nav-item" onclick="switchTab('history', this)">
-            <i class="fas fa-fire"></i>
-            <span>Meus Hits</span>
-        </button>
-        <button class="nav-item" onclick="switchTab('feedback', this)">
-            <i class="fas fa-headset"></i>
-            <span>Suporte</span>
+        <button class="nav-item" id="singerPerfilTab" data-area="perfil" onclick="switchTab('perfil', this)">
+            <i class="fas fa-user"></i>
+            <span>Perfil</span>
         </button>
     </nav>
 
@@ -657,7 +721,25 @@
         }
         updateStatusBar(false);
 
-        let activeTab = 'catalog';
+        let activeTab = 'festa';
+        let activeArea = 'festa';
+        let minhasTab = 'favorites';
+
+        // Badge da aba Diversão: soma desafios novos + chamadas pendentes.
+        const diversaoBadgeParts = {};
+        window.updateDiversaoBadge = function (source, count) {
+            diversaoBadgeParts[source] = Math.max(0, Number(count) || 0);
+            const total = Object.values(diversaoBadgeParts).reduce((sum, n) => sum + n, 0);
+            const badge = document.getElementById('diversaoBadge');
+            if (!badge) return;
+            badge.textContent = total > 9 ? '9+' : String(total);
+            badge.hidden = total === 0;
+            const tab = document.getElementById('singerDiversaoTab');
+            if (tab) tab.setAttribute('aria-label', total ? `Diversão, ${total} novidades` : 'Diversão');
+        };
+
+        // Link/push de desafio cai direto na área Diversão.
+        if (urlParams.get('challenge')) switchTab('diversao');
         let pendingRequest = null;
         let lastSongTitle = ""; // v10.1
         let currentUser = null;
@@ -1172,39 +1254,42 @@
         // ════════════════════════════════
         // NAVEGAÇÃO ENTRE ABAS
         // ════════════════════════════════
+        // Áreas: festa | catalog (Músicas) | diversao | minhas | perfil.
+        // 'favorites'/'history' são as abas internas de Minhas e
+        // 'feedback' é o bloco de ajuda dentro do Perfil (compatibilidade
+        // com chamadas antigas, ex.: tour e foco na busca).
         function switchTab(tab, el) {
-            activeTab = tab;
+            const legacy = { favorites: 'minhas', history: 'minhas', feedback: 'perfil' };
+            const area = legacy[tab] || (tab === 'catalog' ? 'musicas' : tab);
+            if (tab === 'favorites' || tab === 'history') minhasTab = tab;
+            activeArea = area;
+            activeTab = area === 'musicas' ? 'catalog' : area === 'minhas' ? minhasTab : area;
 
-            // UI Update
-            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-            el.classList.add('active');
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(item =>
+                item.classList.toggle('active', item.dataset.area === area));
+            document.querySelectorAll('.singer-area').forEach(section => {
+                section.hidden = section.dataset.area !== area;
+            });
+            document.querySelectorAll('.minhas-tab').forEach(button => {
+                const on = button.dataset.tab === minhasTab;
+                button.classList.toggle('active', on);
+                button.setAttribute('aria-pressed', String(on));
+            });
 
-            // Sections update
+            // A lista de músicas é compartilhada entre Músicas e Minhas:
+            // o nó muda de mount em vez de ser recriado.
             const mobileList = document.getElementById('mobileList');
-            const mobileFeedback = document.getElementById('mobileFeedback');
-            const searchBox = document.querySelector('.search-container');
-
-            mobileList.style.display = (tab === 'feedback') ? 'none' : 'block';
-            if (mobileFeedback) {
-                mobileFeedback.style.display = (tab === 'feedback') ? 'block' : 'none';
-            }
-
             const paginationBar = document.getElementById('paginationBar');
-
-            if (tab === 'catalog') {
-                searchBox.style.display = 'flex';
+            if (area === 'musicas') {
+                document.getElementById('musicasListMount').append(mobileList, paginationBar);
                 refreshCatalogView();
-            } else if (tab === 'favorites') {
-                searchBox.style.display = 'none';
+            } else if (area === 'minhas') {
+                document.getElementById('minhasListMount').append(mobileList);
                 if (paginationBar) paginationBar.style.display = 'none';
-                renderFavorites();
-            } else if (tab === 'history') {
-                searchBox.style.display = 'none';
-                if (paginationBar) paginationBar.style.display = 'none';
-                renderHistory();
-            } else if (tab === 'feedback') {
-                searchBox.style.display = 'none';
-                if (paginationBar) paginationBar.style.display = 'none';
+                if (minhasTab === 'favorites') renderFavorites();
+                else renderHistory();
+            } else if (paginationBar) {
+                paginationBar.style.display = 'none';
             }
             window.scrollTo(0, 0);
         }
@@ -1338,6 +1423,27 @@
             const search = document.getElementById('mobileSearch');
             search.scrollIntoView({ block: 'center' });
             search.focus({ preventScroll: true });
+        }
+
+        function closeSuggestDialog() {
+            const dialog = document.getElementById('suggestDialog');
+            if (dialog && dialog.open) dialog.close();
+        }
+
+        function openWhatsappEditor() {
+            // Aberto pelo Perfil: dá para cancelar. O pedido forçado no
+            // primeiro acesso continua sem cancelar (botão escondido).
+            document.getElementById('btnCancelWhatsapp').style.display = 'block';
+            const overlay = document.getElementById('whatsappOverlay');
+            overlay.style.display = 'flex';
+            overlay.style.opacity = '1';
+        }
+
+        function closeWhatsappEditor() {
+            document.getElementById('btnCancelWhatsapp').style.display = 'none';
+            const overlay = document.getElementById('whatsappOverlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.style.display = 'none', 300);
         }
 
         function openSingerQueue() {
@@ -1699,8 +1805,8 @@
             catalogLoaded = true;
             sortCatalog();
             buildAlphaIndex();
-            if (activeTab === 'catalog') refreshCatalogView();
-            else refreshVisibleMusic();
+            if (activeTab === 'favorites' || activeTab === 'history') refreshVisibleMusic();
+            else refreshCatalogView();
         }
 
         function recentlyAddedSongs(songs) {
@@ -2032,6 +2138,7 @@
         });
 
         document.getElementById('btnMobileShuffle').addEventListener('click', () => {
+            closeSuggestDialog();
             if (!catalog.length) return;
             document.getElementById('mobileSearch').value = '';
             activeAlphaFilter = null;
@@ -2153,6 +2260,7 @@
             btn.disabled = true;
 
             db.ref(`users/${currentUser.uid}/whatsapp`).set(whatsapp).then(() => {
+                document.getElementById('btnCancelWhatsapp').style.display = 'none';
                 const overlay = document.getElementById('whatsappOverlay');
                 overlay.style.opacity = '0';
                 setTimeout(() => overlay.style.display = 'none', 300);

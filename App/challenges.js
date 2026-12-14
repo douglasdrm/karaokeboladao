@@ -52,6 +52,7 @@
    if (!mobileCount) return;
    mobileCount.textContent = String(unread.size);
    mobileCount.hidden = unread.size === 0;
+   if (root.updateDiversaoBadge) root.updateDiversaoBadge('desafios', unread.size);
    launch.setAttribute('aria-label', unread.size ? `Desafios, ${unread.size} novos` : 'Desafios');
   }
   function hideChallengeToast() {
