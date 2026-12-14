@@ -1,0 +1,46 @@
+/* Karaoke Party — "Me ajuda a escolher" */
+.suggest-open-button {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 10px;
+    border: 1px solid #715286;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(255, 79, 216, .22), rgba(138, 63, 252, .22));
+    color: var(--mobile-copy, #fff);
+    font: 750 .9rem/1.2 var(--font-family-interface, 'Inter', sans-serif);
+    cursor: pointer;
+}
+.suggest-intro { margin: 8px 0 4px; color: var(--kp-text-soft, #ded5e7); }
+.suggest-group h3 { margin: 16px 0 8px; font-size: .95rem; }
+.suggest-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.suggest-chip {
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid #715286;
+    border-radius: 999px;
+    background: #2a1c38;
+    color: var(--mobile-copy, #fff);
+    font: 650 .85rem/1.15 var(--font-family-interface, 'Inter', sans-serif);
+    cursor: pointer;
+}
+.suggest-chip.selected {
+    border-color: var(--mobile-yellow, #ffd23f);
+    background: var(--mobile-yellow, #ffd23f);
+    color: #180b00;
+}
+.suggest-results { margin-top: 16px; display: grid; gap: 8px; }
+.suggest-results[hidden] { display: none; }
+.suggest-song {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #715286;
+    border-radius: 13px;
+    background: #281a35;
+}
+.suggest-song-info { flex: 1; min-width: 0; display: grid; }
+.suggest-song-info strong { overflow-wrap: anywhere; }
+.suggest-song-info span { color: var(--kp-text-soft, #ded5e7); font-size: .85rem; }
+.suggest-request { flex-shrink: 0; min-width: 76px; }
+.suggest-empty { color: var(--kp-text-soft, #ded5e7); }
