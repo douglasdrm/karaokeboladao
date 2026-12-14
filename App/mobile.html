@@ -75,6 +75,7 @@
     <script src="challenges.js?v=11"></script>
     <link rel="stylesheet" href="party-social.css?v=15">
     <link rel="stylesheet" href="mobile-overlays.css?v=8">
+    <link rel="stylesheet" href="suggest.css?v=1">
     <link rel="stylesheet" href="karaoke-theme.css?v=4">
     <link rel="stylesheet" href="playback-theme.css?v=5">
     <script src="mobile-ui.js?v=3" defer></script>
@@ -415,6 +416,7 @@
             <div class="catalog-search-field">
                 <input type="search" id="mobileSearch" aria-label="Buscar músicas" placeholder="Música, artista ou trecho da letra" autocomplete="off">
             </div>
+            <button type="button" class="suggest-open-button" onclick="window.KaraokeSuggest && KaraokeSuggest.open()">🤔 Não sabe o que cantar? Me ajuda a escolher</button>
             <div class="catalog-tools">
                 <label class="catalog-order" id="catalogOrderLabel">Ordenar por
                     <select id="catalogOrder">
@@ -440,6 +442,16 @@
             <p id="catalogLetterHint"></p>
             <div class="catalog-letter-grid" id="catalogLetterGrid" role="group" aria-label="Letras do catálogo"></div>
             <button class="singer-flow-button catalog-letter-clear" type="button" id="catalogLetterClear" data-letter="">Todas as letras</button>
+        </dialog>
+
+        <dialog id="suggestDialog" class="singer-flow-dialog" aria-labelledby="suggestHeading">
+            <header class="singer-flow-header">
+                <h2 id="suggestHeading">Me ajuda a escolher 🎤</h2>
+                <form method="dialog">
+                    <button class="singer-flow-button" type="submit">Fechar</button>
+                </form>
+            </header>
+            <div id="suggestBody"></div>
         </dialog>
 
         <!-- Lista de músicas -->
@@ -1016,6 +1028,7 @@
                 window.currentMobileUid = user.uid;
 
                 loadUserData();
+                if (window.KaraokeSuggest) KaraokeSuggest.maybeAutoOpen();
                 // Se o catálogo não carregou no modo explorador, tenta agora usando a variável global 'catalog'
                 if (!window.catalog || window.catalog.length === 0) {
                     console.log("🔄 Tentando carregar catálogo pós-login...");
@@ -1332,6 +1345,8 @@
         }
 
         function renderQueueSync(queue) {
+            window.__queueSongIds = {};
+            queue.forEach(item => { if (item && item.id) window.__queueSongIds[String(item.id)] = true; });
             const list = document.getElementById('queueContent');
             const summary = document.getElementById('singerQueueSummary');
             const mine = item => currentUser && SingerSelection.recipients(item).includes(currentUser.uid);
@@ -1675,8 +1690,11 @@
                 title: m.titulo || '',
                 lyrics: m.inicioletra || '',
                 estilo: m.estilo || 'Pop',
+                idioma: m.idioma || 'BRA',
                 addedAt: Number(m.addedAt) || 0
             }));
+            window.catalog = catalog;
+            if (window.KaraokeSuggest && currentUser) KaraokeSuggest.maybeAutoOpen();
             recentCatalog = recentlyAddedSongs(catalog);
             catalogLoaded = true;
             sortCatalog();
@@ -3130,6 +3148,7 @@
     <script>MobileTone.init({db, auth, getRoom: () => currentRoomCode});
     SocialMobile.init({db, user: () => currentUser, room: () => currentRoomCode, roomMode: () => currentRoomMode, audioMount: document.getElementById('singerAudioAction'), mount: () => document.getElementById('mainContent')});
     ChallengeMobile.init({db, user: () => currentUser, room: () => currentRoomCode, catalog: () => catalog, users: () => activeUsers, mount: () => document.getElementById('mainContent')});</script>
+    <script src="suggest.js?v=1"></script>
 </body>
 
 </html>
