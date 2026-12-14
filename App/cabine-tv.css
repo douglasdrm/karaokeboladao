@@ -14,7 +14,9 @@
 .tv-pairing-box strong { margin-top: 8px; font: 800 .9rem/1.3 'Montserrat', sans-serif; }
 .tv-pairing-box small { margin-top: 7px; color: var(--tv-muted); font-size: .68rem; line-height: 1.4; }
 
-.tv-reaction-layer { position: absolute; inset: 0; z-index: 14; overflow: hidden; pointer-events: none; }
+/* Acima da nota (15) e das telas de show (16): o aplauso disparado depois
+   da nota subia invisivel atras dela. Abaixo de pedidos YT (20)/toolbar (30). */
+.tv-reaction-layer { position: absolute; inset: 0; z-index: 17; overflow: hidden; pointer-events: none; }
 .tv-floating-emoji { position: absolute; bottom: -12vh; left: var(--reaction-left, 50%); font-size: clamp(3.5rem, 8vw, 8rem); filter: drop-shadow(0 10px 18px rgba(0,0,0,.45)); animation: tv-reaction-float 4.6s ease-out forwards; will-change: transform, opacity; }
 .tv-floating-message { position: absolute; left: var(--reaction-left, 10%); bottom: 10vh; box-sizing: border-box; max-width: min(74%, 800px); padding: clamp(14px, 1.4vw, 24px) clamp(18px, 2vw, 32px); border: 1px solid rgba(255,255,255,.14); border-radius: 22px; color: #fff; background: rgba(10,13,24,.9); box-shadow: 0 18px 60px rgba(0,0,0,.4); backdrop-filter: blur(16px); animation: tv-message-float 6s ease forwards; }
 .tv-floating-message strong { display: block; margin-bottom: 5px; color: var(--tv-yellow); font: 800 clamp(14px,1.6vw,24px)/1.15 'Montserrat',sans-serif; text-transform: uppercase; letter-spacing: .08em; }
@@ -53,10 +55,10 @@
 .tv-ranking li b { color: var(--kp-lilac, #8A3FFC); font: 900 clamp(1.2rem,2vw,2rem)/1 'Montserrat',sans-serif; }
 .tv-ranking li strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 clamp(1.1rem,2vw,2rem)/1 'Montserrat',sans-serif; }
 .tv-ranking li span { color: #D8D2E2; font: 900 clamp(1rem,1.8vw,1.7rem)/1 'Montserrat',sans-serif; }
-.tv-ranking-ticker { position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; min-height: 38px; padding: 0 3vw; display: flex; align-items: center; justify-content: center; gap: 12px; border-top: 1px solid rgba(255, 122, 0,.24); background: rgba(6,8,15,.86); backdrop-filter: blur(12px); }
+.tv-ranking-ticker { position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; height: 38px; padding: 0 3vw; display: flex; align-items: center; justify-content: center; gap: 12px; border-top: 1px solid rgba(255, 122, 0,.24); background: rgba(6,8,15,.86); backdrop-filter: blur(12px); }
 .tv-ranking-ticker[hidden] { display: none; }
 .tv-ranking-ticker span { color: var(--kp-lilac, #8A3FFC); font: 900 clamp(.55rem,.8vw,.8rem)/1 'Montserrat',sans-serif; letter-spacing: .12em; }
-.tv-ranking-ticker strong { font: 800 clamp(.72rem,1vw,1rem)/1 'Montserrat',sans-serif; }
+.tv-ranking-ticker strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 clamp(.72rem,1vw,1rem)/1 'Montserrat',sans-serif; }
 .tv-ranking-ticker small { color: #D8D2E2; font-weight: 800; }
 
 @keyframes tv-glow-pulse { 50% { transform: scale(1.1); opacity: .72; } }
@@ -70,7 +72,9 @@
 .tv-controller-status::before { content: ''; width: 7px; height: 7px; margin-right: 6px; display: inline-block; border-radius: 50%; background: #7d8291; }
 .tv-controller-status.is-connected { color: var(--tv-green); }
 .tv-controller-status.is-connected::before { background: var(--tv-green); box-shadow: 0 0 12px rgba(114,230,173,.7); }
-.tv-stage.show-access .tv-idle { display: flex !important; z-index: 12; background: radial-gradient(circle at 70% 30%, rgba(138, 63, 252,.22), transparent 35%), rgba(3,5,10,.96); }
+/* Mostrar QR precisa aparecer tambem durante nota/intro/ranking (15/16) e
+   pedidos do YouTube (20); a toolbar (30) continua acima para desligar. */
+.tv-stage.show-access .tv-idle { display: flex !important; z-index: 21; background: radial-gradient(circle at 70% 30%, rgba(138, 63, 252,.22), transparent 35%), rgba(3,5,10,.96); }
 .tv-stage.show-access .tv-now-playing, .tv-stage.show-access .tv-queue-panel { visibility: hidden; }
 .tv-stage.show-access #tvShowAccess { color: #090b12; border-color: var(--tv-yellow); background: var(--tv-yellow); }
 .tv-stage button:focus-visible, .tv-setup button:focus-visible, .tv-setup a:focus-visible {
@@ -145,7 +149,9 @@
 
 @media (max-width: 900px) {
     .tv-now-playing { width: min(43vw, 440px); padding-inline: 12px; }
-    .tv-toolbar { right: 8px; bottom: 8px; max-width: min(92vw,520px); }
+    /* top:auto obrigatorio: sem ele, top:48px + bottom:8px estica a toolbar
+       pela tela toda em 761-900px e bloqueia os cliques da direita. */
+    .tv-toolbar { top: auto; right: 8px; bottom: 8px; max-width: min(92vw,520px); }
     .tv-toolbar button { min-height: 28px !important; max-height: 34px; padding: 5px 7px !important; font-size: 9px !important; }
 }
 

@@ -293,7 +293,14 @@ body:not(.landing-page-root) {
 
 .compact-controls-wrapper.autohide {
     opacity: 0;
+    visibility: hidden;
     transform: translateY(50px);
+    transition: opacity 0.5s ease, transform 0.5s ease, visibility 0s linear 0.5s;
+}
+
+/* Escondido nao pode continuar clicavel/focavel por cima do video. */
+.compact-controls-wrapper.autohide .controls.compact-panel {
+    pointer-events: none;
 }
 
 .controls.compact-panel {
@@ -2990,8 +2997,8 @@ body:not(.landing-page-root) {
 
 .mic-active-badge {
     position: absolute;
-    top: -25px;
-    right: 0;
+    top: 8px;
+    right: 8px;
     font-size: 0.55rem;
     font-weight: 900;
     color: var(--kp-blue, #9C5BFF);

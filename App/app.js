@@ -4977,7 +4977,7 @@
 
         // Posição horizontal aleatória
         const startX = Math.random() * 80 + 10; // 10% a 90%
-        el.style.left = startX + "vw"; // Use vw para container fixo
+        el.style.left = startX + "%"; // % do palco: vw cortava emoji na cabine embutida
 
         // Variáveis CSS para trajetórias aleatórias
         el.style.setProperty("--random-x", (Math.random() * 200 - 100) + "px");
