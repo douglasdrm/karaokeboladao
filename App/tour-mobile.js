@@ -126,11 +126,11 @@ function initMobileTour() {
                 }
             },
             {
-                element: '#btnMobileShuffle',
+                element: '.suggest-open-button',
                 popover: {
-                    title: '🎲 Música Aleatória',
-                    description: 'Sem ideia do que cantar? Clique aqui para o sistema <b>sortear uma música surpresa</b> pra você!',
-                    side: 'left',
+                    title: '🤔 Não sabe o que cantar?',
+                    description: 'Toque em <b>Me ajuda a escolher</b> e responda rapidinho: o sistema sugere músicas pelo seu clima — e lá dentro também tem <b>misturar o catálogo</b> e <b>surpresa pra mim</b>!',
+                    side: 'bottom',
                     align: 'center'
                 }
             },
@@ -138,7 +138,7 @@ function initMobileTour() {
                 element: '.song-card:first-child .star-btn',
                 popover: {
                     title: '⭐ Favoritar Músicas',
-                    description: 'Clique na <b>estrelinha</b> para salvar suas músicas preferidas. Você as encontra rapidinho na aba <b>Favoritos</b> da barra de navegação!',
+                    description: 'Clique na <b>estrelinha</b> para salvar suas músicas preferidas. Você as encontra rapidinho na área <b>Minhas</b> da barra de navegação!',
                     side: 'left',
                     align: 'center'
                 }
@@ -156,7 +156,7 @@ function initMobileTour() {
                 element: '.bottom-nav',
                 popover: {
                     title: '🧭 Navegação',
-                    description: 'Use as abas abaixo: <b>Músicas</b> (catálogo completo), <b>Favoritos</b> (suas estrelinhas), <b>Meus Hits</b> (histórico de músicas cantadas) e <b>Suporte</b> (sugestões e reportar problemas).',
+                    description: 'Use as áreas abaixo: <b>Festa</b> (agora tocando e fila), <b>Músicas</b> (catálogo completo), <b>Diversão</b> (desafios, chamadas e ranking), <b>Minhas</b> (favoritos e seus hits) e <b>Perfil</b> (sua conta e ajuda).',
                     side: 'top',
                     align: 'center'
                 }
@@ -170,7 +170,7 @@ function startMobileTour(force = false) {
     if (force || !localStorage.getItem('mobile_tour_completed')) {
         // Volta para a aba Catálogo antes de iniciar —
         // garante que song-cards, busca e botões estejam visíveis
-        const catalogBtn = document.querySelector('.nav-item:first-child');
+        const catalogBtn = document.getElementById('singerCatalogTab');
         if (catalogBtn && typeof switchTab === 'function') {
             switchTab('catalog', catalogBtn);
         }

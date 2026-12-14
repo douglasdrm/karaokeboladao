@@ -44,3 +44,14 @@
 .suggest-song-info span { color: var(--kp-text-soft, #ded5e7); font-size: .85rem; }
 .suggest-request { flex-shrink: 0; min-width: 76px; }
 .suggest-empty { color: var(--kp-text-soft, #ded5e7); }
+
+/* Aleatório e surpresa moram dentro do "Me ajuda a escolher" */
+.suggest-extra-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,.1);
+}
+.suggest-extra-actions .singer-flow-button { flex: 1 1 140px; }

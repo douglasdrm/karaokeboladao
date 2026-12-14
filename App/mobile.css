@@ -1973,3 +1973,162 @@ body.mobile-body .catalog-letter-dialog .catalog-letter-clear[aria-pressed="true
     color: #f6effc;
 }
 #mobileList { scroll-margin-top: 240px; }
+
+/* ════════════════════════════════
+   ÁREA DO CANTOR REORGANIZADA (2026-12-14)
+   5 áreas na barra inferior: Festa, Músicas, Diversão, Minhas, Perfil.
+   Nenhuma função removida — só mudou de lugar. Tudo escopado em
+   body.mobile-body para não afetar a Cabine/audiência.
+════════════════════════════════ */
+body.mobile-body .singer-area[hidden] { display: none; }
+body.mobile-body #areaFesta,
+body.mobile-body #areaDiversao,
+body.mobile-body #areaMinhas,
+body.mobile-body #areaPerfil {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+body.mobile-body .bottom-nav .nav-item { width: 20%; position: relative; }
+body.mobile-body .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 22px);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ff4757;
+    color: #fff;
+    font-size: .62rem;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+}
+body.mobile-body .nav-badge[hidden] { display: none; }
+
+/* Festa: duas ações grandes (pedir música / ver fila) */
+body.mobile-body .singer-party-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Agora tocando compacto: votar e reagir lado a lado */
+body.mobile-body .now-playing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4px 12px;
+    width: 100%;
+    border-top: 1px solid rgba(255,255,255,.08);
+    padding-top: 8px;
+}
+body.mobile-body .now-playing-actions #votingSection {
+    flex: 1 1 220px;
+    width: auto !important;
+    border-top: 0 !important;
+    padding-top: 0 !important;
+}
+body.mobile-body .now-playing-actions .reaction-panel { flex: 0 1 auto; }
+body.mobile-body .now-playing-actions #voteFeedback { flex-basis: 100%; text-align: center; }
+
+/* Músicas: um único controle de filtro (A–Z/recentes + ordenar + letra) */
+body.mobile-body .catalog-filter { margin-top: 2px; }
+body.mobile-body .catalog-filter > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 6px 12px;
+    border: 1px solid #705789;
+    border-radius: 10px;
+    background: #241832;
+    color: #f6effc;
+    font: 700 .8rem/1.25 var(--font-family-interface, 'Inter', sans-serif);
+    cursor: pointer;
+    list-style: none;
+}
+body.mobile-body .catalog-filter > summary::-webkit-details-marker { display: none; }
+body.mobile-body .catalog-filter[open] > summary { border-color: #d6abff; background: #52336d; }
+body.mobile-body .catalog-filter .catalog-views { margin-top: 8px; }
+body.mobile-body .catalog-filter .catalog-tools { margin-top: 8px; }
+
+/* Diversão: chips em grade (não mais faixa rolável sobre o catálogo) */
+body.mobile-body #areaDiversao .interaction-section {
+    margin: 14px 14px 4px;
+    padding: 0 0 4px;
+    border-bottom: 0;
+}
+body.mobile-body #areaDiversao .interaction-section > h2 { margin: 0 0 10px; }
+body.mobile-body #areaDiversao .interaction-track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    overflow: visible;
+    padding: 0;
+}
+body.mobile-body #areaDiversao .interaction-track .interaction-chip {
+    width: 100% !important;
+    justify-content: center !important;
+}
+body.mobile-body #areaDiversao #singerAudioAction { display: contents; }
+body.mobile-body #areaDiversao #singerAudioAction .singer-action {
+    min-height: 58px;
+    flex-direction: row;
+    border-radius: 999px;
+    border-color: rgba(192,95,242,.42);
+    background: linear-gradient(135deg, rgba(99,38,128,.48), rgba(14,22,43,.92));
+    font: 600 12px/1.2 system-ui;
+}
+body.mobile-body .singer-message-card {
+    margin: 14px;
+    padding: 14px;
+    border: 1px solid rgba(164,107,255,.36);
+    border-radius: 18px;
+    background: linear-gradient(145deg, #2c1841, #171020 76%);
+}
+body.mobile-body .singer-message-card h3 { margin: 0; font-size: .95rem; color: #f8f3ff; }
+body.mobile-body .singer-message-card .message-row {
+    margin-top: 10px !important;
+    border-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+/* Minhas: Favoritos / Meus Hits como abas internas */
+body.mobile-body .minhas-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 14px 14px 0;
+}
+body.mobile-body .minhas-tab {
+    flex: 1;
+    min-height: 46px;
+    border: 1px solid #705789;
+    border-radius: 12px;
+    background: #241832;
+    color: #f6effc;
+    font: 750 .88rem/1.2 var(--font-family-interface, 'Inter', sans-serif);
+    cursor: pointer;
+}
+body.mobile-body .minhas-tab.active { border-color: #d6abff; background: #52336d; }
+
+/* Perfil: ações da conta + ajuda/feedback */
+body.mobile-body .perfil-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 14px 14px 4px;
+}
+body.mobile-body .perfil-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 54px;
+    padding: 10px;
+    border: 1px solid #74549a;
+    border-radius: 14px;
+    background: #321c48;
+    color: #f8f3ff;
+    font: inherit;
+    font-size: .84rem;
+    font-weight: 750;
+    cursor: pointer;
+}
+body.mobile-body .perfil-action--logout { border-color: rgba(255,71,87,.5); color: #ffb3ba; }
