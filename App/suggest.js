@@ -13,6 +13,7 @@
         { id: 'romantico', label: '❤️ Romântico' },
         { id: 'rock', label: '🎸 Rock' },
         { id: 'nostalgia', label: '📼 Nostalgia' },
+       { id: 'gospel', label: '🙏 Gospel' },
         { id: 'internacional', label: '🌎 Internacional' }
     ];
     var ERAS = [
@@ -282,13 +283,26 @@
         ['Chantaje', 'Shakira', 'internacional festa', '2010', 1, 86]
     ];
 
-    /* estilo do catálogo (iTunes/legado) -> climas */
+    /* estilo do catálogo (iTunes/legado) -> climas
+       Cobre todos os estilos que existem no catálogo: sem isso, MPB, Gospel,
+       Brega, Música Regional, Bolero, Infantil, Clássica e Reggae (2.701
+       músicas classificadas) não casavam com nenhum clima. Gospel tem chip
+       próprio para não misturar louvor nas sugestões românticas. */
     var STYLE_MOODS = [
         [/sertanejo|country|moda|arrocha|sofrencia/, 'sofrencia'],
-        [/pagode|samba|axe|forro|funk|dance|eletron|electronic|reggaeton|latin|mpb.*festa/, 'festa'],
+        [/pagode|samba|axe|forro|funk|dance|eletron|electronic|latin/, 'festa'],
         [/rock|metal|punk|grunge|alternativ|indie/, 'rock'],
-        [/romantic|bossa|jazz|soul|r&b|blues/, 'romantico'],
-        [/pop/, 'festa romantico']
+        [/romantic|bossa|jazz|soul|r b|blues/, 'romantico'],
+        [/pop/, 'festa romantico'],
+        [/gospel/, 'gospel'],
+        [/mpb/, 'romantico nostalgia'],
+        [/brega/, 'sofrencia festa nostalgia'],
+        [/regional|infantil|lambada/, 'festa nostalgia'],
+        [/bolero|mariachi/, 'romantico sofrencia nostalgia'],
+        [/classica/, 'romantico nostalgia'],
+        [/reggae/, 'festa romantico'],
+        [/hip hop|rap/, 'festa'],
+        [/fado/, 'romantico nostalgia sofrencia']
     ];
 
     function norm(s) {
