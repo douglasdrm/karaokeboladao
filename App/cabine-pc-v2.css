@@ -165,7 +165,10 @@
         box-shadow: none;
     }
     .cabin-pc-page .placeholder-msg { color: #5f6574; font: 700 .72rem/1.4 'Montserrat', sans-serif; letter-spacing: .16em; }
-    .cabin-pc-page .compact-controls-wrapper { bottom: 14px; width: calc(100% - 24px); }
+    /* Controles acima das telas de intervalo (ranking/nota/chamada/autoplay,
+       z 1000-1600): o DJ opera sem sair do overlay. O QR saiu da faixa
+       dos controles por geometria (bottom 118), entao nao disputam clique. */
+    .cabin-pc-page .compact-controls-wrapper { bottom: 14px; width: calc(100% - 24px); z-index: 2300; }
     .cabin-pc-page .controls.compact-panel {
         width: min(100%, 760px);
         min-width: 0;
@@ -214,7 +217,8 @@
         opacity: .62;
     }
 
-    .cabin-pc-page .qr-fullscreen-box { width: 154px; right: 14px; bottom: 88px; padding: 10px; gap: 6px; border-color: var(--pc-line-strong); border-radius: 14px; background: rgba(14, 10, 20, .95); box-shadow: 0 12px 30px rgba(0,0,0,.32); }
+    /* bottom 118 = controles (48 + 62) + 8 de respiro: QR fora da faixa clicavel. */
+    .cabin-pc-page .qr-fullscreen-box { width: 154px; right: 14px; bottom: 118px; padding: 10px; gap: 6px; border-color: var(--pc-line-strong); border-radius: 14px; background: rgba(14, 10, 20, .95); box-shadow: 0 12px 30px rgba(0,0,0,.32); }
     .cabin-pc-page .qr-party-name { max-height: 34px; font-size: .75rem; line-height: 1.25; }
     .cabin-pc-page #qrcode-fs { width: 118px; height: 118px; padding: 5px; }
     .cabin-pc-page #qrcode-fs img,
@@ -366,6 +370,16 @@
     body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .compact-controls-wrapper {
         bottom: 48px !important;
     }
+    /* Progresso e relogio acima da faixa do ticker (38px), que so aparece
+       com musica rolando: antes nasciam dentro dela e sumiam. */
+    body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .progress-container {
+        bottom: 38px;
+        z-index: 1900;
+    }
+    body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .progress-time-display {
+        bottom: 46px;
+        z-index: 1901;
+    }
 
     /* O placar embutido recebe espaco real para nomes e categorias. O QR fica
        numa zona reservada, sem cobrir os cards nem reduzir sua matriz. */
@@ -428,6 +442,13 @@ body.cabin-pc-page :is(#playerContainer:fullscreen,#playerContainer.is-native-fu
 }
 
 @media (min-width: 1025px) and (max-width: 1400px) {
+    /* Palco estreito: painel de controles ocupa quase toda a largura, entao o
+       relogio sobe para cima dele, no lado oposto ao QR. */
+    body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .progress-time-display {
+        bottom: 118px;
+        right: auto;
+        left: 14px;
+    }
     .cabin-pc-page .dashboard { grid-template-columns: minmax(225px, 18vw) minmax(0, 1fr) minmax(245px, 19vw); }
     .cabin-pc-page .header-action span { display: none; }
     .cabin-pc-page .header-action-primary span { display: inline; }
@@ -447,7 +468,7 @@ body.cabin-pc-page :is(#playerContainer:fullscreen,#playerContainer.is-native-fu
     .cabin-pc-page .compact-controls-wrapper { bottom: 9px; }
     .cabin-pc-page .controls.compact-panel { height: 54px; }
     .cabin-pc-page .btn-main { width: 42px; height: 42px; }
-    .cabin-pc-page .qr-fullscreen-box { width: 116px; bottom: 72px; }
+    .cabin-pc-page .qr-fullscreen-box { width: 116px; bottom: 110px; }
     .cabin-pc-page #qrcode-fs { width: 82px; height: 82px; }
     .cabin-pc-page #qrcode-fs img,
     .cabin-pc-page #qrcode-fs canvas { width: 72px !important; height: 72px !important; }

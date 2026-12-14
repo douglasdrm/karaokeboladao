@@ -410,6 +410,15 @@ body.cabin-pc-page .vu-meter-bar {
 ) .qr-fullscreen-box {
     bottom: calc(var(--public-footer-height) + var(--public-footer-gap)) !important;
 }
+/* Na Cabine em fullscreen o QR sobe para cima dos controles (rodape 56 +
+   respiro 10 + painel 62 + 8): antes cobria o canto do painel e o relogio
+   nascia dentro da caixa dele. A audiencia mantem a posicao acima. */
+:is(
+    body.cabin-pc-page #playerContainer:fullscreen,
+    body.cabin-pc-page #playerContainer.is-native-fullscreen
+) .qr-fullscreen-box {
+    bottom: calc(var(--public-footer-height) + 80px) !important;
+}
 :is(
     body.cabin-pc-page #playerContainer:fullscreen,
     body.cabin-pc-page #playerContainer.is-native-fullscreen,

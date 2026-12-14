@@ -16,7 +16,10 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 /* Audience-only vote toast: 1.5s visible, then a short fade. */
 #audienceStage #publicScoreDisplay{top:clamp(110px,16vh,180px)!important;right:24px;animation:none!important;opacity:0;visibility:hidden;transform:translateY(5px);transition:opacity .3s ease,transform .3s ease,visibility .3s;pointer-events:none}
 #audienceStage.vibe-active #publicScoreDisplay{opacity:1;visibility:visible;transform:translateY(0)}
-#audienceStage #reactionContainer{position:absolute;inset:0;z-index:2147483641;pointer-events:none}
+/* Abaixo do aviso de desconexao (9000000) e da toolbar (10000000): reacao e
+   recado nao animam por cima de "a cabine foi fechada". */
+#audienceStage #reactionContainer{position:absolute;inset:0;z-index:8000000;pointer-events:none}
+#audienceStage .voice-playback-overlay{z-index:8000001}
 
 /* Composição pública: fila no topo, vídeo ao centro e rankings na base. */
 #audienceStage .fs-queue-box[data-queue-available="true"]{display:flex!important}
@@ -75,6 +78,11 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 .audience-room-code span { color: var(--kp-text-soft, #ded5e7); font-size: .85em; }
 .audience-room-code strong { font-size: clamp(19px, 1.8vw, 30px); letter-spacing: .14em; }
 
+/* Com o card de QR visivel, o aviso de voto anda para a esquerda dele em vez
+   de nascer exatamente embaixo do card. */
+#audienceStage:has(#playerContainer:not([data-room-qr-hidden]) .audience-room-card:not([hidden])) #publicScoreDisplay {
+    right: calc(var(--audience-access-width) + 2 * var(--audience-access-gap)) !important;
+}
 #audienceStage #playerContainer:not([data-room-qr-hidden]):has(.audience-room-card:not([hidden])) .party-ranking-board {
     padding-right: calc(var(--audience-access-width) + 2 * var(--audience-access-gap));
 }
