@@ -41,7 +41,7 @@
     <!-- Favicon -->
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="mobile.css?v=25">
+    <link rel="stylesheet" href="mobile.css?v=26">
 
     <!-- Driver.js Tour -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css" />
@@ -184,6 +184,8 @@
             <i class="fas fa-qrcode" aria-hidden="true"></i>
         </button>
     </div>
+
+    <div id="qr-reader" style="display:none;" aria-label="Leitor de QR Code da festa"></div>
 
     <!-- ══════════════════════════════════
          MODAL: EDITAR FOTO DE PERFIL
@@ -335,6 +337,10 @@
                     <small id="singerQueueSummary" aria-live="polite">Carregando…</small>
                 </button>
             </div>
+            <button id="btnSwitchRoom" class="singer-switch-room" type="button" onclick="showRoomFinderModal()" hidden>
+                <i class="fas fa-right-left" aria-hidden="true"></i>
+                Trocar de sala
+            </button>
         </header>
 
         <dialog id="singerQueue" class="singer-queue" aria-labelledby="singerQueueTitle">
@@ -710,6 +716,7 @@
         let currentRoomCode = (urlParams.get('room') || urlParams.get('sala'))?.toUpperCase();
         document.getElementById('singerPartyActions').hidden = !currentRoomCode;
         document.getElementById('singerJoinActions').hidden = Boolean(currentRoomCode);
+        document.getElementById('btnSwitchRoom').hidden = !currentRoomCode;
         if (currentRoomCode) document.getElementById('singerRoomName').textContent = 'Sala ' + currentRoomCode;
 
         const djReturnLink = document.getElementById('djReturnLink');
@@ -925,18 +932,25 @@
             const profile = document.getElementById('userProfile');
             const previousContent = content.style.display;
             const previousProfile = profile.style.display;
+            const inRoom = Boolean(currentRoomCode);
             content.style.display = 'none';
             profile.style.display = 'none';
+            const restoreView = () => {
+                closeRoomFinder();
+                content.style.display = previousContent;
+                profile.style.display = previousProfile;
+            };
+            window.__roomFinderRestore = restoreView;
 
             const finder = document.createElement('div');
             finder.id = 'roomFinder';
-            finder.style.cssText = 'position:fixed;inset:0;background:#0E0A14;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;text-align:center;';
+            finder.style.cssText = 'position:fixed;inset:0;background:#0E0A14;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;overflow-y:auto;text-align:center;';
             finder.innerHTML = `
                 <img src="../Assets/brand/logo-vertical.png" style="width:90px;margin-bottom:18px;" alt="Karaoke Party">
                 <h2 style="font-family:'Montserrat',sans-serif;font-size:1.4rem;font-weight:900;letter-spacing:3px;
                            background:linear-gradient(90deg,#8A3FFC,#FF4FD8);-webkit-background-clip:text;
-                           background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;">ENTRAR NA SALA</h2>
-                <p style="color:rgba(255,255,255,0.4);font-size:0.8rem;margin-bottom:24px;line-height:1.5;">
+                           background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;" id="roomFinderTitle">ENTRAR NA SALA</h2>
+                <p id="roomFinderSubtitle" style="color:rgba(255,255,255,0.4);font-size:0.8rem;margin-bottom:24px;line-height:1.5;">
                     Digite o código ou busque pelo<br>nome da festa
                 </p>
                 <div style="width:100%;max-width:360px;">
@@ -954,19 +968,39 @@
                                cursor:pointer;letter-spacing:1px;font-family:'Inter',sans-serif;transition:0.2s;">
                         ENTRAR
                     </button>
+                    <button id="btnFinderQr" type="button" class="singer-finder-back" style="width:100%;margin-top:10px;">
+                        <i class="fas fa-qrcode" aria-hidden="true"></i>
+                        Ler QR Code
+                    </button>
+                    <button id="btnLeaveRoom" type="button" class="singer-finder-back" style="width:100%;margin-top:10px;" hidden>
+                        <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
+                        Sair da sala
+                    </button>
                 </div>`;
             const back = document.createElement('button');
             back.type = 'button';
             back.className = 'singer-finder-back';
-            back.textContent = 'Voltar ao catálogo';
+            back.textContent = inRoom ? 'Voltar para a festa' : 'Voltar ao catálogo';
             back.onclick = () => {
-                closeRoomFinder();
-                content.style.display = previousContent;
-                profile.style.display = previousProfile;
-                document.getElementById('btnConnectRoom').focus();
+                restoreView();
+                document.getElementById(inRoom ? 'btnSwitchRoom' : 'btnConnectRoom')?.focus();
             };
             finder.append(back);
             document.body.appendChild(finder);
+
+            if (inRoom) {
+                document.getElementById('roomFinderTitle').textContent = 'TROCAR DE SALA';
+                document.getElementById('roomFinderSubtitle').textContent =
+                    'Você está na sala ' + currentRoomCode + '. Digite o código da outra festa, busque pelo nome ou leia o QR Code.';
+                document.getElementById('btnEnterRoom').textContent = 'TROCAR DE SALA';
+                const leave = document.getElementById('btnLeaveRoom');
+                leave.hidden = false;
+                leave.onclick = () => { window.location.href = window.location.pathname; };
+            }
+            document.getElementById('btnFinderQr').onclick = () => {
+                restoreView();
+                startQrScanner();
+            };
 
             const searchInput = document.getElementById('roomSearchInput');
             const results = document.getElementById('roomSearchResults');
@@ -1026,6 +1060,11 @@
                 alert('Digite o código de 5 caracteres ou selecione a festa na lista.');
                 return;
             }
+            if (val === currentRoomCode && window.__roomFinderRestore) {
+                window.__roomFinderRestore();
+                document.getElementById('btnSwitchRoom')?.focus();
+                return;
+            }
             window.location.search = new URLSearchParams({ room: val }).toString();
         }
 
@@ -1056,7 +1095,7 @@
         function startQrScanner() {
             // Verifica se a biblioteca foi carregada (pode estar bloqueada no Brave)
             if (typeof Html5Qrcode === 'undefined' || Html5Qrcode === null) {
-                alert("Scanner QR não disponível neste navegador.\nUse o botão 'Entrar na festa' e digite o código manualmente.");
+                alert("Scanner QR não disponível neste navegador.\nDigite o código da sala manualmente.");
                 return;
             }
 

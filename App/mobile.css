@@ -924,7 +924,15 @@ body {
 
 /* QR Code Scanner */
 #qr-reader {
+    position: fixed;
+    top: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(92vw, 400px);
+    z-index: 9400;
+    overflow: hidden;
     border: 2px solid var(--accent) !important;
+    border-radius: 16px;
     background: #000 !important;
 }
 
@@ -1827,6 +1835,25 @@ body::before {
 .singer-action small { font-size: .67rem; font-weight: 550; color: #e4cdfd; }
 .singer-action--primary { border-color: #ff9a53; background: #ff842b; color: #1e0d06; }
 .singer-action:disabled { cursor: wait; opacity: .7; }
+.singer-switch-room {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 8px 14px;
+    border: 1px solid #74549a;
+    border-radius: 12px;
+    background: transparent;
+    color: #e2d6f4;
+    font: inherit;
+    font-size: .82rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.singer-switch-room[hidden] { display: none; }
 .singer-header button:focus-visible, .singer-queue button:focus-visible, .singer-finder-back:focus-visible {
     outline: 2px solid #ffc496;
     outline-offset: 3px;
