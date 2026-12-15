@@ -68,7 +68,8 @@
         reactionLayer: document.getElementById('tvReactionLayer'), youtubeRequests: document.getElementById('tvYoutubeRequests'),
         youtubeRequestsList: document.getElementById('tvYoutubeRequestsList'), youtubeApproval: document.getElementById('tvYoutubeApproval'),
         progress: document.querySelector('#tvProgress span'),
-        startPlayback: document.getElementById('tvStartPlayback'), sound: document.getElementById('tvSound')
+        startPlayback: document.getElementById('tvStartPlayback'), sound: document.getElementById('tvSound'),
+        soundLabel: document.getElementById('tvSoundLabel'), showAccessLabel: document.getElementById('tvShowAccessLabel')
     };
 
     let currentUser = null;
@@ -301,6 +302,12 @@
         elements.setup.hidden = false;
         elements.stage.hidden = true;
         [elements.loading, elements.auth, elements.connect].forEach(section => { section.hidden = section !== target; });
+        // Controle remoto: cada tela abre com o foco na acao principal.
+        if (target === elements.auth) elements.startPairing.focus();
+        else if (target === elements.connect) {
+            refreshResumeCard();
+            (elements.resumeCard.hidden ? elements.partyInput : document.getElementById('tvResumeParty')).focus();
+        }
     }
 
     function showError(element, message = '') {
@@ -475,7 +482,7 @@
         if (!roomRef || !currentSongId) return;
         await roomRef.child('now_playing/playing').set(playing);
         await roomRef.child('host_state').update({ playing, updatedAt: firebase.database.ServerValue.TIMESTAMP });
-        elements.playbackLabel.textContent = playing ? 'TOCANDO AGORA' : 'PAUSADO';
+        elements.playbackLabel.textContent = playing ? 'CANTANDO AGORA' : 'PAUSADO';
         saveSession({ wasPlaying: playing });
     }
 
@@ -551,7 +558,7 @@
         elements.idle.hidden = true;
         elements.nowPlaying.hidden = false;
         elements.stage.classList.add('is-playing');
-        elements.playbackLabel.textContent = autoplay ? 'TOCANDO AGORA' : 'PAUSADO';
+        elements.playbackLabel.textContent = autoplay ? 'CANTANDO AGORA' : 'PAUSADO';
         elements.songTitle.textContent = current.title;
         elements.singer.textContent = current.singer;
         elements.artist.textContent = current.artist;
@@ -691,6 +698,16 @@
         await finishCurrent();
     }
 
+    async function togglePlayback() {
+        if (scoreShowing || transitionBusy) return;
+        if (!currentSongId) {
+            if (queue.length) await playCurrent();
+            return;
+        }
+        if (isCurrentPaused()) requestPlayback();
+        else { if (isYoutube(queue[0])) youtubePlayer?.pauseVideo(); else elements.video.pause(); await publishPlaying(false); }
+    }
+
     function requestPlayback() {
         if (isYoutube(queue[0])) {
             try { youtubePlayer?.playVideo(); } catch {}
@@ -702,6 +719,7 @@
         }).catch(() => {
             elements.startPlayback.textContent = 'Iniciar apresentação';
             elements.startPlayback.hidden = false;
+            elements.startPlayback.focus();
             publishPlaying(false).catch(console.warn);
         });
     }
@@ -721,12 +739,7 @@
             const payload = command.payload || {};
             switch (command.action) {
                 case 'play_pause':
-                    if (!currentSongId) {
-                        if (queue.length) await playCurrent();
-                        break;
-                    }
-                    if (isCurrentPaused()) requestPlayback();
-                    else { if (isYoutube(queue[0])) youtubePlayer?.pauseVideo(); else elements.video.pause(); await publishPlaying(false); }
+                    await togglePlayback();
                     break;
                 case 'restart': if (isYoutube(queue[0])) youtubePlayer?.seekTo(0, true); else elements.video.currentTime = 0; break;
                 case 'skip': await finishCurrent(); break;
@@ -790,13 +803,15 @@
 
     function renderPendingYoutube() {
         const items = Object.entries(pendingYoutube);
+        const focused = document.activeElement?.closest?.('#tvYoutubeRequestsList button');
+        const focusedKey = focused ? `${focused.dataset.requestKey}:${focused.dataset.action}` : '';
         elements.youtubeRequests.hidden = items.length === 0;
         elements.youtubeRequestsList.replaceChildren();
         items.forEach(([key, request]) => {
             const row = document.createElement('li');
             const title = document.createElement('strong'); title.textContent = request.title || 'Vídeo do YouTube';
             const meta = document.createElement('small'); meta.textContent = `${request.singer || 'Convidado'} · ${request.artist || 'YouTube'}`;
-            const approve = document.createElement('button'); approve.textContent = 'Adicionar à fila';
+            const approve = document.createElement('button'); approve.textContent = 'Adicionar à fila'; approve.dataset.requestKey = key; approve.dataset.action = 'approve';
             approve.onclick = async () => {
                 const entry = youtubeEntry(request, key);
                 if (!entry) return;
@@ -805,10 +820,17 @@
                 processedRequestKeys.add(key);
                 await roomRef.child(`youtube_pending/${key}`).remove();
             };
-            const reject = document.createElement('button'); reject.textContent = 'Recusar';
+            const reject = document.createElement('button'); reject.textContent = 'Recusar'; reject.dataset.requestKey = key; reject.dataset.action = 'reject';
             reject.onclick = () => roomRef.child(`youtube_pending/${key}`).remove();
             row.append(title, meta, approve, reject); elements.youtubeRequestsList.append(row);
         });
+        if (focusedKey) {
+            const [key, action] = focusedKey.split(':');
+            const again = elements.youtubeRequestsList.querySelector(`button[data-request-key="${CSS.escape(key)}"][data-action="${action}"]`)
+                || elements.youtubeRequestsList.querySelector('button');
+            if (again) again.focus();
+            else if (!elements.stage.hidden) elements.stage.focus({ preventScroll: true });
+        }
     }
 
     async function handleRequest(snapshot) {
@@ -948,7 +970,9 @@
         renderQueue();
         elements.setup.hidden = true;
         elements.stage.hidden = false;
-        elements.sound.textContent = soundEnabled ? 'Desativar som' : 'Ativar som';
+        elements.soundLabel.textContent = soundEnabled ? 'Desativar som' : 'Ativar som';
+        elements.stage.focus({ preventScroll: true });
+        showToolbar();
         requestWakeLock();
     }
 
@@ -964,7 +988,7 @@
         const show = typeof force === 'boolean' ? force : !elements.stage.classList.contains('show-access');
         elements.stage.classList.toggle('show-access', show);
         elements.idle.hidden = show ? false : Boolean(currentSongId);
-        elements.showAccess.textContent = show ? 'Fechar QR Codes' : 'Mostrar QR Codes';
+        elements.showAccessLabel.textContent = show ? 'Fechar QR Codes' : 'Mostrar QR Codes';
         showToolbar();
     }
 
@@ -1148,7 +1172,7 @@
         soundEnabled = !soundEnabled;
         elements.video.muted = !soundEnabled;
         try { youtubePlayer?.mute && (soundEnabled ? youtubePlayer.unMute() : youtubePlayer.mute()); } catch {}
-        elements.sound.textContent = soundEnabled ? 'Desativar som' : 'Ativar som';
+        elements.soundLabel.textContent = soundEnabled ? 'Desativar som' : 'Ativar som';
         if (soundEnabled && currentSongId && isCurrentPaused()) requestPlayback();
     });
     document.getElementById('tvFullscreen').addEventListener('click', async () => {
@@ -1173,6 +1197,7 @@
     elements.video.addEventListener('error', () => {
         elements.startPlayback.textContent = 'Vídeo indisponível · pular pelo celular';
         elements.startPlayback.hidden = false;
+        elements.startPlayback.focus();
     });
     setInterval(() => {
         if (!roomRef || !currentSongId || !isYoutube(queue[0])) return;
@@ -1190,28 +1215,105 @@
         toolbarTimer = setTimeout(() => elements.stage.classList.remove('toolbar-visible'), 2500);
     }
     elements.stage.addEventListener('pointermove', showToolbar);
-    window.addEventListener('keydown', event => {
-        const key = event.key.toLowerCase();
-        const stageVisible = !elements.stage.hidden;
-        if (stageVisible) showToolbar();
-        if (stageVisible && key === 'f') document.getElementById('tvFullscreen').click();
-        if (stageVisible && key === 'm') elements.sound.click();
-        if (stageVisible && key === 'q') elements.showAccess.click();
-        if ((event.key === 'Escape' || event.key === 'BrowserBack') && elements.stage.classList.contains('show-access')) {
-            event.preventDefault();
-            toggleAccess(false);
-            elements.showAccess.focus();
+    function remoteFocusables() {
+        return [...document.querySelectorAll('button:not([disabled]), a[href], input:not([disabled])')]
+            .filter(node => !node.closest('[hidden]') && node.getClientRects().length);
+    }
+
+    function moveRemoteFocus(direction) {
+        const focusable = remoteFocusables();
+        if (!focusable.length) return;
+        const current = document.activeElement;
+        // No palco sem foco em controle, a primeira seta revela a toolbar.
+        if (!elements.stage.hidden && !focusable.includes(current)) {
+            showToolbar();
+            (elements.startPlayback.hidden ? elements.sound : elements.startPlayback).focus();
             return;
         }
-        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
-        if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
-        const focusable = [...document.querySelectorAll('button:not([disabled]), a[href], input:not([disabled])')]
-            .filter(node => !node.closest('[hidden]') && node.getClientRects().length);
-        if (!focusable.length) return;
+        if (!focusable.includes(current)) { focusable[0].focus(); return; }
+        const from = current.getBoundingClientRect();
+        const cx = from.left + from.width / 2;
+        const cy = from.top + from.height / 2;
+        let best = null;
+        let bestScore = Infinity;
+        focusable.forEach(node => {
+            if (node === current) return;
+            const rect = node.getBoundingClientRect();
+            const dx = rect.left + rect.width / 2 - cx;
+            const dy = rect.top + rect.height / 2 - cy;
+            const primary = direction === 'left' ? -dx : direction === 'right' ? dx : direction === 'up' ? -dy : dy;
+            if (primary <= 4) return;
+            const secondary = Math.abs(direction === 'left' || direction === 'right' ? dy : dx);
+            const score = primary + secondary * 2;
+            if (score < bestScore) { bestScore = score; best = node; }
+        });
+        if (best) {
+            best.focus();
+            if (!elements.stage.hidden) showToolbar();
+            return;
+        }
+        // Sem vizinho na direcao: circula na ordem da tela.
+        const step = direction === 'left' || direction === 'up' ? -1 : 1;
+        const index = focusable.indexOf(current);
+        focusable[(index + step + focusable.length) % focusable.length].focus();
+        if (!elements.stage.hidden) showToolbar();
+    }
+
+    function handleRemoteBack() {
+        if (!elements.stage.hidden) {
+            if (elements.stage.classList.contains('show-access')) {
+                toggleAccess(false);
+                elements.showAccess.focus();
+            } else if (elements.stage.classList.contains('toolbar-visible') || elements.stage.contains(document.activeElement) && document.activeElement !== elements.stage) {
+                clearTimeout(toolbarTimer);
+                elements.stage.classList.remove('toolbar-visible');
+                elements.stage.focus({ preventScroll: true });
+            }
+            // Sem overlay aberto, voltar nao sai da festa.
+            return;
+        }
+        window.location.href = 'cabine.html';
+    }
+
+    window.addEventListener('keydown', event => {
+        const key = event.key;
+        const stageVisible = !elements.stage.hidden;
+        const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)
+            && document.activeElement.type !== 'checkbox';
+
+        if (stageVisible && ['MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop'].includes(key)) {
+            event.preventDefault();
+            showToolbar();
+            if (key === 'MediaPlayPause') togglePlayback().catch(console.warn);
+            else if (key === 'MediaPlay') { if (currentSongId && isCurrentPaused()) requestPlayback(); else togglePlayback().catch(console.warn); }
+            else if (currentSongId && !isCurrentPaused()) togglePlayback().catch(console.warn);
+            return;
+        }
+        const isBack = ['Escape', 'BrowserBack', 'GoBack'].includes(key)
+            || event.keyCode === 461 || event.keyCode === 10009
+            || (key === 'Backspace' && !typing);
+        if (isBack) {
+            event.preventDefault();
+            handleRemoteBack();
+            return;
+        }
+        if (stageVisible && !typing && key.length === 1) {
+            const letter = key.toLowerCase();
+            if (letter === 'f') document.getElementById('tvFullscreen').click();
+            if (letter === 'm') elements.sound.click();
+            if (letter === 'q') elements.showAccess.click();
+        }
+        if (key === 'Enter' && document.activeElement?.type === 'checkbox') {
+            event.preventDefault();
+            document.activeElement.click();
+            return;
+        }
+        const directions = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+        if (!directions[key]) return;
+        // Digitando, esquerda/direita movem o cursor; cima/baixo navegam.
+        if (typing && (key === 'ArrowLeft' || key === 'ArrowRight')) return;
         event.preventDefault();
-        const current = focusable.indexOf(document.activeElement);
-        const step = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
-        focusable[(current + step + focusable.length) % focusable.length].focus();
+        moveRemoteFocus(directions[key]);
     });
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && !elements.stage.hidden) requestWakeLock();
