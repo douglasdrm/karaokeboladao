@@ -860,7 +860,7 @@
             return;
         }
 
-        console.log("⏳ Iniciando contador de Trial...");
+        console.log("Iniciando contador de Trial...");
 
         const banner = document.getElementById('trialTimerBanner');
         const timeText = document.getElementById('trialTimeRemaining');
@@ -1589,7 +1589,7 @@
                 enqueue({ id:`YT:${info.videoId}`, source:'youtube', youtubeId:info.videoId, youtubeUrl:`https://www.youtube.com/watch?v=${info.videoId}`, title, artist, singer, time:Date.now() }, false);
                 const requestKey = document.getElementById('djYoutubeModal').dataset.requestKey;
                 if (requestKey && currentRoomCode) await db.ref(`salas/${currentRoomCode}/pedidos/${requestKey}`).remove();
-                closeDjYoutubeModal(); showToast(`▶ YouTube adicionado pelo DJ: ${title}`);
+                closeDjYoutubeModal(); showToast(`YouTube adicionado pelo DJ: ${title}`);
             } catch (youtubeError) { error.textContent = 'Não foi possível adicionar: ' + youtubeError.message; }
             finally { button.disabled = false; }
         });
@@ -2284,7 +2284,7 @@
 
         // Média de 4 min por música (descontando quem já está no palco)
         const totalMinutes = (queue.length - 1) * 4;
-        el.innerText = `⏳ ESPERA ESTIMADA: ${totalMinutes} MIN`;
+        el.innerText = `ESPERA ESTIMADA: ${totalMinutes} MIN`;
         el.style.display = 'inline-block';
     }
 

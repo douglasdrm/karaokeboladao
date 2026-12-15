@@ -952,7 +952,7 @@
                         style="width:100%;height:50px;background:#FF7A00;
                                border:none;color:#180B00;border-radius:14px;font-size:1rem;font-weight:800;
                                cursor:pointer;letter-spacing:1px;font-family:'Inter',sans-serif;transition:0.2s;">
-                        ENTRAR ▶
+                        ENTRAR
                     </button>
                 </div>`;
             const back = document.createElement('button');
@@ -2525,7 +2525,7 @@
                 return;
             }
 
-            if (statusEl) { statusEl.style.color = 'var(--color-state-warning)'; statusEl.textContent = '⏳ Salvando...'; }
+            if (statusEl) { statusEl.style.color = 'var(--color-state-warning)'; statusEl.textContent = 'Salvando...'; }
 
             try {
                 // Salva nome customizado no Firebase (campo separado para não conflitar com auth)
@@ -2592,7 +2592,7 @@
                 return;
             }
 
-            setPhotoUploadStatus('⏳ Redimensionando...');
+            setPhotoUploadStatus('Redimensionando...');
 
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -2694,7 +2694,7 @@
                 return;
             }
             const status = document.getElementById('photoUploadStatus');
-            status.textContent = '⏳ Restaurando...';
+            status.textContent = 'Restaurando...';
 
             // Remove customPhoto → volta a usar foto do Google
             db.ref(`users/${currentUser.uid}/customPhoto`).remove().then(() => {
@@ -3309,7 +3309,7 @@
 
     </script>
         <script src="push.js?v=4" defer></script>
-<script src="tour-mobile.js?v=1" defer></script>
+<script src="tour-mobile.js?v=2" defer></script>
 
     <script>
         // Registro do Service Worker sem abrir pedidos de permissão durante o

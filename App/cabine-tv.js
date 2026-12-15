@@ -700,7 +700,7 @@
             elements.startPlayback.hidden = true;
             publishPlaying(true).catch(console.warn);
         }).catch(() => {
-            elements.startPlayback.textContent = '▶ Iniciar apresentação';
+            elements.startPlayback.textContent = 'Iniciar apresentação';
             elements.startPlayback.hidden = false;
             publishPlaying(false).catch(console.warn);
         });
@@ -1059,7 +1059,7 @@
         scoreShowing = false;
         [elements.singerIntro, elements.score, elements.ranking].forEach(element => { element.hidden = true; });
         elements.stage.classList.remove('show-access', 'toolbar-visible');
-        elements.showAccess.textContent = '▦ Mostrar QR Codes';
+        elements.showAccess.textContent = 'Mostrar QR Codes';
         if (wakeLock) await wakeLock.release().catch(() => {});
         wakeLock = null;
         suppressVideoEvents = true;
