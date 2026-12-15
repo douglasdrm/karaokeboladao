@@ -63,7 +63,7 @@ function initHostTour() {
                 element: '#mainControls',
                 popover: {
                     title: 'Controles da Cabine',
-                    description: 'Altere o <b>Tom</b> e o <b>Volume</b>. O botão central é Play/Pause. O botão <b>Stop ■</b> encerra e aciona a tela de pontuação!',
+                    description: 'Altere o <b>Tom</b> e o <b>Volume</b>. O botão central é Play/Pause. O botão <b>Stop</b> encerra e aciona a tela de pontuação!',
                     side: 'top',
                     align: 'center'
                 }

@@ -67,7 +67,7 @@ function initRoomFinderTour() {
             {
                 element: '#btnEnterRoom',
                 popover: {
-                    title: '▶ Entrar na Sala',
+                    title: 'Entrar na Sala',
                     description: 'Após digitar o código ou selecionar a festa na lista, clique em <b>ENTRAR</b> para acessar o catálogo e começar a pedir músicas!',
                     side: 'top',
                     align: 'center'
