@@ -3067,7 +3067,7 @@
             // Reseta o tom para 0 para toda nova música que iniciar
             resetTone();
 
-            if (window.innerWidth <= 1024) {
+            if (!window.matchMedia('(min-width: 981px), (min-width: 881px) and (pointer: fine)').matches) {
                 toggleMobilePlayer(true);
             }
 
@@ -3655,6 +3655,8 @@
             db.ref('salas/' + currentRoomCode + '/now_playing/votes').off();
             db.ref('salas/' + currentRoomCode + '/now_playing/votes').remove();
         }
+        currentVotes = {};
+        updatePublicScoreUI();
 
         const continueAutomaticQueue = () => {
           if (queue.length > 0) {
@@ -4795,7 +4797,7 @@
 
         const toast = document.createElement('div');
 
-        toast.style.cssText = `position:fixed;bottom:30px;right:30px;background:var(--effect-brand-gradient);color:var(--color-text-primary);padding:15px 25px;border-radius:12px;font-weight:700;font-size:0.95rem;box-shadow:var(--effect-shadow-md);z-index:99999;transition:all 0.5s;opacity:0;transform:translateX(100px);`;
+        toast.style.cssText = `position:fixed;bottom:30px;right:30px;background:var(--effect-brand-gradient);color:var(--color-text-primary);padding:15px 25px;border-radius:12px;font-weight:700;font-size:0.95rem;box-shadow:var(--effect-shadow-md);z-index:${document.fullscreenElement ? 54 : 72};max-width:min(420px,calc(100vw - 60px));overflow-wrap:anywhere;pointer-events:none;transition:all 0.5s;opacity:0;transform:translateX(100px);`;
 
         toast.innerHTML = `<i class="fas fa-mobile-alt" style="margin-right:10px;"></i> ${msg}`;
 

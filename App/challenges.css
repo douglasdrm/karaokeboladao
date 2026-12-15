@@ -16,10 +16,11 @@
 .challenge-dialog {
     position: fixed;
     inset: 0;
-    z-index: 2000000;
+    z-index: 80;
     box-sizing: border-box;
     width: min(740px, calc(100vw - 28px));
     max-height: 88dvh;
+    overflow-y: auto;
     margin: auto;
     padding: 22px;
     border: 1px solid var(--color-social-line, rgba(255, 79, 216, .44));
@@ -72,7 +73,7 @@
 .challenge-hidden { display: none !important; }
 
 @media (min-width: 1025px) and (pointer: fine) {
-    html:has(#main_wrapper) .challenge-dialog { zoom: 1.25; }
+    html:has(#main_wrapper) .challenge-dialog { zoom: 1.25; max-height: calc(88dvh / 1.25); }
 }
 
 @media (max-width: 600px) {
@@ -112,7 +113,7 @@ body.mobile-body .challenge-directed-badge { margin-bottom: 7px; }
     position: absolute;
     bottom: 0;
     left: 0;
-    z-index: 10000;
+    z-index: 48;
     display: block;
     box-sizing: border-box;
     width: 100%;

@@ -10,7 +10,7 @@
 .qr-fs-room-code strong{display:block;font-size:24px;font-weight:600;line-height:1.25;letter-spacing:2px}
 .qr-mobile-link{font:400 14px/1.4 'Inter',sans-serif;color:var(--kp-blue,#9C5BFF);text-decoration:underline;text-underline-offset:3px;padding:2px}
 .sidebar-queue{min-height:0}.queue-list{min-height:0;flex:1;overscroll-behavior:contain}
-@media(min-width:1025px){
+@media(min-width:981px),(min-width:881px) and (max-width:980px) and (pointer:fine){
  .sidebar-queue .host-interaction-panel{order:-1;width:100%;box-sizing:border-box;margin:0 0 12px;padding:10px;border:1px solid rgba(170,91,210,.24);border-radius:15px;background:linear-gradient(160deg,rgba(38,24,48,.64),rgba(13,14,23,.72));box-shadow:0 8px 24px rgba(0,0,0,.2)}
  .sidebar-queue .host-interaction-panel>h4{margin:0 2px 8px;color:#b9a9c1;font:700 10px/1.2 system-ui,sans-serif;letter-spacing:.12em}
  .sidebar-queue .host-interaction-actions{display:grid;gap:8px}
@@ -30,7 +30,7 @@
 }
 @media(max-width:1024px){.qr-fullscreen-box{width:160px}.qr-party-name{font-size:16px}.qr-fullscreen-box #qrcode-fs{width:120px;height:120px}.qr-fullscreen-box #qrcode-fs img,.qr-fullscreen-box #qrcode-fs canvas{width:104px!important;height:104px!important}}
 #playerContainer:fullscreen .qr-fullscreen-box{bottom:120px}
-@media(min-width:1025px){
+@media(min-width:981px),(min-width:881px) and (max-width:980px) and (pointer:fine){
  .qr-fullscreen-box{bottom:120px}
 
  .sidebar-queue .social-dock button,.sidebar-queue .challenge-launch,.qr-fullscreen-box,.qr-fullscreen-box *{font-family:Arial,sans-serif}
