@@ -824,3 +824,25 @@ body:has(.pair-shell) .pair-card {
     outline-offset: 2px;
     box-shadow: var(--kp-focus);
 }
+
+/* Overscan da audiencia: ticker cresce para cima com respiro embaixo (fundo
+   continua full-bleed), progresso/tempo/fila/banner entram na safe-area.
+   So audiencia; o fullscreen da Cabine PC nao muda. */
+#audienceStage #playerContainer .ranking-ticker {
+    height: calc(var(--public-footer-height) + var(--audience-safe-y)) !important;
+    padding-bottom: var(--audience-safe-y);
+    box-sizing: border-box;
+}
+#audienceStage #playerContainer .progress-container {
+    bottom: calc(var(--public-footer-height) + var(--audience-safe-y)) !important;
+}
+#audienceStage #playerContainer .progress-time-display {
+    bottom: calc(var(--public-footer-height) + var(--audience-safe-y) + var(--public-footer-gap)) !important;
+    right: max(20px, var(--audience-safe-x));
+}
+#audienceStage #playerContainer .fs-queue-box {
+    top: max(4px, var(--audience-safe-y)) !important;
+}
+#audienceStage #playerContainer .video-overlay-banner {
+    padding-inline: max(clamp(16px, 3vw, 50px), var(--audience-safe-x));
+}

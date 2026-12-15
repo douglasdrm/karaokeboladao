@@ -1,5 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;900&family=Inter:wght@300;400;600&display=swap');
 
+/* Escala de camadas da Cabine/audiencia (auditoria rodada 2):
+   1-9 internos locais - 10-55 palco - 60-69 dashboard/mobile da cabine -
+   70-89 fora do palco/audiencia. Dialogs showModal() ficam na top layer,
+   acima de qualquer numero. Nao usar milhoes: escolher a faixa e o vizinho. */
+
 :root {
     --bg-dark: var(--kp-bg, #0E0A14);
     --accent-primary: var(--kp-lilac, #8A3FFC);
@@ -234,7 +239,7 @@ body:not(.landing-page-root) {
     width: 100%;
     height: 6px;
     background: rgba(255, 255, 255, 0.05);
-    z-index: 200;
+    z-index: 12;
     cursor: pointer;
     overflow: hidden;
 }
@@ -258,7 +263,7 @@ body:not(.landing-page-root) {
     padding: 2px 8px;
     border-radius: 4px;
     pointer-events: none;
-    z-index: 201;
+    z-index: 13;
     letter-spacing: 1px;
 }
 
@@ -287,7 +292,7 @@ body:not(.landing-page-root) {
     display: flex;
     justify-content: center;
     pointer-events: none;
-    z-index: 100;
+    z-index: 10;
     transition: opacity 0.5s ease, transform 0.5s ease;
 }
 
@@ -528,7 +533,7 @@ body:not(.landing-page-root) {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    z-index: 1000;
+    z-index: 20;
 }
 
 .suspense-layer {
@@ -590,7 +595,7 @@ body:not(.landing-page-root) {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    z-index: 1500;
+    z-index: 26;
     text-align: center;
     padding: 40px;
     overflow: hidden;
@@ -614,7 +619,7 @@ body:not(.landing-page-root) {
 
 .cn-badge {
     position: relative;
-    z-index: 2;
+    z-index: 1;
     background: linear-gradient(135deg, var(--kp-lilac, #8A3FFC) 0%, var(--kp-blue, #9C5BFF) 100%);
     color: white;
     padding: 9px 28px;
@@ -633,7 +638,7 @@ body:not(.landing-page-root) {
 
 .cn-content {
     position: relative;
-    z-index: 2;
+    z-index: 1;
     max-width: 1050px;
     width: 100%;
     padding: 0 20px;
@@ -678,7 +683,7 @@ body:not(.landing-page-root) {
 /* Novo Elemento Inferior: Equalizador de Áudio Animado */
 .cn-equalizer {
     position: relative;
-    z-index: 2;
+    z-index: 1;
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -848,7 +853,7 @@ body:not(.landing-page-root) {
     padding: 25px;
     width: 320px;
     display: none;
-    z-index: 10000;
+    z-index: 68;
     /* Acima do Player */
 }
 
@@ -882,7 +887,7 @@ body:not(.landing-page-root) {
     width: clamp(100px, 12vw, 180px);
     opacity: 0.6;
     pointer-events: none;
-    z-index: 100;
+    z-index: 10;
     transition: opacity 0.5s;
 }
 
@@ -926,26 +931,26 @@ body:not(.landing-page-root) {
     font-size: 0.8rem;
     letter-spacing: 2px;
     color: #fff;
-    z-index: 100;
+    z-index: 15;
     text-transform: uppercase;
     animation: fadeIn 1s ease;
 }
 
 /* Modal Z-Index Overrides */
 #hostAuthOverlay {
-    z-index: 2000000 !important;
+    z-index: 80 !important;
 }
 
 .modal-overlay {
-    z-index: 1000000 !important;
+    z-index: 75 !important;
 }
 
 #trialExpiredModal {
-    z-index: 3000000 !important;
+    z-index: 85 !important;
 }
 
 #trialTimerBanner {
-    z-index: 1500000 !important;
+    z-index: 78 !important;
 }
 
 .hotkey-legend h3 {
@@ -979,7 +984,7 @@ body:not(.landing-page-root) {
     display: none;
     justify-content: center;
     align-items: center;
-    z-index: 5000;
+    z-index: 75;
 }
 
 .modal-content {
@@ -1300,7 +1305,7 @@ body:not(.landing-page-root) {
     border-radius: 0 0 18px 18px !important;
     padding: 10px 30px !important;
     /* era 22px 60px */
-    z-index: 8000;
+    z-index: 45;
     width: auto;
     min-width: 700px !important;
     /* era 850px */
@@ -1597,7 +1602,7 @@ body:not(.landing-page-root) {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    z-index: 1000;
+    z-index: 20;
     background: rgba(0, 0, 0, 0.96);
     animation: fadeIn 0.8s ease;
 }
@@ -1613,7 +1618,7 @@ body:not(.landing-page-root) {
     border: 1px solid var(--accent-neon);
     padding: 12px 40px;
     border-radius: 50px;
-    z-index: 50;
+    z-index: 44;
     text-align: center;
     min-width: 350px;
     max-width: 80%;
@@ -1644,6 +1649,9 @@ body:not(.landing-page-root) {
     margin: 0;
     text-transform: uppercase;
     letter-spacing: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* Code Entry Overlay */
@@ -1651,8 +1659,9 @@ body:not(.landing-page-root) {
     position: fixed;
     top: 100px;
     left: 50%;
+    max-width: calc(100vw - 32px);
     transform: translateX(-50%);
-    z-index: 9999;
+    z-index: 47;
     display: none;
     animation: slideDown 0.3s ease;
 }
@@ -1877,7 +1886,7 @@ body:not(.landing-page-root) {
     width: 100%;
     height: 11%;
     background: #000;
-    z-index: 10;
+    z-index: 3;
     pointer-events: none;
 }
 
@@ -1896,7 +1905,7 @@ body:not(.landing-page-root) {
     /* above the control bar */
     left: 50%;
     transform: translateX(-50%);
-    z-index: 900;
+    z-index: 40;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -1975,7 +1984,7 @@ body:not(.landing-page-root) {
     top: auto;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 9999;
+    z-index: 47;
     display: none;
     animation: slideDown 0.3s ease;
 }
@@ -1997,7 +2006,7 @@ body:not(.landing-page-root) {
     width: 100%;
     height: 100%;
     background: #000;
-    z-index: 100000;
+    z-index: 47;
     display: none;
     justify-content: center;
     align-items: center;
@@ -2083,7 +2092,7 @@ body:not(.landing-page-root) {
     width: 100%;
     height: clamp(76px, 10.5%, 120px);
     background: #000;
-    z-index: 210;
+    z-index: 14;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2123,7 +2132,7 @@ body:not(.landing-page-root) {
     position: absolute;
     bottom: 30px;
     right: 30px;
-    z-index: 2000;
+    z-index: 32;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2276,7 +2285,7 @@ body:not(.landing-page-root) {
     width: 100%;
     height: 100%;
     background: radial-gradient(circle at center, #16213e 0%, #000 100%);
-    z-index: 99999;
+    z-index: 80;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2363,7 +2372,9 @@ body:not(.landing-page-root) {
 }
 
 /* ─── Layout Mobile DJ Radical Redesign (v3.0) ─── */
-@media (max-width: 980px) {
+/* 881-980px com mouse (metade de tela, zoom 150%) usa o dashboard compacto;
+   o layout de celular fica para telas <=880px ou toque. */
+@media (max-width: 880px), (max-width: 980px) and (pointer: coarse) {
     :root {
         --sticky-header: 40px;
         /* Reduzi de 50px para 40px */
@@ -2425,7 +2436,7 @@ body:not(.landing-page-root) {
         padding: 0 15px;
         display: flex !important;
         flex-direction: row !important;
-        z-index: 1000;
+        z-index: 60;
     }
 
     .brand-title {
@@ -2445,7 +2456,7 @@ body:not(.landing-page-root) {
         border-radius: 0 !important;
         border: none !important;
         background: #000;
-        z-index: 1001;
+        z-index: 61;
         transition: 0.3s ease-in-out;
         padding: 0 !important;
         display: flex !important;
@@ -2480,7 +2491,7 @@ body:not(.landing-page-root) {
         width: 100vw !important;
         height: 100vh !important;
         max-height: 100vh !important;
-        z-index: 5000 !important;
+        z-index: 63 !important;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -2521,7 +2532,7 @@ body:not(.landing-page-root) {
         position: absolute;
         top: 20px;
         right: 20px;
-        z-index: 5100;
+        z-index: 41;
         background: rgba(255, 79, 216, 0.85);
         /* added opacity */
         color: white;
@@ -2639,7 +2650,7 @@ body:not(.landing-page-root) {
         border-top: 1px solid var(--accent-primary);
         justify-content: space-around;
         align-items: center;
-        z-index: 6000 !important;
+        z-index: 64 !important;
         /* Garantir que fique acima de tudo */
         padding-bottom: env(safe-area-inset-bottom);
         height: auto !important;
@@ -2679,7 +2690,7 @@ body:not(.landing-page-root) {
         /* Fundo total preto */
         padding: 0 !important;
         border-top: 1px solid rgba(255, 255, 255, 0.05);
-        z-index: 2000;
+        z-index: 35;
         position: relative !important;
         width: 100vw !important;
         max-width: 100vw !important;
@@ -2747,7 +2758,7 @@ body:not(.landing-page-root) {
 
 
 /* ─── Landscape Mobile ─── */
-@media (max-width: 980px) and (orientation: landscape) {
+@media (max-width: 880px) and (orientation: landscape), (max-width: 980px) and (orientation: landscape) and (pointer: coarse) {
     .main-player.panel {
         position: relative;
         height: 100vh !important;
@@ -2755,7 +2766,7 @@ body:not(.landing-page-root) {
         position: fixed !important;
         inset: 0 !important;
         width: 100vw !important;
-        z-index: 9999 !important;
+        z-index: 66 !important;
         padding: 0 !important;
         border-radius: 0 !important;
         display: flex !important;
@@ -2777,7 +2788,7 @@ body:not(.landing-page-root) {
         background: rgba(0, 0, 0, 0.7) !important;
         border: 1px solid var(--glass-border) !important;
         border-radius: 30px !important;
-        z-index: 10000 !important;
+        z-index: 48 !important;
         justify-content: center !important;
         max-width: 100vw !important;
         overflow: hidden !important;
@@ -2795,7 +2806,7 @@ body:not(.landing-page-root) {
         left: auto !important;
         transform: translateY(-50%) scale(0.55) !important;
         transform-origin: right center !important;
-        z-index: 5500 !important;
+        z-index: 42 !important;
         pointer-events: none;
         background: rgba(0, 0, 0, 0.75) !important;
         padding: 14px !important;
@@ -2855,9 +2866,12 @@ body:not(.landing-page-root) {
     bottom: 80px;
     /* Acima dos controles do player */
     right: 20px;
-    z-index: 4000;
+    left: auto;
+    transform: none;
+    z-index: 40;
     width: auto;
-    min-width: 280px;
+    min-width: min(280px, calc(100% - 40px));
+    max-width: calc(100% - 40px);
     background: rgba(15, 15, 15, 0.95);
     border: 1px solid rgba(255, 79, 216, 0.5);
     border-radius: 30px;
@@ -2980,7 +2994,7 @@ body:not(.landing-page-root) {
     background: rgba(0, 0, 0, 0.6);
     border-radius: 5px;
     overflow: hidden;
-    z-index: 3500;
+    z-index: 38;
     border: 1px solid rgba(138, 63, 252, 0.2);
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
 }
@@ -3006,7 +3020,7 @@ body:not(.landing-page-root) {
     text-shadow: 0 0 10px rgba(138, 63, 252,.5);
     animation: flash 0.8s infinite alternate;
     display: none;
-    z-index: 3501;
+    z-index: 39;
 }
 
 @keyframes flash {
@@ -3027,7 +3041,7 @@ body:not(.landing-page-root) {
     width: 100vw;
     height: 100vh;
     background: #000;
-    z-index: 9999;
+    z-index: 47;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3229,7 +3243,7 @@ body:not(.landing-page-root) {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    z-index: 2147483640;
+    z-index: 24;
     /* Acima dos demais elementos do palco. */
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
     animation: fadeInDown 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -3592,7 +3606,7 @@ body:not(.landing-page-root) {
     justify-content: center;
     align-items: center;
     background: rgba(0, 0, 0, 0.85);
-    z-index: 1000;
+    z-index: 20;
     text-align: center;
     color: #fff;
     cursor: pointer;
@@ -3691,7 +3705,7 @@ body:not(.landing-page-root) {
 ================================ */
 
 .controls.compact-panel {
-    min-width: 600px !important;
+    min-width: min(600px, 100%) !important;
     max-width: 90% !important;
 }
 
@@ -3802,7 +3816,7 @@ body:not(.landing-page-root) {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 2000;
+    z-index: 48;
     overflow: hidden;
 }
 
@@ -3926,7 +3940,7 @@ body:not(.landing-page-root) {
     align-items: center;
     justify-content: center;
     pointer-events: none;
-    z-index: 1500;
+    z-index: 49;
 }
 
 .clapping-emoji {
@@ -3953,7 +3967,7 @@ body:not(.landing-page-root) {
     border: 1px solid rgba(138, 63, 252, 0.5) !important;
     border-radius: 0 0 18px 18px !important;
     padding: 10px 30px !important;
-    z-index: 8000;
+    z-index: 45;
     width: fit-content;
     max-width: 90%;
     display: none;
@@ -4070,11 +4084,11 @@ body:not(.landing-page-root) {
     margin-top: 40px;
 }
 /* Ajustes finais da apresentação pública: tudo cabe dentro da tarja superior. */
-.floating-info-box{top:7px;z-index:8500;min-width:280px;max-width:46%;padding:6px 24px;border-radius:32px}
+.floating-info-box{top:7px;z-index:44;min-width:280px;max-width:46%;padding:6px 24px;border-radius:32px}
 .floating-info-box .info-label{font-size:.46rem;letter-spacing:2px}
 .floating-info-box h1{font-size:1rem;line-height:1.15}
 .floating-info-box p{font-size:.6rem;line-height:1.2}
-.fs-queue-box{top:5px!important;min-width:520px!important;max-width:72%!important;padding:4px 18px!important;border-radius:0 0 13px 13px!important;transform:translateX(-50%) scale(.82)!important;transform-origin:top center!important;z-index:8700}
+.fs-queue-box{top:5px!important;min-width:520px!important;max-width:72%!important;padding:4px 18px!important;border-radius:0 0 13px 13px!important;transform:translateX(-50%) scale(.82)!important;transform-origin:top center!important;z-index:45}
 .fs-label-header{font-size:.62rem;letter-spacing:3px;margin-bottom:2px}
 .fs-row-container{gap:14px}
 .fs-col-pc{gap:7px}
@@ -4084,8 +4098,8 @@ body:not(.landing-page-root) {
 .fs-col-pc:not(.current) .fs-name-pc{font-size:.72rem}
 .fs-song-pc{font-size:.6rem;max-width:175px}
 .fs-divider-v-pc{height:24px}
-.dj-footer-badge{top:82px;bottom:auto;left:28px;padding:5px 10px;border-left-width:2px;border-radius:4px 10px 10px 4px;font-size:.62rem;letter-spacing:.8px;z-index:220}
-@media(max-width:1366px),(max-height:768px){.floating-info-box{top:5px;padding:5px 20px;min-width:250px}.fs-queue-box{min-width:470px!important;padding:3px 14px!important}.dj-footer-badge{top:58px;left:20px}}
+.dj-footer-badge{top:calc(clamp(76px,10.5%,120px) + 6px);bottom:auto;left:28px;max-width:min(320px,40%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 10px;border-left-width:2px;border-radius:4px 10px 10px 4px;font-size:.62rem;letter-spacing:.8px;z-index:15}
+@media(max-width:1366px),(max-height:768px){.floating-info-box{top:5px;padding:5px 20px;min-width:250px}.fs-queue-box{min-width:470px!important;padding:3px 14px!important}.dj-footer-badge{left:20px}}
 /* A cabine em tela cheia usa a mesma composição da segunda tela. */
 :is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen){width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important}
 :is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen) #player{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;margin:0!important;border-radius:0!important;aspect-ratio:auto!important}
@@ -4096,10 +4110,10 @@ body:not(.landing-page-root) {
 :is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen) #qrcode-fs{width:124px!important;height:124px!important;padding:6px!important;border-radius:9px!important}
 :is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen) #qrcode-fs img,:is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen) #qrcode-fs canvas{width:112px!important;height:112px!important}
 :is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen) .qr-fs-label{font-size:12px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important}
-:is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen) .compact-controls-wrapper{position:absolute!important;left:50%!important;bottom:46px!important;transform:translateX(-50%)!important;z-index:10000!important}
+:is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen) .compact-controls-wrapper{position:absolute!important;left:50%!important;bottom:46px!important;transform:translateX(-50%)!important;z-index:48!important}
 :is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen) .progress-container{bottom:38px!important}
 :is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen) .progress-time-display{bottom:48px!important}
-:is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen) .dj-footer-badge{top:82px!important;bottom:auto!important;left:24px!important}
+:is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen) .dj-footer-badge{top:calc(clamp(76px,10.5%,120px) + 6px)!important;bottom:auto!important;left:24px!important}
 
 :is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen) #mainVideo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important}
 
@@ -4117,4 +4131,14 @@ body:not(.landing-page-root) {
     cursor: pointer;
     font: inherit;
     font-size: .72rem;
+}
+
+/* Metade de tela em pe (700-880px): o QR volta reduzido sobre o video,
+   em vez de sumir como no celular estreito. */
+@media (min-width: 700px) and (max-width: 880px) and (orientation: portrait) {
+    .qr-fullscreen-box {
+        display: flex !important;
+        transform: scale(.72);
+        transform-origin: bottom right;
+    }
 }

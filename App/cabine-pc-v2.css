@@ -1,5 +1,5 @@
 /* Camada visual exclusiva da Cabine PC. O palco em fullscreen continua em cabin-layout.css. */
-@media (min-width: 1025px) {
+@media (min-width: 981px), (min-width: 881px) and (max-width: 980px) and (pointer: fine) {
     html {
         font-size: 100% !important;
         zoom: 1 !important;
@@ -168,7 +168,7 @@
     /* Controles acima das telas de intervalo (ranking/nota/chamada/autoplay,
        z 1000-1600): o DJ opera sem sair do overlay. O QR saiu da faixa
        dos controles por geometria (bottom 118), entao nao disputam clique. */
-    .cabin-pc-page .compact-controls-wrapper { bottom: 14px; width: calc(100% - 24px); z-index: 2300; }
+    .cabin-pc-page .compact-controls-wrapper { bottom: 14px; width: calc(100% - 24px); z-index: 35; }
     .cabin-pc-page .controls.compact-panel {
         width: min(100%, 760px);
         min-width: 0;
@@ -374,11 +374,11 @@
        com musica rolando: antes nasciam dentro dela e sumiam. */
     body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .progress-container {
         bottom: 38px;
-        z-index: 1900;
+        z-index: 30;
     }
     body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .progress-time-display {
         bottom: 46px;
-        z-index: 1901;
+        z-index: 31;
     }
 
     /* O placar embutido recebe espaco real para nomes e categorias. O QR fica
@@ -441,7 +441,7 @@ body.cabin-pc-page :is(#playerContainer:fullscreen,#playerContainer.is-native-fu
     bottom: 112px !important;
 }
 
-@media (min-width: 1025px) and (max-width: 1400px) {
+@media (min-width: 981px) and (max-width: 1400px), (min-width: 881px) and (max-width: 980px) and (pointer: fine) {
     /* Palco estreito: painel de controles ocupa quase toda a largura, entao o
        relogio sobe para cima dele, no lado oposto ao QR. */
     body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .progress-time-display {
@@ -459,7 +459,7 @@ body.cabin-pc-page :is(#playerContainer:fullscreen,#playerContainer.is-native-fu
     .cabin-pc-page .hotkey-bar span:nth-child(n+6) { display: none; }
 }
 
-@media (min-width: 1025px) and (max-height: 760px) {
+@media (min-width: 981px) and (max-height: 760px), (min-width: 881px) and (max-width: 980px) and (max-height: 760px) and (pointer: fine) {
     .cabin-pc-page .dashboard { grid-template-rows: 58px minmax(0, 1fr) 28px; padding: 7px; gap: 7px; }
     .cabin-pc-page .header.panel { padding-inline: 12px; }
     .cabin-pc-page .panel { padding: 12px; border-radius: 13px; }
@@ -473,7 +473,7 @@ body.cabin-pc-page :is(#playerContainer:fullscreen,#playerContainer.is-native-fu
     .cabin-pc-page #qrcode-fs img,
     .cabin-pc-page #qrcode-fs canvas { width: 72px !important; height: 72px !important; }
     .cabin-pc-page .hotkey-bar { font-size: .62rem; color: #777e90; }
-    .cabin-pc-page .compact-controls-wrapper { z-index: 2300; }
+    .cabin-pc-page .compact-controls-wrapper { z-index: 35; }
     .cabin-pc-page .controls.compact-panel { background: rgba(7,9,15,.96); }
 }
 

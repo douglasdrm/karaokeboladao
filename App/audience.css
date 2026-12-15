@@ -2,29 +2,29 @@ html,body{zoom:1!important;width:100%;height:100%;margin:0;overflow:hidden!impor
 #audienceStage,#audienceStage #playerContainer{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#000;overflow:hidden}
 #audienceStage{pointer-events:none}#audienceStage #player{position:absolute;inset:0;width:100%;height:100%;max-height:none!important;aspect-ratio:auto;margin:0;border-radius:0}
 #audienceStage video{width:100%;height:100%;object-fit:contain;background:#000}
-#audienceToolbar{position:fixed;z-index:10000000;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;max-width:calc(100vw - 32px);padding:12px 16px;border:1px solid var(--kp-blue-line,rgba(138, 63, 252,.38));border-radius:12px;background:var(--kp-surface-overlay,rgba(14, 10, 20,.94));color:var(--kp-text,#F5F4FA);font:14px/1.4 'Inter',sans-serif;transition:opacity .2s}
+#audienceToolbar{position:fixed;z-index:89;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;max-width:calc(100vw - 32px);padding:12px 16px;border:1px solid var(--kp-blue-line,rgba(138, 63, 252,.38));border-radius:12px;background:var(--kp-surface-overlay,rgba(14, 10, 20,.94));color:var(--kp-text,#F5F4FA);font:14px/1.4 'Inter',sans-serif;transition:opacity .2s}
 #audienceToolbar button{border:1px solid var(--kp-blue-line,rgba(138, 63, 252,.38));border-radius:8px;background:var(--kp-blue-soft,rgba(138, 63, 252,.12));color:var(--kp-text,#F5F4FA);padding:10px 16px;white-space:nowrap;cursor:pointer;font:inherit}
 body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
-#audienceStatus{position:fixed;inset:0;z-index:9000000;display:grid;place-content:center;text-align:center;padding:40px;background:var(--kp-bg,#0E0A14);color:var(--kp-text,#F5F4FA);font:22px/1.5 'Inter',sans-serif}#audienceStatus[hidden]{display:none}
+#audienceStatus{position:fixed;inset:0;z-index:88;display:grid;place-content:center;text-align:center;padding:max(40px,var(--audience-safe-y,12px)) max(40px,var(--audience-safe-x,16px));background:var(--kp-bg,#0E0A14);color:var(--kp-text,#F5F4FA);font:22px/1.5 'Inter',sans-serif}#audienceStatus[hidden]{display:none}
 .audience-ambient{display:grid;place-content:center;width:100%;height:100%;background:var(--kp-stage-gradient,radial-gradient(ellipse,#21172B,#09060D));font:500 30px/1.5 'Inter',sans-serif;letter-spacing:5px;color:var(--kp-text,#F5F4FA);text-align:center}
 #audienceStage #ambientContainer iframe{width:100%!important;height:100%!important;border:0;display:block}
 
 /* Compact presentation overlays, away from the song title and bottom ticker. */
-#audienceToolbar{top:10px;left:12px;transform:none;padding:0;border:0;background:transparent;box-shadow:none}
+#audienceToolbar{top:max(10px,var(--audience-safe-y,12px));left:max(12px,var(--audience-safe-x,16px));transform:none;padding:0;border:0;background:transparent;box-shadow:none}
 #audienceToolbar button{padding:7px 11px;font-size:12px;background:#171222cc;border-color:#ffffff30}
 
 /* Audience-only vote toast: 1.5s visible, then a short fade. */
 #audienceStage #publicScoreDisplay{top:clamp(110px,16vh,180px)!important;right:24px;animation:none!important;opacity:0;visibility:hidden;transform:translateY(5px);transition:opacity .3s ease,transform .3s ease,visibility .3s;pointer-events:none}
 #audienceStage.vibe-active #publicScoreDisplay{opacity:1;visibility:visible;transform:translateY(0)}
-/* Abaixo do aviso de desconexao (9000000) e da toolbar (10000000): reacao e
+/* Abaixo do aviso de desconexao (88) e da toolbar (89): reacao e
    recado nao animam por cima de "a cabine foi fechada". */
-#audienceStage #reactionContainer{position:absolute;inset:0;z-index:8000000;pointer-events:none}
-#audienceStage .voice-playback-overlay{z-index:8000001}
+#audienceStage #reactionContainer{position:absolute;inset:0;z-index:86;pointer-events:none}
+#audienceStage .voice-playback-overlay{z-index:87}
 
 /* Composição pública: fila no topo, vídeo ao centro e rankings na base. */
 #audienceStage .fs-queue-box[data-queue-available="true"]{display:flex!important}
 #audienceStage .fs-queue-box[data-queue-available="false"]{display:none!important}
-#audienceStage .ranking-ticker{left:0;right:0;bottom:0;z-index:1800}
+#audienceStage .ranking-ticker{left:0;right:0;bottom:0;z-index:28}
 #audienceStage .ranking-ticker-track{animation-duration:90s}
 #audienceStage .party-ranking-board{width:100%;height:100%}
 
@@ -40,12 +40,15 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 #audienceStage {
     --audience-access-gap: clamp(12px, 1.4vw, 26px);
     --audience-access-width: clamp(132px, 16vw, 242px);
+    /* Safe-area de overscan (~3%): a UI entra, o video continua full-bleed. */
+    --audience-safe-x: clamp(16px, 3vw, 64px);
+    --audience-safe-y: clamp(12px, 3vh, 40px);
 }
 #audienceStage .audience-room-card {
     position: absolute;
-    z-index: 5500;
-    top: var(--audience-access-gap);
-    right: var(--audience-access-gap);
+    z-index: 42;
+    top: max(var(--audience-access-gap), var(--audience-safe-y));
+    right: max(var(--audience-access-gap), var(--audience-safe-x));
     display: grid;
     justify-items: center;
     align-content: start;
@@ -81,10 +84,10 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 /* Com o card de QR visivel, o aviso de voto anda para a esquerda dele em vez
    de nascer exatamente embaixo do card. */
 #audienceStage:has(#playerContainer:not([data-room-qr-hidden]) .audience-room-card:not([hidden])) #publicScoreDisplay {
-    right: calc(var(--audience-access-width) + 2 * var(--audience-access-gap)) !important;
+    right: calc(var(--audience-access-width) + var(--audience-safe-x) + var(--audience-access-gap)) !important;
 }
 #audienceStage #playerContainer:not([data-room-qr-hidden]):has(.audience-room-card:not([hidden])) .party-ranking-board {
-    padding-right: calc(var(--audience-access-width) + 2 * var(--audience-access-gap));
+    padding-right: calc(var(--audience-access-width) + var(--audience-safe-x) + var(--audience-access-gap));
 }
 #audienceStage #player .party-ranking-highlights {
     grid-template-rows: none;
@@ -104,3 +107,25 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
         row-gap: 3px;
     }
 }
+
+/* QR visivel cobre o slogan do banner (mesmo canto): o slogan some enquanto
+   o card esta na tela e volta quando a musica comeca. */
+#audienceStage:has(#playerContainer:not([data-room-qr-hidden]) .audience-room-card:not([hidden])) .banner-right {
+    visibility: hidden;
+}
+/* Painel ambiente reserva o topo para o card de QR em telas largas; sem
+   rolagem, o conteudo que nao couber e cortado em vez de vazar no ticker. */
+@media (min-width: 901px) {
+    #audienceStage:has(#playerContainer:not([data-room-qr-hidden]) .audience-room-card:not([hidden])) .ambient-ranking-panel {
+        top: calc(var(--audience-access-width) + var(--audience-safe-y) + var(--audience-access-gap) + 110px);
+        overflow: hidden;
+    }
+}
+/* Fila estreita nao cobre o card de QR. */
+@media (max-width: 900px) {
+    #audienceStage .fs-queue-box {
+        width: calc(100% - 2 * (var(--audience-access-width) + var(--audience-safe-x))) !important;
+    }
+}
+/* Badge do DJ dentro da safe-area lateral. */
+#audienceStage .dj-footer-badge { left: max(28px, var(--audience-safe-x)) !important; }

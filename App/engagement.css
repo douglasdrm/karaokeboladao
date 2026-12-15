@@ -9,7 +9,7 @@
     position: absolute; /* Agora dentro do playerContainer */
     inset: 0;
     pointer-events: none;
-    z-index: 10000; 
+    z-index: 48;
     overflow: hidden;
     container-type: inline-size;
 }
@@ -52,7 +52,7 @@
     border-radius: 20px;
     border: 1px solid var(--accent-primary);
     box-shadow: 0 10px 40px rgba(0,0,0,0.6);
-    z-index: 1500;
+    z-index: 24;
 }
 
 .vibe-label {
@@ -82,7 +82,7 @@
     font-size: 0.8rem;
     cursor: pointer;
     transition: 0.3s;
-    z-index: 1100;
+    z-index: 21;
     pointer-events: auto !important; /* Força ser clicável */
 }
 .btn-skip-score:hover {
@@ -99,7 +99,7 @@
     align-items: center;
     justify-content: center;
     pointer-events: none;
-    z-index: 10001;
+    z-index: 49;
 }
 
 .clapping-emoji {
@@ -127,7 +127,7 @@
     padding: clamp(12px, 1.2cqw, 22px) clamp(14px, 2cqw, 30px);
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 79, 216, 0.3);
     max-width: min(74%, 800px);
-    z-index: 10005;
+    z-index: 2;
     animation: messageFloat 6s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
     pointer-events: none;
 }
@@ -220,7 +220,7 @@
     font-family: 'Inter', sans-serif !important;
     color: white !important;
     text-align: center !important;
-    z-index: 1500 !important;
+    z-index: 24 !important;
     animation: rankBoardIntro 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards !important;
 }
 

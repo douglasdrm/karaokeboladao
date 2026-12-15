@@ -15,7 +15,7 @@
 .cabin-pc-page #djStatGenre { color: var(--kp-lilac, #8A3FFC); }
 
 .cabin-pc-page .modal-overlay { box-sizing: border-box; padding: 24px; background: var(--pc-overlay); backdrop-filter: blur(18px) saturate(.8); -webkit-backdrop-filter: blur(18px) saturate(.8); }
-.cabin-pc-page .modal-content { box-sizing: border-box; width: min(520px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); overflow: hidden; padding: 28px; border: 1px solid var(--pc-dialog-line); border-radius: 22px; color: var(--pc-dialog-text); background: linear-gradient(150deg, rgba(24,30,47,.99), rgba(10,13,22,.99)); box-shadow: 0 30px 90px rgba(0,0,0,.58), inset 0 1px rgba(255,255,255,.035); text-align: left; }
+.cabin-pc-page .modal-content { box-sizing: border-box; width: min(520px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 28px; border: 1px solid var(--pc-dialog-line); border-radius: 22px; color: var(--pc-dialog-text); background: linear-gradient(150deg, rgba(24,30,47,.99), rgba(10,13,22,.99)); box-shadow: 0 30px 90px rgba(0,0,0,.58), inset 0 1px rgba(255,255,255,.035); text-align: left; }
 .cabin-pc-page .modal-content h2 { margin: 0; color: var(--pc-dialog-text); font: 800 1.35rem/1.2 'Montserrat', sans-serif; letter-spacing: -.025em; }
 .cabin-pc-page .pc-modal-eyebrow { display: block; margin-bottom: 7px; color: var(--kp-lilac, #8A3FFC); font: 800 .62rem/1.2 'Montserrat', sans-serif; letter-spacing: .15em; }
 .cabin-pc-page .modal-footer { position: relative; z-index: 2; flex: 0 0 auto; justify-content: flex-end; gap: 9px; margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--pc-dialog-line); background: transparent; }
