@@ -402,6 +402,87 @@
         return out;
     }
 
+    /* ---------- "Pra você": perfil de gosto do aparelho ----------
+       Histórico (o que a pessoa canta) pesa mais que favorito. A seção só
+       aparece com pelo menos 3 músicas conhecidas no catálogo; abaixo disso
+       o diálogo fica idêntico ao de sempre. */
+    function forYou(shuffleSeed) {
+        var catalog = window.catalog || [];
+        if (!catalog.length) return null;
+        if (!hitIndex) buildHitIndex(catalog);
+        var queueIds = window.__queueSongIds || {};
+        var favorites = [], history = {};
+        try {
+            favorites = JSON.parse(localStorage.getItem('karaoke_party_favorites') || '[]');
+            history = JSON.parse(localStorage.getItem('karaoke_party_history') || '{}');
+        } catch (e) { /* sem histórico local */ }
+
+        var byId = {};
+        catalog.forEach(function (song) { byId[song.id] = song; });
+
+        /* peso de cada música conhecida: cantar vale mais que favoritar */
+        var known = {}; /* id -> peso */
+        Object.keys(history).forEach(function (id) {
+            var count = history[id] && history[id].count;
+            if (count && byId[id]) known[id] = Math.min(count, 5) * 3;
+        });
+        favorites.forEach(function (id) {
+            if (byId[id]) known[id] = (known[id] || 0) + 4;
+        });
+        var knownIds = Object.keys(known);
+        if (knownIds.length < 3) return null;
+
+        /* perfil: participação de cada estilo e artista no que ela conhece */
+        var styleWeight = {}, artistWeight = {}, totalWeight = 0;
+        knownIds.forEach(function (id) {
+            var song = byId[id], w = known[id];
+            totalWeight += w;
+            var estilo = norm(song.estilo);
+            if (estilo) styleWeight[estilo] = (styleWeight[estilo] || 0) + w;
+            var artist = norm(song.artist);
+            artistWeight[artist] = (artistWeight[artist] || 0) + w;
+        });
+
+        /* 🔁 Suas de sempre: as mais cantadas/favoritas, fora da fila */
+        var sempre = knownIds
+            .filter(function (id) { return !queueIds[id]; })
+            .sort(function (a, b) { return known[b] - known[a]; })
+            .slice(0, 3)
+            .map(function (id) { return byId[id]; });
+
+        /* ✨ Experimentar: músicas novas do perfil, hits curados na frente */
+        var scored = [];
+        catalog.forEach(function (song) {
+            if (!song.title || !song.artist || song.id === '00000') return;
+            if (known[song.id] || queueIds[song.id]) return; /* só novidade */
+            var styleShare = (styleWeight[norm(song.estilo)] || 0) / totalWeight;
+            var artistShare = (artistWeight[norm(song.artist)] || 0) / totalWeight;
+            if (!styleShare && !artistShare) return; /* fora do gosto dela */
+            var hit = hitIndex[song.id];
+            var score = styleShare * 60 + artistShare * 40 +
+                (hit ? (hit.pop - 30) * 0.5 : 0);
+            var hash = 0, key = song.id + ':pra-voce:' + shuffleSeed;
+            for (var i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) % 997;
+            score += (hash % 17);
+            scored.push({ song: song, score: score });
+        });
+        scored.sort(function (a, b) { return b.score - a.score; });
+        /* variedade: máx. 2 por artista e 4 por estilo, para o perfil
+           misto (ex.: sertanejo + pagode) aparecer inteiro na lista */
+        var novas = [], perArtist = {}, perStyle = {};
+        for (var i = 0; i < scored.length && novas.length < 7; i++) {
+            var artist = norm(scored[i].song.artist);
+            var estilo = norm(scored[i].song.estilo);
+            if ((perArtist[artist] || 0) >= 2) continue;
+            if ((perStyle[estilo] || 0) >= 4) continue;
+            perArtist[artist] = (perArtist[artist] || 0) + 1;
+            perStyle[estilo] = (perStyle[estilo] || 0) + 1;
+            novas.push(scored[i].song);
+        }
+        if (!sempre.length && !novas.length) return null;
+        return { sempre: sempre, novas: novas };
+    }
+
     /* ---------- UI ---------- */
     var selection = { moods: [], eras: [], formats: [] };
     var shuffleSeed = 0;
@@ -433,6 +514,55 @@
         return wrap;
     }
 
+
+    function songRow(song) {
+        var row = document.createElement('div');
+        row.className = 'suggest-song';
+        var info = document.createElement('div');
+        info.className = 'suggest-song-info';
+        var title = document.createElement('strong');
+        title.textContent = song.title;
+        var artist = document.createElement('span');
+        artist.textContent = song.artist;
+        info.append(title, artist);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'singer-flow-button singer-flow-primary suggest-request';
+        btn.textContent = 'Pedir';
+        btn.setAttribute('aria-label', 'Pedir ' + song.title);
+        btn.onclick = function () {
+            closeDialog();
+            if (typeof window.requestSong === 'function') {
+                window.requestSong(song.id, song.title, song.artist);
+            }
+        };
+        row.append(info, btn);
+        return row;
+    }
+
+    function forYouSection() {
+        var data = forYou(shuffleSeed);
+        if (!data) return null;
+        var wrap = document.createElement('div');
+        wrap.className = 'suggest-foryou';
+        var heading = document.createElement('h3');
+        heading.textContent = '⭐ Pra você, baseado no que você canta';
+        wrap.appendChild(heading);
+        [['🔁 Suas de sempre', data.sempre],
+         ['✨ Pra você experimentar', data.novas]].forEach(function (pair) {
+            if (!pair[1].length) return;
+            var sub = document.createElement('h4');
+            sub.className = 'suggest-foryou-sub';
+            sub.textContent = pair[0];
+            wrap.appendChild(sub);
+            var list = document.createElement('div');
+            list.className = 'suggest-results suggest-foryou-list';
+            pair[1].forEach(function (song) { list.appendChild(songRow(song)); });
+            wrap.appendChild(list);
+        });
+        return wrap;
+    }
+
     function renderResults(container) {
         container.replaceChildren();
         var songs = suggest(selection, shuffleSeed);
@@ -445,30 +575,7 @@
             container.appendChild(empty);
             return;
         }
-        songs.forEach(function (song) {
-            var row = document.createElement('div');
-            row.className = 'suggest-song';
-            var info = document.createElement('div');
-            info.className = 'suggest-song-info';
-            var title = document.createElement('strong');
-            title.textContent = song.title;
-            var artist = document.createElement('span');
-            artist.textContent = song.artist;
-            info.append(title, artist);
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'singer-flow-button singer-flow-primary suggest-request';
-            btn.textContent = 'Pedir';
-            btn.setAttribute('aria-label', 'Pedir ' + song.title);
-            btn.onclick = function () {
-                closeDialog();
-                if (typeof window.requestSong === 'function') {
-                    window.requestSong(song.id, song.title, song.artist);
-                }
-            };
-            row.append(info, btn);
-            container.appendChild(row);
-        });
+        songs.forEach(function (song) { container.appendChild(songRow(song)); });
     }
 
     function dialog() { return document.getElementById('suggestDialog'); }
@@ -486,6 +593,8 @@
         intro.className = 'suggest-intro';
         intro.textContent = 'Pode escolher quantas quiser, até todas — cada escolha muda as sugestões.';
         body.appendChild(intro);
+        var praVoce = forYouSection();
+        if (praVoce) body.appendChild(praVoce);
         body.appendChild(chipGroup('Qual o clima de hoje?', MOODS, 'moods'));
         body.appendChild(chipGroup('Que época?', ERAS, 'eras'));
         body.appendChild(chipGroup('Sozinho ou em dupla?', FORMATS, 'formats'));
