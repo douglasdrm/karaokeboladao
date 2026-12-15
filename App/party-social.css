@@ -74,6 +74,7 @@ body.mobile-body .social-dialog .voice-recorder-status{display:flex;align-items:
     grid-area: podium;
     align-self: start;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(6px, 1vh, 12px);
     min-width: 0;
 }
@@ -82,7 +83,14 @@ body.mobile-body .social-dialog .voice-recorder-status{display:flex;align-items:
     color: var(--kp-text-soft, #e3d6eb);
     font: 750 clamp(12px, 1.3vw, 18px)/1.2 system-ui, sans-serif;
 }
-.party-ranking-ladders .party-ranking-podium { gap: 6px; }
+/* Os podiums internos nao usam a area 'podium' do board: sem isso os dois
+   <ol> caem na mesma celula de .party-ranking-ladders e se sobrepoem ao h3.
+   Coluna unica tambem anula as 3 colunas do breakpoint de 1100px. */
+.party-ranking-ladders .party-ranking-podium {
+    grid-area: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+}
 .party-ranking-ladders .party-ranking-podium li {
     min-height: clamp(38px, 6vh, 56px);
     grid-template-columns: clamp(20px, 3vw, 38px) minmax(0, 1fr) auto;
