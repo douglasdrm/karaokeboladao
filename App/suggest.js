@@ -341,17 +341,33 @@
         return moods;
     }
 
+    /* Favoritos e histórico da conta. O histórico cantado vive no Firebase
+       (users/<uid>/history) e a tela do cantor o expõe em
+       window.__userHistory; o localStorage é só reserva para antes do
+       login/carregamento. Sem isso, o que a pessoa canta nunca chegava
+       às sugestões, que liam só o localStorage. */
+    function localProfile() {
+        var favorites = [], history = {};
+        try {
+            favorites = JSON.parse(localStorage.getItem('karaoke_party_favorites') || '[]');
+            history = JSON.parse(localStorage.getItem('karaoke_party_history') || '{}');
+        } catch (e) { /* sem perfil local */ }
+        if (window.__userHistory) {
+            Object.keys(window.__userHistory).forEach(function (id) {
+                history[id] = window.__userHistory[id];
+            });
+        }
+        return { favorites: favorites, history: history };
+    }
+
     function suggest(selection, shuffleSeed) {
         var catalog = window.catalog || [];
         if (!catalog.length) return [];
         if (!hitIndex) buildHitIndex(catalog);
         var queueIds = window.__queueSongIds || {};
-        var favorites = [];
-        var history = {};
-        try {
-            favorites = JSON.parse(localStorage.getItem('karaoke_party_favorites') || '[]');
-            history = JSON.parse(localStorage.getItem('karaoke_party_history') || '{}');
-        } catch (e) { /* sem histórico local */ }
+        var profile = localProfile();
+        var favorites = profile.favorites;
+        var history = profile.history;
 
         var scored = [];
         catalog.forEach(function (song) {
@@ -411,11 +427,8 @@
         if (!catalog.length) return null;
         if (!hitIndex) buildHitIndex(catalog);
         var queueIds = window.__queueSongIds || {};
-        var favorites = [], history = {};
-        try {
-            favorites = JSON.parse(localStorage.getItem('karaoke_party_favorites') || '[]');
-            history = JSON.parse(localStorage.getItem('karaoke_party_history') || '{}');
-        } catch (e) { /* sem histórico local */ }
+        var profile = localProfile();
+        var favorites = profile.favorites, history = profile.history;
 
         var byId = {};
         catalog.forEach(function (song) { byId[song.id] = song; });
