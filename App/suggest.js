@@ -9,8 +9,11 @@
 
     var MOODS = [
         { id: 'sofrencia', label: '💔 Sofrência' },
+        { id: 'sertanejo', label: '🤠 Sertanejo' },
+        { id: 'pagode', label: '🥁 Pagode / Samba' },
         { id: 'festa', label: '🎉 Festa / dançar' },
         { id: 'romantico', label: '❤️ Romântico' },
+        { id: 'pop', label: '🎧 Pop' },
         { id: 'rock', label: '🎸 Rock' },
         { id: 'nostalgia', label: '📼 Nostalgia' },
         { id: 'gospel', label: '🙏 Gospel' },
@@ -290,11 +293,12 @@
        músicas classificadas) não casavam com nenhum clima. Gospel tem chip
        próprio para não misturar louvor nas sugestões românticas. */
     var STYLE_MOODS = [
-        [/sertanejo|country|moda|arrocha|sofrencia/, 'sofrencia'],
-        [/pagode|samba|axe|forro|funk|dance|eletron|electronic|latin/, 'festa'],
+        [/sertanejo|country|moda|arrocha|sofrencia/, 'sofrencia sertanejo'],
+        [/pagode|samba/, 'festa pagode'],
+        [/axe|forro|funk|dance|eletron|electronic|latin/, 'festa'],
         [/rock|metal|punk|grunge|alternativ|indie/, 'rock'],
         [/romantic|bossa|jazz|soul|r b|blues/, 'romantico'],
-        [/pop/, 'festa romantico'],
+        [/pop/, 'festa romantico pop'],
         [/gospel/, 'gospel'],
         [/mpb/, 'romantico nostalgia'],
         [/brega/, 'sofrencia festa nostalgia'],
@@ -513,7 +517,12 @@
         more.onclick = function () { shuffleSeed++; renderResults(results); };
         body.appendChild(more);
 
+        var jaMostrou = false;
         go.onclick = function () {
+            /* "Atualizar sugestões" avança o embaralhamento, senão devolve
+               a mesma lista (era o bug: só "Outras ideias" mudava) */
+            if (jaMostrou) shuffleSeed++;
+            jaMostrou = true;
             results.hidden = false;
             more.hidden = false;
             go.textContent = 'Atualizar sugestões';
