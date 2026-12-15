@@ -262,7 +262,7 @@ exports.notifyChallenge = onValueWritten(
         if (after.status === 'open' && before?.status !== 'open' && after.targetUid && (after.targetUid !== after.authorUid || after.authorRole === 'dj')) {
             await sendPushToUser(after.targetUid, {
                 type: 'challenge', room, challengeId, url,
-                title: '🔥 Você foi desafiado!',
+                title: 'Você foi desafiado!',
                 body: `${author} desafiou você: ${song}`
             });
         }
@@ -271,7 +271,7 @@ exports.notifyChallenge = onValueWritten(
         const recipients = Object.keys(activeUsers).filter(uid => after.authorRole === 'dj' || uid !== after.authorUid);
         await Promise.all(recipients.map(uid => sendPushToUser(uid, {
             type: 'challenge', room, challengeId, url,
-            title: '🔥 Novo desafio na festa!',
+            title: 'Novo desafio na festa!',
             body: author + ' desafiou a galera: ' + song
         })));
     }
@@ -281,7 +281,7 @@ exports.notifyChallenge = onValueWritten(
                 .map(([uid]) => uid);
             await Promise.all(invited.map(uid => sendPushToUser(uid, {
                 type: 'challenge', room, challengeId, url,
-                title: '🔥 Desafio em grupo!',
+                title: 'Desafio em grupo!',
                 body: `${author} chamou você para cantar: ${song}`
             })));
         }

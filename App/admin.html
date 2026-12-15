@@ -459,7 +459,7 @@
         <div id="djDashboard">
             <div class="dj-grid">
                 <div class="dj-card">
-                    <h3>💎 Minha Assinatura</h3>
+                    <h3><i class="fas fa-gem" aria-hidden="true"></i> Minha Assinatura</h3>
                     <div id="djPlanBadge" style="margin-bottom: 15px;"></div>
                     <div class="stat-row">
                         <span>Expira em:</span>
@@ -477,7 +477,7 @@
                 </div>
 
                 <div class="dj-card dj-hall">
-                    <h3>🏆 Hall da Fama (Top Notas)</h3>
+                    <h3><i class="fas fa-trophy" aria-hidden="true"></i> Hall da Fama (Top Notas)</h3>
                     <table class="hall-fame-table">
                         <thead><tr><th>Cantor</th><th>Música</th><th>Nota</th></tr></thead>
                         <tbody id="djHallFame"></tbody>
@@ -485,12 +485,12 @@
                 </div>
 
                 <div class="dj-card">
-                    <h3>🎵 Gêneros mais tocados</h3>
+                    <h3><i class="fas fa-music" aria-hidden="true"></i> Gêneros mais tocados</h3>
                     <p class="dj-caption" id="djGenreCaption">Somente músicas com gênero identificado.</p><div id="djGenreStats"></div>
                 </div>
 
                 <div class="dj-card dj-peak">
-                    <h3>🔥 Horário de Pico (Bombando)</h3>
+                    <h3><i class="fas fa-fire" aria-hidden="true"></i> Horário de Pico (Bombando)</h3>
                     <div class="peak-bar-container" id="djPeakGraph"></div>
                     <div style="display:flex; justify-content:space-between; margin-top:5px; font-size:0.6rem; opacity:0.5;">
                         <span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>23h</span>
@@ -552,12 +552,12 @@
                 auth.signInWithPopup(provider).then(() => {
                     location.reload();
                 }).catch(err => {
-                    console.error("❌ Erro Admin Login:", err);
+                    console.error("Erro Admin Login:", err);
                     alert("Erro Firebase: " + err.code + " - " + err.message);
                     document.getElementById('loader').style.display = 'none';
                 });
             } catch(e) {
-                console.error("❌ Erro Catastrófico Admin:", e);
+                console.error("Erro Catastrófico Admin:", e);
                 alert("Erro catastrófico: " + e.message);
                 document.getElementById('loader').style.display = 'none';
             }
@@ -815,7 +815,7 @@
                 document.getElementById('statTrialCount').innerText = inTrial;
                 document.getElementById('statLeadsCount').innerText = totalLeads;
             }, err => {
-                console.error("❌ Erro ao ler lista de usuários:", err);
+                console.error("Erro ao ler lista de usuários:", err);
                 if (err.code === 'PERMISSION_DENIED') {
                     alert("Acesso Negado: Suas regras do Firebase ainda não permitem que você veja a lista de usuários.");
                 }
@@ -955,7 +955,7 @@
         }
 
         function deleteUser(uid) {
-            if (!confirm("⚠️ ATENÇÃO: Deseja realmente DELETAR este usuário? Isso removerá todos os dados dele do banco de dados.\n\nO login continuará existindo no Google/Email, mas ele será visto como um NOVO usuário ao entrar novamente.")) return;
+            if (!confirm("ATENÇÃO: Deseja realmente DELETAR este usuário? Isso removerá todos os dados dele do banco de dados.\n\nO login continuará existindo no Google/Email, mas ele será visto como um NOVO usuário ao entrar novamente.")) return;
             
             KaraokeAdmin.change(uid, 'Excluir cadastro', null).then(saved => {
                 if (saved) alert("Usuário removido com sucesso!");
@@ -1213,7 +1213,7 @@
                     try {
                         const json = JSON.parse(ev.target.result);
                         if (!json.musicas || !Array.isArray(json.musicas)) {
-                            alert('❌ Arquivo inválido. Certifique-se de selecionar o songs_atualizado.json');
+                            alert('Arquivo inválido. Certifique-se de selecionar o songs_atualizado.json');
                             return;
                         }
                         // Injeta no escopo correto do admin
@@ -1222,11 +1222,11 @@
                         catalogPage = 1;
                         renderCatalog();
                         await saveMasterCatalog();
-                        alert(`✅ ${fullCatalog.length} músicas carregadas!\n\nClicando OK, o sistema vai PUBLICAR tudo no site automaticamente.\nAguarde o aviso de conclusão.`);
+                        alert(`${fullCatalog.length} músicas carregadas!\n\nClicando OK, o sistema vai PUBLICAR tudo no site automaticamente.\nAguarde o aviso de conclusão.`);
                         // Chama o publish que já tem acesso ao fullCatalog correto
                         await publishCatalog();
                     } catch(err) {
-                        alert('❌ Erro ao ler o arquivo: ' + err.message);
+                        alert('Erro ao ler o arquivo: ' + err.message);
                     }
                 };
                 reader.readAsText(e.target.files[0]);
@@ -1275,7 +1275,7 @@
                     mode: 'fragmented'
                 });
 
-                alert(`🚀 MÍSSIL LANÇADO COM SUCESSO!\n\nTotal: ${fullCatalog.length} músicas\nPartes: ${totalChunks}\n\nTodos os DJs e Celulares vão se atualizar em segundos.`);
+                alert(`Catálogo publicado com sucesso!\n\nTotal: ${fullCatalog.length} músicas\nPartes: ${totalChunks}\n\nTodos os DJs e Celulares vão se atualizar em segundos.`);
             } catch (err) {
                 console.error("Erro no lançamento do míssil:", err);
                 alert("Erro catastrófico: " + err.message + "\n\nVerifique as permissões de gravação no Database.");

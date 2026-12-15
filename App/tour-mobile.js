@@ -39,7 +39,7 @@ function initRoomFinderTour() {
         animate: true,
         nextBtnText: 'Próximo →',
         prevBtnText: '← Voltar',
-        doneBtnText: 'Vou tentar! ✓',
+        doneBtnText: 'Vou tentar!',
         overlayOpacity: 0.82,
         onDestroyStarted: () => {
             localStorage.setItem('room_finder_tour_completed', 'true');
@@ -49,7 +49,7 @@ function initRoomFinderTour() {
             {
                 // Passo introdutório sem highlight
                 popover: {
-                    title: '🎤 Bem-vindo ao Karaokê!',
+                    title: 'Bem-vindo ao Karaokê!',
                     description: 'Para pedir músicas, você precisa primeiro entrar na <b>sala do DJ</b>. Vamos te mostrar como fazer isso!',
                     side: 'over',
                     align: 'center'
@@ -58,7 +58,7 @@ function initRoomFinderTour() {
             {
                 element: '#roomSearchInput',
                 popover: {
-                    title: '🔎 Código da Sala',
+                    title: 'Código da Sala',
                     description: 'Peça o <b>código de 5 letras</b> ao DJ ou à pessoa que está organizando a festa.<br><br>Você também pode digitar o <b>nome da festa</b> para buscá-la na lista!',
                     side: 'bottom',
                     align: 'center'
@@ -100,7 +100,7 @@ function initMobileTour() {
         animate: true,
         nextBtnText: 'Próximo →',
         prevBtnText: '← Voltar',
-        doneBtnText: '🎤 Bora cantar!',
+        doneBtnText: 'Bora cantar!',
         overlayOpacity: 0.78,
         onDestroyStarted: () => {
             localStorage.setItem('mobile_tour_completed', 'true');
@@ -110,7 +110,7 @@ function initMobileTour() {
             {
                 element: '.mobile-header',
                 popover: {
-                    title: '🎉 Você está dentro!',
+                    title: 'Você está dentro!',
                     description: 'Ótimo! Você está conectado à sala do DJ. Agora vamos te mostrar tudo que dá para fazer aqui!',
                     side: 'bottom',
                     align: 'center'
@@ -119,7 +119,7 @@ function initMobileTour() {
             {
                 element: '.search-container',
                 popover: {
-                    title: '🔍 Encontre sua Música',
+                    title: 'Encontre sua Música',
                     description: 'Digite o nome do <b>artista</b> ou da <b>música</b> para filtrar o catálogo em tempo real.',
                     side: 'bottom',
                     align: 'start'
@@ -128,7 +128,7 @@ function initMobileTour() {
             {
                 element: '.suggest-open-button',
                 popover: {
-                    title: '🤔 Não sabe o que cantar?',
+                    title: 'Não sabe o que cantar?',
                     description: 'Toque em <b>Me ajuda a escolher</b> e responda rapidinho: o sistema sugere músicas pelo seu clima — e lá dentro também tem <b>misturar o catálogo</b> e <b>surpresa pra mim</b>!',
                     side: 'bottom',
                     align: 'center'
@@ -137,7 +137,7 @@ function initMobileTour() {
             {
                 element: '.song-card:first-child .star-btn',
                 popover: {
-                    title: '⭐ Favoritar Músicas',
+                    title: 'Favoritar Músicas',
                     description: 'Clique na <b>estrelinha</b> para salvar suas músicas preferidas. Você as encontra rapidinho na área <b>Minhas</b> da barra de navegação!',
                     side: 'left',
                     align: 'center'
@@ -146,8 +146,8 @@ function initMobileTour() {
             {
                 element: '.song-card:first-child .btn-request',
                 popover: {
-                    title: '📨 Pedir uma Música',
-                    description: 'Encontrou a certa? Clique no botão <b>✈️</b> para entrar na fila. Você será avisado na tela quando chegar a sua vez!',
+                    title: 'Pedir uma Música',
+                    description: 'Encontrou a certa? Clique no botão de enviar para entrar na fila. Você será avisado na tela quando chegar a sua vez!',
                     side: 'left',
                     align: 'center'
                 }
@@ -155,7 +155,7 @@ function initMobileTour() {
             {
                 element: '.bottom-nav',
                 popover: {
-                    title: '🧭 Navegação',
+                    title: 'Navegação',
                     description: 'Use as áreas abaixo: <b>Festa</b> (agora tocando e fila), <b>Músicas</b> (catálogo completo), <b>Diversão</b> (desafios, chamadas e ranking), <b>Minhas</b> (favoritos e seus hits) e <b>Perfil</b> (sua conta e ajuda).',
                     side: 'top',
                     align: 'center'

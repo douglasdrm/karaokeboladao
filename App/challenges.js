@@ -159,14 +159,14 @@
     state=snap.val()||{};
     const items=Object.values(state.items||{}).filter(visible),open=items.filter(ChallengeCore.open);
     caption.textContent=state.available===false?'Cabine desconectada. Aguarde o DJ.':`${open.length} desafio(s) aberto(s) · toque para participar`;if(hostCount){hostCount.textContent=String(open.length);hostCount.hidden=!open.length;}
-    if(screenBar)screenBar.textContent='🔥 Desafios da festa · '+open.length+' aberto(s)';
+    if(screenBar)screenBar.textContent='Desafios da festa · '+open.length+' aberto(s)';
     const changes=items.filter(c=>seen.get(c.id)!==c.status && (c.status==='open'||c.status==='forming'||c.status==='queued'||c.status==='declined'));
     if (!api.host) updateChallengeNotifications(items);
     if(!initial&&changes.length){
      const c=changes.sort((a,b)=>(b.updatedAt||b.createdAt)-(a.updatedAt||a.createdAt))[0];
      const who=Object.values(c.members||{}).map(m=>m.name).join(' e ');
      const target=c.targetUid?` ${c.targetName}`:' a galera';
-     const text=c.status==='declined'?`🔥 ${c.targetName} recusou o desafio de ${authorLabel(c)}`:c.status==='queued'?`🔥 ${who} aceitou: ${c.title} — ${c.artist}`:c.status==='forming'?`🔥 ${authorLabel(c)}: desafio aguardando confirmação do grupo`:`🔥 ${authorLabel(c)} desafiou${target}: ${c.suspense?'música surpresa de '+c.artist:c.title+' — '+c.artist}`;
+     const text=c.status==='declined'?`${c.targetName} recusou o desafio de ${authorLabel(c)}`:c.status==='queued'?`${who} aceitou: ${c.title} — ${c.artist}`:c.status==='forming'?`${authorLabel(c)}: desafio aguardando confirmação do grupo`:`${authorLabel(c)} desafiou${target}: ${c.suspense?'música surpresa de '+c.artist:c.title+' — '+c.artist}`;
      announcement.textContent=text;announcement.hidden=false;
      if(screenBar)screenBar.textContent=text;
      clearTimeout(info);info=setTimeout(()=>{announcement.hidden=true;},12000);
@@ -205,11 +205,12 @@
    actionsRow.append(btn(hasOwnOpen?'＋ Lançar outro desafio':'＋ Lançar um desafio',()=>compose()));
    if (!api.host && 'Notification' in root && navigator.serviceWorker) {
     const granted=Notification.permission === 'granted';
-    const notifBtn=btn(granted ? '🔔' : '🔕 Ativar', async () => {
+    const notifBtn=btn(granted ? '' : 'Ativar notificações', async () => {
      const permission = window.KaraokePush ? await window.KaraokePush.enable() : await Notification.requestPermission();
      if (permission === 'granted') renderList();
     });
     notifBtn.classList.add('challenge-notif-btn');
+    notifBtn.innerHTML='<i class="fas '+(granted?'fa-bell':'fa-bell-slash')+'" aria-hidden="true"></i>'+(granted?'':' Ativar notificações');
     notifBtn.title=granted ? 'Notificações ativadas' : 'Ativar notificações de desafios';
     notifBtn.setAttribute('aria-label',notifBtn.title);
     actionsRow.append(notifBtn);
@@ -224,7 +225,7 @@
     if(c.status==='forming'&&c.members?.[uid]&&!c.members[uid].confirmed)card.classList.add('challenge-invite');
     card.append(el('h3',c.targetUid?`${authorLabel(c)} desafiou ${c.targetName}`:`${authorLabel(c)} desafiou a galera`));
     if(c.targetUid)card.append(el('span','DESAFIO DIRECIONADO','challenge-directed-badge'));
-    card.append(el('p',c.suspense&&c.status==='open'?'🎁 Música surpresa':c.title,'challenge-hero'),el('p',c.artist));
+    card.append(el('p',c.suspense&&c.status==='open'?'Música surpresa':c.title,'challenge-hero'),el('p',c.artist));
     if(c.note&&!c.noteHidden)card.append(el('p',c.note,'challenge-note'));
     const actions=el('div',undefined,'challenge-actions');
     if(c.status==='open'&&(!c.targetUid||c.targetUid===uid)){
@@ -233,11 +234,11 @@
     }
     if(c.status==='open'&&c.targetUid&&!api.users()?.[c.targetUid]?.uid&&(c.authorUid===uid||api.host))card.append(el('p','A pessoa desafiada saiu da sala. Você pode cancelar o desafio.','challenge-feedback'));
     if(c.status==='forming'){
-     card.append(el('p','Grupo: '+Object.values(c.members||{}).map(m=>m.name+(m.confirmed?' ✓':' · aguardando')).join(' / '),'challenge-muted'));
+     card.append(el('p','Grupo: '+Object.values(c.members||{}).map(m=>m.name+(m.confirmed?' (confirmado)':' · aguardando')).join(' / '),'challenge-muted'));
      if(c.members?.[uid]&&!c.members[uid].confirmed)actions.append(btn('Ver música e confirmar convite',()=>confirmInvite(c)));
      if(c.members?.[uid])actions.append(btn(c.leaderUid===uid?'Liberar desafio':'Não vou participar',()=>send('release',{challengeId:c.id})));
     }
-    if(['ready','queued','completed'].includes(c.status))card.append(el('p',(c.status==='completed'?'🏅 Desafio concluído por ':c.status==='ready'?'Preparando entrada na fila: ':'🎤 Na fila: ')+Object.values(c.members||{}).map(m=>m.name).join(' e '),'challenge-counter'));
+    if(['ready','queued','completed'].includes(c.status))card.append(el('p',(c.status==='completed'?'Desafio concluído por ':c.status==='ready'?'Preparando entrada na fila: ':'Na fila: ')+Object.values(c.members||{}).map(m=>m.name).join(' e '),'challenge-counter'));
     if(c.status==='skipped')card.append(el('p','Apresentação encerrada.','challenge-muted'));
     if(c.status==='declined')card.append(el('p',`${c.targetName} preferiu não aceitar este desafio.`,'challenge-muted'));
     if(ChallengeCore.open(c)&&(c.authorUid===uid||api.host))actions.append(btn(api.host?'Remover desafio':'Cancelar desafio',()=>send('cancel',{challengeId:c.id})));
@@ -246,7 +247,7 @@
     card.append(actions);listBody.append(card);
    }
   }
-  function showList(){sync();if(!uid)return alert('Faça login para participar.');if(api.host&&hostDetails){const opening=hostDetails.hidden;(dock.closest('.host-interaction-actions')||dock).querySelectorAll('.host-action-details').forEach(node=>{node.hidden=true;node.previousElementSibling?.setAttribute('aria-expanded','false');});hostDetails.hidden=!opening;launch.setAttribute('aria-expanded',String(opening));if(!opening){listBody=null;mode=null;return;}listBody=hostDetails;mode='list';renderList();return;}unread.clear();updateUnreadCount();hideChallengeToast();listBody=dialogBox('🔥 Desafios da festa');mode='list';renderList();}
+  function showList(){sync();if(!uid)return alert('Faça login para participar.');if(api.host&&hostDetails){const opening=hostDetails.hidden;(dock.closest('.host-interaction-actions')||dock).querySelectorAll('.host-action-details').forEach(node=>{node.hidden=true;node.previousElementSibling?.setAttribute('aria-expanded','false');});hostDetails.hidden=!opening;launch.setAttribute('aria-expanded',String(opening));if(!opening){listBody=null;mode=null;return;}listBody=hostDetails;mode='list';renderList();return;}unread.clear();updateUnreadCount();hideChallengeToast();listBody=dialogBox('Desafios da festa');mode='list';renderList();}
   function songInfo(body,c){body.append(el('p',c.title,'challenge-hero'),el('p',c.artist),el('p','A música só entra na fila depois da confirmação de todos. A ordem normal será respeitada.','challenge-muted'));}
   function confirmInvite(c){const body=dialogBox('Seu convite para cantar');songInfo(body,c);body.append(btn('Confirmar minha participação',async()=>{await send('confirm',{challengeId:c.id,revealed:true});showList();}),btn('Voltar',showList));}
   function accept(c,group){
@@ -274,7 +275,7 @@
    targetLabel.append(target);body.append(targetLabel);
    const label=el('label','Recado ou pista (até 140 caracteres)');const note=el('textarea');note.maxLength=140;note.rows=2;label.append(note);body.append(label);
    const surprise=el('input');surprise.type='checkbox';const l=el('label');l.append(surprise,document.createTextNode('Suspense: mostrar artista e pista; revelar a música antes do aceite.'));body.append(l);
-   const submit=btn('🔥 Lançar desafio',async()=>{if(!song)throw Error('Selecione uma música.');await send('create',{songId:String(song.id),authorRole: api.host ? 'dj' : 'singer',note:note.value,suspense:surprise.checked,...(target.value?{targetUid:target.value}:{})});showList();});
+   const submit=btn('Lançar desafio',async()=>{if(!song)throw Error('Selecione uma música.');await send('create',{songId:String(song.id),authorRole: api.host ? 'dj' : 'singer',note:note.value,suspense:surprise.checked,...(target.value?{targetUid:target.value}:{})});showList();});
    body.append(el('p','O desafio só entra na fila depois que alguém aceitar. Desafios direcionados podem ser recusados.','challenge-muted'),submit);
   }
   return {compose,showList,sync};

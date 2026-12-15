@@ -86,7 +86,7 @@
    audioCard=hostCard(box,'audio','Recados de áudio',body=>host.showAudio(body));audioCard.toggle.classList.add('social-audio-host');host.audioView=audioCard;
    inviteCard=hostCard(box,'megaphone','Chamadas para cantar',body=>inviteContent(api,body));
   }else{
-   const rankingButton=button('Participação na festa',()=>{const {body}=modal('🏆 Participação na festa',()=>{refreshOpenRanking=null;});refreshOpenRanking=rankingContent(body,()=>rows);body.append(el('p','Solo +10 · dupla +8 por pessoa · grupo +6 por pessoa. Desafio concluído +10 extra; desafio lançado +5. Convite aceito +5 quando a pessoa convidada cantar. Cada voto recebido +2. Cinco votos ou mais na mesma apresentação dão +5. Cada apresentação seguida após a primeira dá +3. Recado reproduzido até o fim +3.','challenge-muted'),el('p','Somente participantes com login. Não há pontos por apresentações puladas nem voto na própria formação.','challenge-muted'));});decorate(rankingButton,'trophy','Participação');box.append(rankingButton);
+   const rankingButton=button('Participação na festa',()=>{const {body}=modal('Participação na festa',()=>{refreshOpenRanking=null;});refreshOpenRanking=rankingContent(body,()=>rows);body.append(el('p','Solo +10 · dupla +8 por pessoa · grupo +6 por pessoa. Desafio concluído +10 extra; desafio lançado +5. Convite aceito +5 quando a pessoa convidada cantar. Cada voto recebido +2. Cinco votos ou mais na mesma apresentação dão +5. Cada apresentação seguida após a primeira dá +3. Recado reproduzido até o fim +3.','challenge-muted'),el('p','Somente participantes com login. Não há pontos por apresentações puladas nem voto na própria formação.','challenge-muted'));});decorate(rankingButton,'trophy','Participação');box.append(rankingButton);
    const audioButton = button('Mandar áudio', () => record(api));
    if (api.audioMount) {
     audioButton.className = 'singer-action';
@@ -114,7 +114,7 @@
  }
  async function showInvites(api){
   const room=api.room(),uid=api.user()?.uid;if(!room||!uid)return;
-  const {d,body}=modal('📣 Chame alguém para cantar'),select=el('select');select.setAttribute('aria-label','Pessoa para chamar');
+  const {d,body}=modal('Chame alguém para cantar'),select=el('select');select.setAttribute('aria-label','Pessoa para chamar');
   const members=(await api.db.ref(`salas/${room}/active_users`).once('value')).val()||{};
   for(const [id,u] of Object.entries(members)){if(id===uid||u.uid!==id)continue;const o=el('option',name(u));o.value=id;select.append(o);}
   body.append(el('p','A pessoa confirma no próprio celular e escolhe a música no catálogo. O convite não coloca ninguém na fila.'),select,button('Enviar convite',async()=>{if(!select.value)throw Error('Nenhuma outra pessoa com login está disponível.');await command(api,'invite',{targetUid:select.value});select.disabled=true;}));
@@ -321,7 +321,7 @@
    await base.update(changes);
   }).catch(e=>console.warn('Recado pendente:',e));},
   showAudio(target){
-   const body=target||modal('🎙 Recados da festa').body;
+   const body=target||modal('Recados da festa').body;
    const render=()=>{body.replaceChildren(el('p','Recados aprovados tocam em ordem nos intervalos e também quando não há música na fila.','challenge-muted'));
     if(active)body.append(button('Parar áudio atual',()=>this.stopAudio(true)));
     const entries=Object.entries(clips).sort((a,b)=>a[1].at-b[1].at);

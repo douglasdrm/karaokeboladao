@@ -57,7 +57,7 @@
             const bar = document.createElement('div');
             bar.id = 'karaokePushPrompt';
             bar.style.cssText = 'position:fixed;left:16px;right:16px;bottom:88px;z-index:9999;background:#1d1030;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:16px;font-family:inherit;box-shadow:0 12px 32px rgba(0,0,0,.45)';
-            bar.innerHTML = '<strong>🔔 Não perca sua vez nem os desafios</strong><p style="margin:8px 0 12px;opacity:.75;font-size:.92rem">Ative as notificações para ser avisado mesmo com o celular bloqueado.</p>';
+            bar.innerHTML = '<strong><i class="fas fa-bell" aria-hidden="true"></i> Não perca sua vez nem os desafios</strong><p style="margin:8px 0 12px;opacity:.75;font-size:.92rem">Ative as notificações para ser avisado mesmo com o celular bloqueado.</p>';
             const enableBtn = document.createElement('button');
             enableBtn.textContent = 'Ativar notificações';
             enableBtn.style.cssText = 'background:#ff7a00;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;margin-right:8px';
