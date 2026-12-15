@@ -41,7 +41,7 @@
     <!-- Favicon -->
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="mobile.css?v=24">
+    <link rel="stylesheet" href="mobile.css?v=25">
 
     <!-- Driver.js Tour -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css" />
@@ -60,7 +60,7 @@
             var s = document.createElement('script');
             s.src = 'https://unpkg.com/html5-qrcode';
             s.onerror = function () {
-                console.warn('⚠️ html5-qrcode não pôde ser carregado. Scanner QR desativado.');
+                console.warn('html5-qrcode não pôde ser carregado. Scanner QR desativado.');
                 window.Html5Qrcode = null; // Marca como indisponível
             };
             document.head.appendChild(s);
@@ -70,9 +70,9 @@
     <script src="tone-control.js?v=1"></script>
     <link rel="stylesheet" href="challenges.css?v=8">
     <script src="social-core.js?v=4"></script>
-    <script src="party-social.js?v=16"></script>
+    <script src="party-social.js?v=17"></script>
     <script src="challenge-core.js?v=5"></script>
-    <script src="challenges.js?v=12"></script>
+    <script src="challenges.js?v=13"></script>
     <link rel="stylesheet" href="party-social.css?v=16">
     <link rel="stylesheet" href="mobile-overlays.css?v=8">
     <link rel="stylesheet" href="suggest.css?v=3">
@@ -90,7 +90,7 @@
     ══════════════════════════════════ -->
     <div id="whatsappOverlay" class="mobile-modal-overlay" style="display:none; z-index:11000;">
         <div class="mobile-modal">
-            <h3>📱 SÓ MAIS UM PASSO!</h3>
+            <h3><i class="fas fa-mobile-screen" aria-hidden="true"></i> SÓ MAIS UM PASSO!</h3>
             <p>Para sua segurança e acesso ao catálogo, confirme seu WhatsApp (com DDD):</p>
             <input type="tel" id="userWhatsapp" placeholder="(00) 00000-0000" maxlength="15"
                 oninput="handlePhoneInput(this)" class="mobile-input">
@@ -280,19 +280,19 @@
             <p>Escolha o fundo do seu card:</p>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
                 <button class="bg-option-btn" id="bgOptMale" onclick="selectBgOption('male')">
-                    <span style="font-size:2rem;">🧍</span>
+                    <span style="font-size:2rem;"><i class="fas fa-person" aria-hidden="true"></i></span>
                     <span>Silhueta<br>Masculina</span>
                 </button>
                 <button class="bg-option-btn" id="bgOptFemale" onclick="selectBgOption('female')">
-                    <span style="font-size:2rem;">🧍‍♀️</span>
+                    <span style="font-size:2rem;"><i class="fas fa-person-dress" aria-hidden="true"></i></span>
                     <span>Silhueta<br>Feminina</span>
                 </button>
                 <label class="bg-option-btn" for="bgCameraInput">
-                    <span style="font-size:2rem;">📸</span>
+                    <span style="font-size:2rem;"><i class="fas fa-camera" aria-hidden="true"></i></span>
                     <span>Tirar<br>Foto</span>
                 </label>
                 <label class="bg-option-btn" for="bgGalleryInput">
-                    <span style="font-size:2rem;">🖼️</span>
+                    <span style="font-size:2rem;"><i class="fas fa-image" aria-hidden="true"></i></span>
                     <span>Da<br>Galeria</span>
                 </label>
             </div>
@@ -353,7 +353,7 @@
         <div id="nowPlayingBar" class="now-playing-bar"
             style="display:none; flex-direction:column; height:auto; padding:12px 15px;">
             <div style="display:flex; align-items:center; width:100%; gap:12px; margin-bottom:10px;">
-                <div class="np-icon">🎤</div>
+                <div class="np-icon"><i class="fas fa-microphone" aria-hidden="true"></i></div>
                 <div class="np-info" style="flex:1;">
                     <div class="np-title" id="npTitle">—</div>
                     <div class="np-singer" id="npSinger">—</div>
@@ -366,21 +366,20 @@
                 <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
                     <span class="audience-rating-label">Sua nota para esta apresentação</span>
                     <span id="avgVoteDisplay"
-                        style="font-size:1.0rem; color:#fff; font-weight:900; background:rgba(255, 79, 216,0.25); padding:4px 10px; border-radius:10px;">⭐
-                        0.0</span>
+                        style="font-size:1.0rem; color:#fff; font-weight:900; background:rgba(255, 79, 216,0.25); padding:4px 10px; border-radius:10px;"><i class="fas fa-star" aria-hidden="true"></i> 0.0</span>
                 </div>
                 <div class="stars-row" id="starsContainer" role="group" aria-label="Avaliação de uma a cinco estrelas">
-                    <button type="button" class="star-btn" data-value="1" aria-label="Dar uma estrela" aria-pressed="false" onclick="sendVote(1)">⭐</button>
-                    <button type="button" class="star-btn" data-value="2" aria-label="Dar duas estrelas" aria-pressed="false" onclick="sendVote(2)">⭐</button>
-                    <button type="button" class="star-btn" data-value="3" aria-label="Dar três estrelas" aria-pressed="false" onclick="sendVote(3)">⭐</button>
-                    <button type="button" class="star-btn" data-value="4" aria-label="Dar quatro estrelas" aria-pressed="false" onclick="sendVote(4)">⭐</button>
-                    <button type="button" class="star-btn" data-value="5" aria-label="Dar cinco estrelas" aria-pressed="false" onclick="sendVote(5)">⭐</button>
+                    <button type="button" class="star-btn" data-value="1" aria-label="Dar uma estrela" aria-pressed="false" onclick="sendVote(1)"><i class="fas fa-star" aria-hidden="true"></i></button>
+                    <button type="button" class="star-btn" data-value="2" aria-label="Dar duas estrelas" aria-pressed="false" onclick="sendVote(2)"><i class="fas fa-star" aria-hidden="true"></i></button>
+                    <button type="button" class="star-btn" data-value="3" aria-label="Dar três estrelas" aria-pressed="false" onclick="sendVote(3)"><i class="fas fa-star" aria-hidden="true"></i></button>
+                    <button type="button" class="star-btn" data-value="4" aria-label="Dar quatro estrelas" aria-pressed="false" onclick="sendVote(4)"><i class="fas fa-star" aria-hidden="true"></i></button>
+                    <button type="button" class="star-btn" data-value="5" aria-label="Dar cinco estrelas" aria-pressed="false" onclick="sendVote(5)"><i class="fas fa-star" aria-hidden="true"></i></button>
                 </div>
             </div>
 
             <div id="voteFeedback"
                 role="status" aria-live="polite" style="display:none;">
-                Avaliação registrada! ⭐</div>
+                Avaliação registrada!</div>
 
             <!-- Reações em Tempo Real (v20) -->
             <div class="reaction-panel">
@@ -396,6 +395,22 @@
 
             </div>
         </div>
+
+        <!-- Cartão de descanso: aparece na Festa quando nada está tocando -->
+        <div id="singerRestCard" class="singer-rest-card" hidden aria-live="polite">
+            <div class="singer-rest-icon" aria-hidden="true"><i id="singerRestIcon" class="fas fa-microphone"></i></div>
+            <p class="singer-rest-eyebrow" id="singerRestEyebrow">Palco livre</p>
+            <h2 class="singer-rest-title" id="singerRestTitle">O palco está livre!</h2>
+            <p class="singer-rest-text" id="singerRestText">Peça uma música e seja a próxima apresentação da festa.</p>
+            <button type="button" id="singerRestSuggest" class="singer-rest-button" hidden
+                onclick="window.KaraokeSuggest && KaraokeSuggest.open()">
+                <i class="fas fa-lightbulb" aria-hidden="true"></i> Me ajuda a escolher
+            </button>
+            <div id="singerRestRanking" class="singer-rest-ranking" hidden>
+                <h3><i class="fas fa-trophy" aria-hidden="true"></i> Participação na festa</h3>
+                <ol id="singerRestRankingList"></ol>
+            </div>
+        </div>
         </section>
 
         <!-- ÁREA: MÚSICAS -->
@@ -404,7 +419,7 @@
             <div class="catalog-search-field">
                 <input type="search" id="mobileSearch" aria-label="Buscar músicas" placeholder="Música, artista ou trecho da letra" autocomplete="off">
             </div>
-            <button type="button" class="suggest-open-button" onclick="window.KaraokeSuggest && KaraokeSuggest.open()">🤔 Não sabe o que cantar? Me ajuda a escolher</button>
+            <button type="button" class="suggest-open-button" onclick="window.KaraokeSuggest && KaraokeSuggest.open()"><i class="fas fa-lightbulb" aria-hidden="true"></i> Não sabe o que cantar? Me ajuda a escolher</button>
             <details class="catalog-filter">
                 <summary><i class="fas fa-sliders" aria-hidden="true"></i> Filtrar e ordenar</summary>
             <div class="catalog-views" role="group" aria-label="Visualização do catálogo">
@@ -461,15 +476,15 @@
         <!-- ÁREA: DIVERSÃO -->
         <section class="singer-area" id="areaDiversao" data-area="diversao" aria-label="Diversão" hidden>
             <section class="interaction-section" aria-label="Diversão">
-                <h2>🎉 DIVERSÃO</h2>
+                <h2><i class="fas fa-gamepad" aria-hidden="true"></i> DIVERSÃO</h2>
                 <div class="interaction-track"><div id="singerAudioAction"></div></div>
             </section>
             <div class="singer-message-card">
-                <h3>💬 Mensagem no telão</h3>
+                <h3><i class="fas fa-comments" aria-hidden="true"></i> Mensagem no telão</h3>
             <!-- CHAT / MENSAGENS NA TELA (Novo!) -->
             <div class="message-row"
                 style="display:flex; gap:8px; margin-top:12px; border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; width:100%; box-sizing:border-box;">
-                <input type="text" id="mobileMsgText" placeholder="Envie uma mensagem na tela... 💬" maxlength="80"
+                <input type="text" id="mobileMsgText" placeholder="Envie uma mensagem na tela..." maxlength="80"
                     style="flex:1; padding:8px 12px; border-radius:20px; background:rgba(255,255,255,0.06); border:1px solid rgba(255, 79, 216,0.3); color:white; font-size:0.8rem; outline:none; font-family:'Inter',sans-serif;">
                 <button id="btnSendMobileMsg" onclick="sendTextMessage()"
                     style="padding:8px 16px; border-radius:20px; background:linear-gradient(135deg,#FF4FD8,#8A3FFC); border:none; color:white; font-size:0.75rem; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif; flex-shrink:0;">ENVIAR</button>
@@ -566,7 +581,7 @@
 
         <dialog id="suggestDialog" class="singer-flow-dialog" aria-labelledby="suggestHeading">
             <header class="singer-flow-header">
-                <h2 id="suggestHeading">Me ajuda a escolher 🎤</h2>
+                <h2 id="suggestHeading">Me ajuda a escolher</h2>
                 <form method="dialog">
                     <button class="singer-flow-button" type="submit">Fechar</button>
                 </form>
@@ -574,11 +589,11 @@
             <div id="suggestBody"></div>
             <div class="suggest-extra-actions" aria-label="Outros jeitos de escolher">
                 <button class="singer-flow-button" id="btnMobileShuffle" type="button">
-                    🔀 Misturar o catálogo
+                    <i class="fas fa-shuffle" aria-hidden="true"></i> Misturar o catálogo
                 </button>
                 <button class="singer-flow-button" id="btnMobileSurprise" type="button"
                     onclick="closeSuggestDialog(); requestSurpriseSong()">
-                    🎲 Surpresa pra mim
+                    <i class="fas fa-dice" aria-hidden="true"></i> Surpresa pra mim
                 </button>
             </div>
         </dialog>
@@ -656,12 +671,12 @@
     </dialog>
 
     <!-- notificação de fila / sua vez -->
-    <div class="queue-indicator" id="queueMsg" role="status">FOI PRA FILA! 🎤</div>
+    <div class="queue-indicator" id="queueMsg" role="status">FOI PRA FILA!</div>
 
     <!-- Overlay "Prepara o Gogó" -->
     <div id="voiceAlert" class="voice-alert-overlay" onclick="closeVoiceAlert()">
         <div class="va-content">
-            <div class="va-mic-icon">🎤</div>
+            <div class="va-mic-icon"><i class="fas fa-microphone" aria-hidden="true"></i></div>
             <div class="va-text">PREPARA O GOGÓ!</div>
             <div class="va-subtext">Você é o próximo na fila:</div>
             <div id="vaSongTitle" class="va-song-title">Music Title</div>
@@ -742,6 +757,70 @@
         if (urlParams.get('challenge')) switchTab('diversao');
         let pendingRequest = null;
         let lastSongTitle = ""; // v10.1
+        // Cartão de descanso da aba Festa (pausado / a seguir / palco livre)
+        let restNowPlaying = null;
+        let restNowReady = false;
+        let restQueue = [];
+        let restQueueReady = false;
+        let restParticipation = [];
+        let restParticipationRef = null;
+        let restParticipationRoom = '';
+
+        function renderRestCard() {
+            const card = document.getElementById('singerRestCard');
+            if (!card) return;
+            const np = restNowPlaying;
+            const paused = Boolean(np && np.title && !np.playing);
+            if (!currentRoomCode || !restNowReady || (np && np.playing) || (!paused && !restQueueReady)) {
+                card.hidden = true;
+                return;
+            }
+            const icon = document.getElementById('singerRestIcon');
+            const eyebrow = document.getElementById('singerRestEyebrow');
+            const title = document.getElementById('singerRestTitle');
+            const text = document.getElementById('singerRestText');
+            const suggest = document.getElementById('singerRestSuggest');
+            suggest.hidden = true;
+            if (paused) {
+                icon.className = 'fas fa-pause';
+                eyebrow.textContent = 'Pausado';
+                title.textContent = np.title;
+                text.textContent = np.singer
+                    ? `${np.singer} estava no palco. A apresentação volta já.`
+                    : 'A apresentação volta já.';
+            } else if (restQueue.length) {
+                const next = restQueue[0];
+                icon.className = 'fas fa-list-ol';
+                eyebrow.textContent = 'A seguir';
+                title.textContent = next.title || 'Próxima música';
+                text.textContent = [next.singer, next.artist].filter(Boolean).join(' · ')
+                    || 'Prepare-se, a próxima apresentação já vem.';
+            } else {
+                icon.className = 'fas fa-microphone';
+                eyebrow.textContent = 'Palco livre';
+                title.textContent = 'O palco está livre!';
+                text.textContent = 'Peça uma música e seja a próxima apresentação da festa.';
+                suggest.hidden = false;
+            }
+            const ranking = document.getElementById('singerRestRanking');
+            const list = document.getElementById('singerRestRankingList');
+            const top = restParticipation
+                .filter(person => person && Number(person.points) > 0)
+                .sort((a, b) => Number(b.points) - Number(a.points)
+                    || String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'))
+                .slice(0, 3);
+            ranking.hidden = !top.length;
+            list.replaceChildren(...top.map(person => {
+                const row = document.createElement('li');
+                const name = document.createElement('strong');
+                const points = document.createElement('span');
+                name.textContent = person.name || 'Cantor';
+                points.textContent = `${person.points} pontos`;
+                row.append(name, points);
+                return row;
+            }));
+            card.hidden = false;
+        }
         let currentUser = null;
         let roomPresenceReady = false;
         let currentRoomMode = '';
@@ -784,12 +863,12 @@
                     roomPresenceReady = saved?.uid === uid;
                     if (!roomPresenceReady) throw new Error('presence-not-confirmed');
                     setRoomPresenceStatus(`Sala: ${room}`, 'ready');
-                    console.info('✅ Presença na sala confirmada:', { room, uid });
+                    console.info('Presença na sala confirmada:', { room, uid });
                     return true;
                 } catch (error) {
                     roomPresenceReady = false;
                     setRoomPresenceStatus('Reconectando à sala...', 'error');
-                    console.warn('⚠️ Não foi possível registrar presença na sala:', { room, uid, code: error?.code, message: error?.message });
+                    console.warn('Não foi possível registrar presença na sala:', { room, uid, code: error?.code, message: error?.message });
                     return false;
                 } finally {
                     roomPresencePromise = null;
@@ -917,7 +996,7 @@
                         item.innerHTML = `
                             ${sala.info.hostPhoto
                                 ? `<img src="${sala.info.hostPhoto}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #FF4FD8;flex-shrink:0;" onerror="this.style.display='none'">`
-                                : `<div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#FF4FD8,#8A3FFC);display:flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0;">🎛️</div>`}
+                                : `<div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#FF4FD8,#8A3FFC);display:flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0;"><i class="fas fa-sliders" aria-hidden="true"></i></div>`}
                             <div style="min-width:0;">
                                 <div style="font-weight:700;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sala.info.name || 'Festa'}</div>
                                 <div style="font-size:0.7rem;opacity:0.45;margin-top:2px;">DJ: ${sala.info.hostName || '—'} &nbsp;·&nbsp; <b>${code}</b></div>
@@ -935,7 +1014,7 @@
                         results.innerHTML = '<div style="opacity:0.35;font-size:0.78rem;padding:10px;">Nenhuma sala ativa encontrada.</div>';
                     }
                 }).catch(e => {
-                    console.error("❌ Erro ao buscar lista de salas:", e);
+                    console.error("Erro ao buscar lista de salas:", e);
                     if (results) results.innerHTML = `<div style="color:var(--color-state-danger); font-size:0.8rem; padding:10px;">Erro de acesso ao banco. Tente novamente.</div>`;
                 });
             });
@@ -1075,7 +1154,7 @@
                     };
 
                     db.ref(`users/${user.uid}`).update(updates).then(() => {
-                        console.log("✅ Lead sincronizado com sucesso.");
+                        console.log("Lead sincronizado com sucesso.");
 
                         // Exibe modal de WhatsApp apenas para cantores comuns (Leads) sem WhatsApp cadastrado
                         if (!isHostVal && !userData.whatsapp) {
@@ -1083,7 +1162,7 @@
                             document.getElementById('whatsappOverlay').style.opacity = '1';
                         }
                     }).catch(err => {
-                        console.error("❌ Erro ao salvar Lead:", err.code, err.message);
+                        console.error("Erro ao salvar Lead:", err.code, err.message);
                     });
 
                     // 2. Nome de exibição na UI (usando customName do próprio snap)
@@ -1098,7 +1177,7 @@
                         ensureRoomPresence({ userData });
                     }
                 }).catch(err => {
-                    console.error("❌ Erro na consulta do usuário:", err);
+                    console.error("Erro na consulta do usuário:", err);
                 });
 
                 loadUserAvatar(user);
@@ -1113,12 +1192,12 @@
                 if (window.KaraokeSuggest) KaraokeSuggest.maybeAutoOpen();
                 // Se o catálogo não carregou no modo explorador, tenta agora usando a variável global 'catalog'
                 if (!window.catalog || window.catalog.length === 0) {
-                    console.log("🔄 Tentando carregar catálogo pós-login...");
+                    console.log("Tentando carregar catálogo pós-login...");
                     db.ref('config/catalog').once('value', () => { });
                 }
 
                 if (currentRoomCode) {
-                    console.log(`🔑 [v12] Usuário Autenticado: ${user.uid}`);
+                    console.log(`[v12] Usuário Autenticado: ${user.uid}`);
                     ensureRoomPresence();
                     initRealtimeListeners();
                     listenForScoreCard();
@@ -1325,13 +1404,13 @@
             if (!currentRoomCode) return;
             db.ref(`salas/${currentRoomCode}/active_users`).on('value', snap => {
                 activeUsers = snap.val() || {};
-                console.log("👥 Usuários ativos na sala:", Object.keys(activeUsers).length);
+                console.log("Usuários ativos na sala:", Object.keys(activeUsers).length);
             });
         }
 
         function initRealtimeListeners() {
-            console.log("📡 Iniciando Listeners para sala:", currentRoomCode);
-            if (!currentRoomCode) { console.error("❌ Erro: currentRoomCode nulo"); return; }
+            console.log("Iniciando Listeners para sala:", currentRoomCode);
+            if (!currentRoomCode) { console.error("Erro: currentRoomCode nulo"); return; }
 
             updateStatusBar(true);
             startActiveUsersListener(); // Ativa sincronização de pessoas na sala
@@ -1346,7 +1425,7 @@
                         queue = typeof raw === 'string' ? JSON.parse(raw) : raw;
                     }
                 } catch (e) {
-                    console.error("❌ [v13] Erro ao processar JSON da fila:", e);
+                    console.error("[v13] Erro ao processar JSON da fila:", e);
                     queue = [];
                 }
 
@@ -1378,9 +1457,24 @@
                 updateMobileVotesUI(snap.val() || {});
             });
 
+            // Participação da festa para o top 3 do cartão de descanso
+            if (restParticipationRoom !== currentRoomCode) {
+                restParticipationRef?.off();
+                restParticipationRoom = currentRoomCode;
+                restParticipation = [];
+                restParticipationRef = db.ref(`salas/${currentRoomCode}/participation`);
+                restParticipationRef.on('value', snap => {
+                    restParticipation = Object.values(snap.val()?.people || {});
+                    renderRestCard();
+                });
+            }
+
             // Tocando Agora
             db.ref(`salas/${currentRoomCode}/now_playing`).on('value', snap => {
                 const np = snap.val();
+                restNowPlaying = np;
+                restNowReady = true;
+                renderRestCard();
                 const bar = document.getElementById('now_playingBar'); // Corrigindo ID se necessário
                 const barAlt = document.getElementById('nowPlayingBar');
                 const targetBar = barAlt || bar;
@@ -1396,7 +1490,7 @@
                     if (np.title !== lastSongTitle) {
                         updateStarsUI(0);
                         const avgDisplay = document.getElementById('avgVoteDisplay');
-                        if (avgDisplay) avgDisplay.innerText = '⭐ 0.0';
+                        if (avgDisplay) avgDisplay.innerHTML = '<i class="fas fa-star" aria-hidden="true"></i> 0.0';
                         lastSongTitle = np.title;
                     }
 
@@ -1404,8 +1498,8 @@
                     const myFirst = (currentUser?.displayName || '').split(' ')[0].toLowerCase();
                     const singer = (np.singer || '').toLowerCase();
                     if (myFirst && singer.includes(myFirst) && !isAlreadySinging) {
-                        triggernotification('🎉 SUA VEZ! VAI PRO PALCO! 🎤', true);
-                        triggerSystemNotification('🎉 SUA VEZ!', 'Sua música começou! Vai pro palco!');
+                        triggernotification('SUA VEZ! VAI PRO PALCO!', true);
+                        triggerSystemNotification('SUA VEZ!', 'Sua música começou! Vai pro palco!');
                         isAlreadySinging = true;
                     } else if (!singer.includes(myFirst)) {
                         isAlreadySinging = false;
@@ -1454,6 +1548,9 @@
         }
 
         function renderQueueSync(queue) {
+            restQueue = queue;
+            restQueueReady = true;
+            renderRestCard();
             window.__queueSongIds = {};
             queue.forEach(item => { if (item && item.id) window.__queueSongIds[String(item.id)] = true; });
             const list = document.getElementById('queueContent');
@@ -1666,12 +1763,12 @@
             if (!avgDisplay) return;
 
             if (entries.length === 0) {
-                avgDisplay.innerText = '⭐ 0.0';
+                avgDisplay.innerHTML = '<i class="fas fa-star" aria-hidden="true"></i> 0.0';
                 return;
             }
 
             const avg = entries.reduce((a, b) => a + (b.stars || 0), 0) / entries.length;
-            avgDisplay.innerText = `⭐ ${avg.toFixed(1)}`;
+            avgDisplay.innerHTML = `<i class="fas fa-star" aria-hidden="true"></i> ${avg.toFixed(1)}`;
 
             // Se o usuário já votou nesta rodada, garante que a UI reflita
             if (currentUser && votes[currentUser.uid]) {
@@ -1695,10 +1792,10 @@
 
             if (nextSinger.includes(myName) && lastQueueID !== currentSongID) {
                 // DISPARA ALERTA IMEDIATO: O anterior começou a cantar!
-                console.log("🔔 ALERTA DE PRÓXIMO: Anterior começou. Preparando...");
-                triggernotification('⚠️ PREPARA O GOGÓ! Você É O PRÓXIMO! 🎤', true);
+                console.log("ALERTA DE PRÓXIMO: Anterior começou. Preparando...");
+                triggernotification('PREPARA O GOGÓ! Você É O PRÓXIMO!', true);
                 showVoiceAlert(queue[1]);
-                triggerSystemNotification('⚠️ PREPARA O GOGÓ!', 'Você é o próximo a cantar!');
+                triggerSystemNotification('PREPARA O GOGÓ!', 'Você é o próximo a cantar!');
                 lastQueueID = currentSongID; // Registra que já avisou para esta música
             }
         }
@@ -1742,21 +1839,21 @@
         // ════════════════════════════════
         // Carregamento direto via .once() — mais confiável que .on() em servidores com CSP restritivo
         (async function loadCatalog() {
-            console.log("📦 [CATALOGO] Iniciando carregamento...");
+            console.log("[CATALOGO] Iniciando carregamento...");
             try {
                 const snap = await db.ref('config/catalog').once('value');
                 const config = snap.val();
-                console.log("📦 [CATALOGO] Config obtida:", JSON.stringify(config));
+                console.log("[CATALOGO] Config obtida:", JSON.stringify(config));
 
                 if (!config) {
-                    console.warn("📦 [CATALOGO] config é null — tentando fallback local");
+                    console.warn("[CATALOGO] config é null — tentando fallback local");
                     loadLocalFallback();
                     return;
                 }
 
                 const totalChunks = config.totalChunks || 0;
                 const mode = config.mode || 'legacy';
-                console.log("📦 [CATALOGO] mode:", mode, "chunks:", totalChunks);
+                console.log("[CATALOGO] mode:", mode, "chunks:", totalChunks);
 
                 if (mode === 'fragmented' && totalChunks > 0) {
                     const promises = [];
@@ -1766,10 +1863,10 @@
 
                     const results = await Promise.all(promises);
                     const allSongs = results.flat().filter(s => s !== null);
-                    console.log("📦 [CATALOGO] Songs carregadas:", allSongs.length);
+                    console.log("[CATALOGO] Songs carregadas:", allSongs.length);
 
                     processCatalog(allSongs);
-                    console.log("📦 [CATALOGO] ✅ Concluído. catalog.length:", catalog.length);
+                    console.log("[CATALOGO] Concluído. catalog.length:", catalog.length);
                     showMobileToast(`${allSongs.length} músicas carregadas (v${(config.version || '').slice(-5)})`);
                 } else if (config.url) {
                     const blob = await firebase.storage().ref('songs.json').getBlob();
@@ -1779,7 +1876,7 @@
                     showMobileToast(`${data.musicas.length} músicas (Legacy)`);
                 }
             } catch (err) {
-                console.error("❌ [CATALOGO] ERRO:", err.message, err.stack);
+                console.error("[CATALOGO] ERRO:", err.message, err.stack);
                 loadLocalFallback();
             }
         })();
@@ -1874,7 +1971,7 @@
                     <div class="info">
                         <div class="title">
                             ${song.title}
-                            ${count > 0 ? `<span style="font-size:0.58rem;background:rgba(255, 79, 216,0.18);padding:2px 6px;border-radius:8px;margin-left:4px;">🌟 ${count}x</span>` : ''}
+                            ${count > 0 ? `<span style="font-size:0.58rem;background:rgba(255, 79, 216,0.18);padding:2px 6px;border-radius:8px;margin-left:4px;"><i class="fas fa-star" aria-hidden="true"></i> ${count}x</span>` : ''}
                         </div>
                         <div class="artist">${song.artist}</div>
                         ${song.lyrics ? `<span class="lyrics-preview">${song.lyrics}</span>` : ''}
@@ -2074,7 +2171,7 @@
                     triggernotification(result.rejected);
                     return;
                 }
-                triggernotification(`🎤 NA FILA, ${singer.toUpperCase()}!`);
+                triggernotification(`NA FILA, ${singer.toUpperCase()}!`);
                 updateHistory(request.id, request.title, request.artist);
             };
             const timer = setTimeout(() => {
@@ -2276,7 +2373,7 @@
         async function sendReaction(emoji) {
             if (!currentUser) { alert('Faça login para enviar reações!'); return; }
             if (!currentRoomCode) {
-                console.error("❌ Erro: currentRoomCode nulo no mobile!");
+                console.error("Erro: currentRoomCode nulo no mobile!");
                 return;
             }
             if (!(await ensureRoomPresence())) {
@@ -2284,16 +2381,16 @@
                 return;
             }
             const path = `salas/${currentRoomCode}/reactions`;
-            console.log("🌸 [MOBILE] Enviando emoji para:", path, emoji);
+            console.log("[MOBILE] Enviando emoji para:", path, emoji);
             const ref = db.ref(path);
             ref.push({
                 senderUid: currentUser.uid,
                 emoji: emoji,
                 timestamp: firebase.database.ServerValue.TIMESTAMP
             }).then(() => {
-                console.log("✅ [MOBILE] Emoji enviado com sucesso!");
+                console.log("[MOBILE] Emoji enviado com sucesso!");
             }).catch(e => {
-                console.error("❌ [MOBILE] Erro ao enviar emoji:", e);
+                console.error("[MOBILE] Erro ao enviar emoji:", e);
                 alert("Erro ao enviar: " + e.message);
             });
 
@@ -2447,7 +2544,7 @@
                     await db.ref(`salas/${currentRoomCode}/active_users/${currentUser.uid}/name`).set(firstName);
                 }
 
-                if (statusEl) { statusEl.style.color = 'var(--color-state-success)'; statusEl.textContent = '✅ Nome salvo! Vai aparecer assim nos pedidos.'; }
+                if (statusEl) { statusEl.style.color = 'var(--color-state-success)'; statusEl.textContent = 'Nome salvo! Vai aparecer assim nos pedidos.'; }
                 setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 3000);
 
             } catch (e) {
@@ -2483,15 +2580,15 @@
 
             if (!file) return;
             if (!authUser || !currentUser || authUser.uid !== currentUser.uid) {
-                setPhotoUploadStatus('❌ Sua sessão expirou. Entre novamente para alterar a foto.', 'error');
+                setPhotoUploadStatus('Sua sessão expirou. Entre novamente para alterar a foto.', 'error');
                 return;
             }
             if (!file.type.startsWith('image/')) {
-                setPhotoUploadStatus('❌ Selecione um arquivo de imagem.', 'error');
+                setPhotoUploadStatus('Selecione um arquivo de imagem.', 'error');
                 return;
             }
             if (file.size > AVATAR_SOURCE_MAX_BYTES) {
-                setPhotoUploadStatus('❌ A imagem original deve ter no máximo 10 MB.', 'error');
+                setPhotoUploadStatus('A imagem original deve ter no máximo 10 MB.', 'error');
                 return;
             }
 
@@ -2513,31 +2610,31 @@
                     const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
                     canvas.toBlob(blob => {
                         if (!blob) {
-                            setPhotoUploadStatus('❌ Não foi possível processar esta imagem.', 'error');
+                            setPhotoUploadStatus('Não foi possível processar esta imagem.', 'error');
                             return;
                         }
                         uploadAvatarToStorage(blob, dataUrl);
                     }, 'image/jpeg', 0.85);
                 };
-                img.onerror = () => setPhotoUploadStatus('❌ A imagem selecionada é inválida ou incompatível.', 'error');
+                img.onerror = () => setPhotoUploadStatus('A imagem selecionada é inválida ou incompatível.', 'error');
                 img.src = e.target.result;
             };
-            reader.onerror = () => setPhotoUploadStatus('❌ Não foi possível ler esta imagem.', 'error');
+            reader.onerror = () => setPhotoUploadStatus('Não foi possível ler esta imagem.', 'error');
             reader.readAsDataURL(file);
         }
 
         async function uploadAvatarToStorage(blob, cachedDataUrl) {
             const authUser = firebase.auth().currentUser;
             if (!authUser || !currentUser || authUser.uid !== currentUser.uid) {
-                setPhotoUploadStatus('❌ Sua sessão expirou. Entre novamente para alterar a foto.', 'error');
+                setPhotoUploadStatus('Sua sessão expirou. Entre novamente para alterar a foto.', 'error');
                 return;
             }
             if (!blob || blob.type !== 'image/jpeg' || blob.size > AVATAR_UPLOAD_MAX_BYTES) {
-                setPhotoUploadStatus('❌ A foto processada não atende ao formato ou limite de 2 MB.', 'error');
+                setPhotoUploadStatus('A foto processada não atende ao formato ou limite de 2 MB.', 'error');
                 return;
             }
 
-            setPhotoUploadStatus('⬆️ Enviando foto...');
+            setPhotoUploadStatus('Enviando foto...');
             let uploadStage = 'autenticação';
 
             try {
@@ -2578,7 +2675,7 @@
                 const initialsEl = document.getElementById('photoPreviewInitials');
                 if (initialsEl) initialsEl.style.display = 'none';
 
-                setPhotoUploadStatus('✅ Foto atualizada!', 'success');
+                setPhotoUploadStatus('Foto atualizada!', 'success');
                 setTimeout(closePhotoEditModal, 1200);
             } catch (err) {
                 console.error(`Erro no avatar durante ${uploadStage}:`, err);
@@ -2587,13 +2684,13 @@
                 const message = permissionDenied
                     ? 'Sem permissão para atualizar o avatar. Confirme as regras do Storage.'
                     : 'Não foi possível atualizar a foto. Tente novamente.';
-                setPhotoUploadStatus(`❌ ${message}`, 'error');
+                setPhotoUploadStatus(`${message}`, 'error');
             }
         }
 
         function useGooglePhoto() {
             if (!currentUser || !currentUser.photoURL) {
-                document.getElementById('photoUploadStatus').textContent = '❌ Sem foto do Google disponível.';
+                document.getElementById('photoUploadStatus').textContent = 'Sem foto do Google disponível.';
                 return;
             }
             const status = document.getElementById('photoUploadStatus');
@@ -2607,7 +2704,7 @@
                 preview.src = currentUser.photoURL;
                 preview.style.display = 'block';
                 document.getElementById('photoPreviewInitials').style.display = 'none';
-                status.textContent = '✅ Usando foto do Google!';
+                status.textContent = 'Usando foto do Google!';
                 setTimeout(closePhotoEditModal, 1200);
             });
         }
@@ -2842,7 +2939,7 @@
             ctx.fillStyle = '#FF4FD8';
             ctx.font = 'bold 38px sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText('🎤 KARAOKE PARTY', avatarX + avatarR * 2 + 30, avatarY + 55);
+            ctx.fillText('KARAOKE PARTY', avatarX + avatarR * 2 + 30, avatarY + 55);
 
             ctx.fillStyle = 'rgba(255,255,255,0.6)';
             ctx.font = '24px sans-serif';
@@ -2869,7 +2966,7 @@
 
             ctx.fillStyle = 'rgba(255,255,255,0.6)';
             ctx.font = '36px sans-serif';
-            ctx.fillText('cantou com tudo! 🎤', 80, finalNameY + 60);
+            ctx.fillText('cantou com tudo!', 80, finalNameY + 60);
 
             // --- PAINEL INFERIOR (Nota e Música) ---
             const boxW = W - 120;
@@ -2907,7 +3004,7 @@
 
             const stars = data.score >= 95 ? 5 : data.score >= 85 ? 4 : data.score >= 70 ? 3 : data.score >= 55 ? 2 : 1;
             ctx.font = '45px sans-serif';
-            ctx.fillText('⭐'.repeat(stars), leftCx, boxY + 300);
+            ctx.fillText(''.repeat(stars), leftCx, boxY + 300);
 
             // Lado Direito: MÚSICA
             const rightX = boxX + boxW * 0.45 + 40;
@@ -2915,7 +3012,7 @@
 
             ctx.fillStyle = '#FF4FD8';
             ctx.font = 'bold 30px sans-serif';
-            ctx.fillText('🎵 MÚSICA', rightX, boxY + 90);
+            ctx.fillText('MÚSICA', rightX, boxY + 90);
 
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 65px sans-serif';
@@ -2940,11 +3037,11 @@
             ctx.fillStyle = '#FF4FD8';
             ctx.font = 'bold 36px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(data.challenge ? '🔥 DESAFIO ACEITO!' : 'karaoke.unodev.com.br', W / 2, H - 90);
+            ctx.fillText(data.challenge ? 'DESAFIO ACEITO!' : 'karaoke.unodev.com.br', W / 2, H - 90);
 
             ctx.fillStyle = 'rgba(255,255,255,0.5)';
             ctx.font = '28px sans-serif';
-            ctx.fillText(data.challenge ? 'Lançado por ' + data.challenge.authorName + ' • Cantado por ' + data.singer : 'Peça suas músicas e compartilhe sua performance! 🎉', W / 2, H - 45, W - 80);
+            ctx.fillText(data.challenge ? 'Lançado por ' + data.challenge.authorName + ' • Cantado por ' + data.singer : 'Peça suas músicas e compartilhe sua performance!', W / 2, H - 45, W - 80);
 
             // Gera blob para compartilhar
             canvas.toBlob(blob => { scoreCardBlob = blob; }, 'image/png');
@@ -3054,8 +3151,8 @@
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     try {
                         await navigator.share({
-                            title: '🎤 Karaoke Party — Minha Performance!',
-                            text: 'Olha minha nota no Karaoke Party! 🎵',
+                            title: 'Karaoke Party — Minha Performance!',
+                            text: 'Olha minha nota no Karaoke Party!',
                             files: [file]
                         });
                     } catch (e) {
@@ -3211,8 +3308,8 @@
         }, { passive: true });
 
     </script>
-        <script src="push.js?v=3" defer></script>
-<script src="tour-mobile.js" defer></script>
+        <script src="push.js?v=4" defer></script>
+<script src="tour-mobile.js?v=1" defer></script>
 
     <script>
         // Registro do Service Worker sem abrir pedidos de permissão durante o
@@ -3259,7 +3356,7 @@
     <script>MobileTone.init({db, auth, getRoom: () => currentRoomCode});
     SocialMobile.init({db, user: () => currentUser, room: () => currentRoomCode, roomMode: () => currentRoomMode, audioMount: document.getElementById('singerAudioAction'), mount: () => document.getElementById('mainContent')});
     ChallengeMobile.init({db, user: () => currentUser, room: () => currentRoomCode, catalog: () => catalog, users: () => activeUsers, mount: () => document.getElementById('mainContent')});</script>
-    <script src="suggest.js?v=4"></script>
+    <script src="suggest.js?v=5"></script>
 </body>
 
 </html>

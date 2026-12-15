@@ -74,8 +74,8 @@
             if (!url.searchParams.get('room')) return;
 
             const invitation = [
-                '🎤 Vem cantar com a gente no Karaoke Party!',
-                'Entre pelo link para participar da festa. Você pode escolher uma música para cantar, sugerir músicas ao DJ, votar nas apresentações e mandar recados de áudio. 🎶',
+                'Vem cantar com a gente no Karaoke Party!',
+                'Entre pelo link para participar da festa. Você pode escolher uma música para cantar, sugerir músicas ao DJ, votar nas apresentações e mandar recados de áudio.',
                 url.href
             ].join('\n\n');
 

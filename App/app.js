@@ -506,7 +506,7 @@
         try {
             initAmbientPlayer();
         } catch (e) {
-            console.warn("⚠️ Player ambiente bloqueado ou falhou:", e);
+            console.warn("Player ambiente bloqueado ou falhou:", e);
         }
 
         // Retoma o áudio após interação do usuário
@@ -586,7 +586,7 @@
                     }
                     // FIX: displayName pode ser null em alguns provedores
                     const firstName = (hostUser.displayName || safeName).split(' ')[0];
-                    showToast(`🎤 Bem-vindo de volta, ${firstName}!`);
+                    showToast(`Bem-vindo de volta, ${firstName}!`);
 
                     // Carrega estatísticas e personalização do DJ (v17)
                     db.ref(`users/${hostUser.uid}`).on('value', snap => {
@@ -642,11 +642,11 @@
         if (!isIOS) {
             auth.getRedirectResult().then(result => {
                 if (result && result.user) {
-                    console.log("✅ Login por redirect bem-sucedido:", result.user.email);
+                    console.log("Login por redirect bem-sucedido:", result.user.email);
                 }
             }).catch(err => {
                 if (err.code && err.code !== 'auth/no-auth-event') {
-                    console.warn("⚠️ Erro ao processar redirect de login:", err.code);
+                    console.warn("Erro ao processar redirect de login:", err.code);
                 }
             });
         }
@@ -856,7 +856,7 @@
 
     function startTrialCountdown() {
         if (isPremium) {
-            console.log("🎤 Usuário Premium detectado. Ignorando Trial Timer.");
+            console.log("Usuário Premium detectado. Ignorando Trial Timer.");
             return;
         }
 
@@ -907,7 +907,7 @@
     function startPremiumCountdown() {
         if (!isPremium || !subscriptionData || !subscriptionData.expiresAt) return;
 
-        console.log("💎 Iniciando monitor de assinatura Premium...");
+        console.log("Iniciando monitor de assinatura Premium...");
         const banner = document.getElementById('premiumTimerBanner');
         const timeText = document.getElementById('premiumTimeRemaining');
 
@@ -919,7 +919,7 @@
 
             if (remaining <= 0) {
                 clearInterval(premiumTimer);
-                alert("⚠️ SEU TEMPO DE ACESSO EXPIROU!\nA cabine será desconectada.");
+                alert("SEU TEMPO DE ACESSO EXPIROU!\nA cabine será desconectada.");
                 location.reload();
                 return;
             }
@@ -971,7 +971,7 @@
             content.innerHTML = `
                 <div style="color:#ffd700; margin-bottom:15px;"><i class="fas fa-crown" style="font-size:3rem; filter:drop-shadow(0 0 10px rgba(255,215,0,0.5));"></i></div>
                 <h3 style="margin-bottom:5px; color:#ffd700;">PLANO ${subscriptionData.plan.toUpperCase()}</h3>
-                <p style="font-size:1.1rem; font-weight:700; margin-bottom:15px;">ATIVO ✅</p>
+                <p style="font-size:1.1rem; font-weight:700; margin-bottom:15px;">ATIVO</p>
                 <div style="text-align:left; background:rgba(255,255,255,0.05); padding:15px; border-radius:10px; margin-bottom:10px;">
                     <div style="font-size:0.8rem; opacity:0.6;">Expira em:</div>
                     <div style="font-weight:600;">${expDate}</div>
@@ -1041,7 +1041,7 @@
         if (headerPartyName) headerPartyName.textContent = name;
         if (hostConnectionLabel) hostConnectionLabel.textContent = 'FESTA ONLINE';
 
-        console.log(`🚀 [v12] Sala aberta: [${currentRoomCode}] enviando para salas/${currentRoomCode}/queue_sync`);
+        console.log(`[v12] Sala aberta: [${currentRoomCode}] enviando para salas/${currentRoomCode}/queue_sync`);
 
         // Gera QR Code
 
@@ -1460,11 +1460,11 @@
     }
 
     const INTERACTION_ADS = [
-        { icon: '🎉', eyebrow: 'A PLATEIA TAMBÉM FAZ PARTE DO SHOW', title: 'Não precisa cantar para participar!', text: 'Entre pelo celular, avalie os cantores, mande recados e divirta-se.' },
-        { icon: '⭐', eyebrow: 'SUA OPINIÃO CONTA', title: 'E aí, que nota você daria?', text: 'Avalie esta apresentação com estrelas diretamente pelo celular.' },
-        { icon: '💬', eyebrow: 'PARTICIPE DO TELÃO', title: 'Quer aparecer por aqui?', text: 'Envie mensagens e recados pelo celular durante a festa.' },
-        { icon: '🎙️', eyebrow: 'SOLTE A VOZ DE OUTRO JEITO', title: 'Sua voz também pode participar!', text: 'Grave um recado de áudio e mande para a festa.' },
-        { icon: '🔥', eyebrow: 'DESAFIOS MUSICAIS', title: 'Quem você desafia a cantar?', text: 'Escolha uma música, lance um desafio e veja quem aceita.' }
+        { icon: 'fa-champagne-glasses', eyebrow: 'A PLATEIA TAMBÉM FAZ PARTE DO SHOW', title: 'Não precisa cantar para participar!', text: 'Entre pelo celular, avalie os cantores, mande recados e divirta-se.' },
+        { icon: 'fa-star', eyebrow: 'SUA OPINIÃO CONTA', title: 'E aí, que nota você daria?', text: 'Avalie esta apresentação com estrelas diretamente pelo celular.' },
+        { icon: 'fa-comments', eyebrow: 'PARTICIPE DO TELÃO', title: 'Quer aparecer por aqui?', text: 'Envie mensagens e recados pelo celular durante a festa.' },
+        { icon: 'fa-microphone', eyebrow: 'SOLTE A VOZ DE OUTRO JEITO', title: 'Sua voz também pode participar!', text: 'Grave um recado de áudio e mande para a festa.' },
+        { icon: 'fa-fire', eyebrow: 'DESAFIOS MUSICAIS', title: 'Quem você desafia a cantar?', text: 'Escolha uma música, lance um desafio e veja quem aceita.' }
     ];
 
     function normalizedInteractionAdSettings() {
@@ -1635,7 +1635,7 @@
             <div class="interaction-ad-overlay" role="status" aria-live="polite" style="--interaction-ad-duration:${config.duration}s">
                 <div class="interaction-ad-glow" aria-hidden="true"></div>
                 <div class="interaction-ad-content">
-                    <div class="interaction-ad-icon" aria-hidden="true">${piece.icon}</div>
+                    <div class="interaction-ad-icon" aria-hidden="true"><i class="fas ${piece.icon}"></i></div>
                     <div class="interaction-ad-eyebrow">${safeEscape(piece.eyebrow)}</div>
                     <h2>${safeEscape(piece.title)}</h2>
                     <p>${safeEscape(piece.text)}</p>
@@ -1706,7 +1706,7 @@
         // CAMPOS DE PERSONALIZAÇÃO (v17)
         document.getElementById('setDjName').value = hostUser.djName || "";
         const logoStatus = document.getElementById('logoStatus');
-        if (hostUser.logoBase64 && logoStatus) logoStatus.innerText = "✅ Logo carregada e persistente.";
+        if (hostUser.logoBase64 && logoStatus) logoStatus.innerText = "Logo carregada e persistente.";
 
         renderPhotoPreviews(); // Mostra fotos salvas
 
@@ -2023,7 +2023,7 @@
         reader.onload = (ev) => {
             hostUser.logoBase64 = ev.target.result;
             const status = document.getElementById('logoStatus');
-            if (status) status.innerText = "✅ Logo pronta! Não esqueça de SALVAR.";
+            if (status) status.innerText = "Logo pronta! Não esqueça de SALVAR.";
             updateDJUI();
         };
         reader.readAsDataURL(file);
@@ -2139,7 +2139,7 @@
 
     function playSfx(key) {
         if (!sounds[key]) {
-            console.error("❌ [SFX] Chave não encontrada:", key);
+            console.error("[SFX] Chave não encontrada:", key);
             return;
         }
         if (ambientVideo && !ambientVideo.paused) return;
@@ -2148,12 +2148,12 @@
             currentAudio = null;
         }
 
-        console.log("🎵 [SFX] Tentando carregar:", sounds[key]);
+        console.log("[SFX] Tentando carregar:", sounds[key]);
         currentAudio = new Audio(sounds[key]);
         currentAudio.play().then(() => {
-            console.log("🔊 [SFX] Tocando agora:", key);
+            console.log("[SFX] Tocando agora:", key);
         }).catch(e => {
-            console.warn("⚠️ [SFX] Bloqueio do navegador ou arquivo ausente:", key, e.message);
+            console.warn("[SFX] Bloqueio do navegador ou arquivo ausente:", key, e.message);
         });
     }
 
@@ -2953,7 +2953,7 @@
         playerArea.innerHTML = `
             <div class="coming-next-overlay">
                 <div class="cn-stage-glow"></div>
-                <div class="cn-badge">🎤 PRÓXIMO SHOW</div>
+                <div class="cn-badge"><i class="fas fa-microphone" aria-hidden="true"></i> PRÓXIMO SHOW</div>
                 <div class="cn-content">
                     ${phraseHtml}
                 </div>
@@ -3071,7 +3071,7 @@
                 toggleMobilePlayer(true);
             }
 
-            updateDebugInfo(`▶️ Iniciando: ${current.id} (${current.title})`);
+            updateDebugInfo(`Iniciando: ${current.id} (${current.title})`);
 
             if (!playerArea) playerArea = document.getElementById('player');
             if (!topInfoTitle) topInfoTitle = document.getElementById('topInfoTitle');
@@ -3162,11 +3162,11 @@
                 video.onplaying = () => {
                     if (scoreSettingsNeedMic(performanceScoreSettings)) startMic('song');
                     if (fallback) fallback.style.display = 'none';
-                    updateDebugInfo(`✅ TOCANDO: ${videoId}.mp4`);
+                    updateDebugInfo(`TOCANDO: ${videoId}.mp4`);
                 };
 
                 video.onerror = () => {
-                    updateDebugInfo(`❌ ERRO CDN: ${videoId}.mp4`);
+                    updateDebugInfo(`ERRO CDN: ${videoId}.mp4`);
                     handleRankingPlaybackError(current, 'Vídeo indisponível. Pulando música.');
                 };
 
@@ -3411,7 +3411,7 @@
         try { ytQueuePlayer?.pauseVideo(); } catch (_) { }
         const ticker = document.getElementById('rankingTicker');
         if (ticker) ticker.hidden = true;
-        console.log("📊 [SCORE] showScore iniciado");
+        console.log("[SCORE] showScore iniciado");
 
         // Parar vídeo
         try {
@@ -3472,7 +3472,7 @@
         ChallengeHost.complete(queue[0]?.challengeId);
         forcedScore = null;
         maxVolume = 0;
-        console.log("📊 [SCORE] Nota calculada:", finalScore, "| Cantor:", singer, "| Origem:", scoreMeta);
+        console.log("[SCORE] Nota calculada:", finalScore, "| Cantor:", singer, "| Origem:", scoreMeta);
 
         if (queue[0]) updateDJStats(queue[0], finalScore);
         if (queue[0] && scoreEnabled) {
@@ -3521,7 +3521,7 @@
         // Encontrar container onde mostrar animação
         const targetPlayer = document.getElementById('player');
         if (!targetPlayer) {
-            console.error("❌ [SCORE] #player não encontrado, chamando finishSong diretamente");
+            console.error("[SCORE] #player não encontrado, chamando finishSong diretamente");
             finishSong(false, countForInteractionAd);
             return;
         }
@@ -3532,7 +3532,7 @@
         <div class="cn-stage-glow"></div>
         <div class="sf-badge sf-badge-suspense">DANDO NOTA…</div>
         <div id="tickerScore" class="sf-ticker-value">--</div>
-        <div class="sf-singer">Segura o coração, ${safeEscape(singer.toUpperCase())}! 🎤</div>
+        <div class="sf-singer">Segura o coração, ${safeEscape(singer.toUpperCase())}!</div>
         <div class="cn-equalizer cn-equalizer-fast" aria-hidden="true">
             <span class="cn-bar bar-1"></span>
             <span class="cn-bar bar-2"></span>
@@ -3603,7 +3603,7 @@
 
                 // PASSO 4: Após 8s — próxima música
                 setTimeout(() => {
-                    console.log("⏭️ [SCORE] Chamando finishSong");
+                    console.log("[SCORE] Chamando finishSong");
                     finishSong(completedNormally, countForInteractionAd);
                 }, 8000);
             }
@@ -3621,7 +3621,7 @@
 
     function finishSong(completedNormally = false, countForInteractionAd = completedNormally) {
         stopMic();
-        console.log("🎬 Encerrando música atual...");
+        console.log("Encerrando música atual...");
         scoreFlowActive = false;
 
         // Aplausos já tocaram no showScore, então aqui apenas limpamos
@@ -3940,7 +3940,7 @@
     }
 
     function checkAmbientMusic() {
-        console.log("🎸 Verificando Música Ambiente... Tocando:", isPlaying, "Fila:", queue.length);
+        console.log("Verificando Música Ambiente... Tocando:", isPlaying, "Fila:", queue.length);
         if (isPlaying || queue.length > 0) return;
 
         const url = settings.ambientUrl ? settings.ambientUrl.trim() : "";
@@ -4649,7 +4649,7 @@
                         <span class="fs-col-sep">  · </span>
                         <span class="fs-col-artist">${current.artist}</span>
                     </div>
-                    <div class="fs-col-singer">🎤 ${current.singer}</div>
+                    <div class="fs-col-singer"><i class="fas fa-microphone" aria-hidden="true"></i> ${current.singer}</div>
                 </div>
             `;
             if (nexts.length > 0) {
@@ -4767,7 +4767,7 @@
                 }
                 if (currentRoomCode !== room) return;
                 if (req.challengeId) ChallengeHost.queued(req.challengeId);
-                else showToast(`🔔 ${req.singer} pediu: ${song.title}`);
+                else showToast(`${req.singer} pediu: ${song.title}`);
             }
 
         };
@@ -4840,7 +4840,7 @@
                 if (banner) banner.style.display = 'none';
 
                 // Toast de plano ativo removido para não sobrepor o Bem-vindo
-                console.log('💎 Plano Premium ativo.');
+                console.log('Plano Premium ativo.');
 
             } else {
 
@@ -4900,7 +4900,7 @@
 
     function initReactionListener() {
         if (!currentRoomCode) return;
-        console.log("📡 [REACTIONS] Ouvindo sala:", currentRoomCode);
+        console.log("[REACTIONS] Ouvindo sala:", currentRoomCode);
         const reactionsRef = db.ref(`salas/${currentRoomCode}/reactions`);
 
         // Remove reações antigas (opcional, para limpar o DB)
@@ -4908,7 +4908,7 @@
 
         reactionsRef.on("child_added", (snapshot) => {
             const reaction = snapshot.val();
-            console.log("🌸 [REACTIONS] Recebido:", reaction);
+            console.log("[REACTIONS] Recebido:", reaction);
             if (reaction) {
                 if (reaction.type === 'message') {
                     spawnFloatingMessage(reaction.text, reaction.sender, reaction.photo);
@@ -4920,10 +4920,10 @@
     }
 
     function spawnFloatingMessage(text, sender, photo) {
-        console.log("🌸 Spawning message bubble:", text, "from", sender);
+        console.log("Spawning message bubble:", text, "from", sender);
         const container = document.getElementById("reactionContainer");
         if (!container) {
-            console.error("❌ Container de reações não encontrado!");
+            console.error("Container de reações não encontrado!");
             return;
         }
 
@@ -4966,10 +4966,10 @@
     }
 
     function spawnFloatingEmoji(emoji) {
-        console.log("🌸 Spawning emoji:", emoji);
+        console.log("Spawning emoji:", emoji);
         const container = document.getElementById("reactionContainer");
         if (!container) {
-            console.error("❌ Container de reações não encontrado!");
+            console.error("Container de reações não encontrado!");
             return;
         }
 

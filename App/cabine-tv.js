@@ -948,7 +948,7 @@
         renderQueue();
         elements.setup.hidden = true;
         elements.stage.hidden = false;
-        elements.sound.textContent = soundEnabled ? '🔊 Desativar som' : '🔇 Ativar som';
+        elements.sound.textContent = soundEnabled ? 'Desativar som' : 'Ativar som';
         requestWakeLock();
     }
 
@@ -964,7 +964,7 @@
         const show = typeof force === 'boolean' ? force : !elements.stage.classList.contains('show-access');
         elements.stage.classList.toggle('show-access', show);
         elements.idle.hidden = show ? false : Boolean(currentSongId);
-        elements.showAccess.textContent = show ? '✕ Fechar QR Codes' : '▦ Mostrar QR Codes';
+        elements.showAccess.textContent = show ? 'Fechar QR Codes' : 'Mostrar QR Codes';
         showToolbar();
     }
 
@@ -1148,7 +1148,7 @@
         soundEnabled = !soundEnabled;
         elements.video.muted = !soundEnabled;
         try { youtubePlayer?.mute && (soundEnabled ? youtubePlayer.unMute() : youtubePlayer.mute()); } catch {}
-        elements.sound.textContent = soundEnabled ? '🔊 Desativar som' : '🔇 Ativar som';
+        elements.sound.textContent = soundEnabled ? 'Desativar som' : 'Ativar som';
         if (soundEnabled && currentSongId && isCurrentPaused()) requestPlayback();
     });
     document.getElementById('tvFullscreen').addEventListener('click', async () => {

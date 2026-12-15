@@ -8,17 +8,17 @@
     'use strict';
 
     var MOODS = [
-        { id: 'sofrencia', label: '💔 Sofrência' },
-        { id: 'sertanejo', label: '🤠 Sertanejo' },
-        { id: 'pagode', label: '🥁 Pagode / Samba' },
-        { id: 'festa', label: '🎉 Festa / dançar' },
-        { id: 'romantico', label: '❤️ Romântico' },
-        { id: 'pop', label: '🎧 Pop' },
-        { id: 'rock', label: '🎸 Rock' },
-        { id: 'nostalgia', label: '📼 Nostalgia' },
-        { id: 'gospel', label: '🙏 Gospel' },
-        { id: 'nacional', label: '🇧🇷 Nacional' },
-        { id: 'internacional', label: '🌎 Internacional' }
+        { id: 'sofrencia', label: 'Sofrência' },
+        { id: 'sertanejo', label: 'Sertanejo' },
+        { id: 'pagode', label: 'Pagode / Samba' },
+        { id: 'festa', label: 'Festa / dançar' },
+        { id: 'romantico', label: 'Romântico' },
+        { id: 'pop', label: 'Pop' },
+        { id: 'rock', label: 'Rock' },
+        { id: 'nostalgia', label: 'Nostalgia' },
+        { id: 'gospel', label: 'Gospel' },
+        { id: 'nacional', label: 'Nacional' },
+        { id: 'internacional', label: 'Internacional' }
     ];
     var ERAS = [
         { id: '80', label: 'Anos 80' },
@@ -27,8 +27,8 @@
         { id: '2010', label: '2010 pra cá' }
     ];
     var FORMATS = [
-        { id: 'solo', label: '🎤 Sozinho(a)' },
-        { id: 'dupla', label: '👥 Dupla / grupo' }
+        { id: 'solo', label: 'Sozinho(a)' },
+        { id: 'dupla', label: 'Dupla / grupo' }
     ];
 
     /* Sucessos consagrados: [título, artista, climas, época, dupla, popularidade]
@@ -456,14 +456,14 @@
             artistWeight[artist] = (artistWeight[artist] || 0) + w;
         });
 
-        /* 🔁 Suas de sempre: as mais cantadas/favoritas, fora da fila */
+        /* Suas de sempre: as mais cantadas/favoritas, fora da fila */
         var sempre = knownIds
             .filter(function (id) { return !queueIds[id]; })
             .sort(function (a, b) { return known[b] - known[a]; })
             .slice(0, 3)
             .map(function (id) { return byId[id]; });
 
-        /* ✨ Experimentar: músicas novas do perfil, hits curados na frente */
+        /* Experimentar: músicas novas do perfil, hits curados na frente */
         var scored = [];
         catalog.forEach(function (song) {
             if (!song.title || !song.artist || song.id === '00000') return;
@@ -559,10 +559,10 @@
         var wrap = document.createElement('div');
         wrap.className = 'suggest-foryou';
         var heading = document.createElement('h3');
-        heading.textContent = '⭐ Pra você, baseado no que você canta';
+        heading.textContent = 'Pra você, baseado no que você canta';
         wrap.appendChild(heading);
-        [['🔁 Suas de sempre', data.sempre],
-         ['✨ Pra você experimentar', data.novas]].forEach(function (pair) {
+        [['Suas de sempre', data.sempre],
+         ['Pra você experimentar', data.novas]].forEach(function (pair) {
             if (!pair[1].length) return;
             var sub = document.createElement('h4');
             sub.className = 'suggest-foryou-sub';
@@ -634,7 +634,7 @@
         var more = document.createElement('button');
         more.type = 'button';
         more.className = 'singer-flow-button singer-flow-extra';
-        more.textContent = '🔀 Outras ideias';
+        more.textContent = 'Outras ideias';
         more.hidden = true;
         more.onclick = function () { shuffleSeed++; renderResults(results); };
         body.appendChild(more);

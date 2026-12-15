@@ -25,7 +25,7 @@ function initHostTour() {
         smoothScroll: true,
         nextBtnText: 'Próximo →',
         prevBtnText: '← Voltar',
-        doneBtnText: '✓ Entendido!',
+        doneBtnText: 'Entendido!',
         overlayOpacity: 0.75,
         onDestroyStarted: () => {
             localStorage.setItem('host_tour_completed', 'true');
@@ -35,8 +35,8 @@ function initHostTour() {
             {
                 element: '.sidebar-search',
                 popover: {
-                    title: '🎵 Catálogo de Músicas',
-                    description: 'Busque músicas pelo nome do artista, título ou código. O botão <b>🎲</b> sorteia uma música aleatória!',
+                    title: 'Catálogo de Músicas',
+                    description: 'Busque músicas pelo nome do artista, título ou código. O botão de sorteio sorteia uma música aleatória!',
                     side: 'right',
                     align: 'start'
                 }
@@ -44,7 +44,7 @@ function initHostTour() {
             {
                 element: '#songSearch',
                 popover: {
-                    title: '🔍 Campo de Busca',
+                    title: 'Campo de Busca',
                     description: 'Digite aqui para filtrar em tempo real. Funciona com nome do artista, música ou código numérico.',
                     side: 'bottom',
                     align: 'start'
@@ -53,7 +53,7 @@ function initHostTour() {
             {
                 element: '#playerContainer',
                 popover: {
-                    title: '🎬 O Palco / Player',
+                    title: 'O Palco / Player',
                     description: 'Aqui é onde a mágica acontece! O vídeo do karaokê aparece aqui quando uma música está tocando.',
                     side: 'bottom',
                     align: 'center'
@@ -62,7 +62,7 @@ function initHostTour() {
             {
                 element: '#mainControls',
                 popover: {
-                    title: '🎛️ Controles da Cabine',
+                    title: 'Controles da Cabine',
                     description: 'Altere o <b>Tom</b> e o <b>Volume</b>. O botão central é Play/Pause. O botão <b>Stop ■</b> encerra e aciona a tela de pontuação!',
                     side: 'top',
                     align: 'center'
@@ -71,7 +71,7 @@ function initHostTour() {
             {
                 element: '.sidebar-queue',
                 popover: {
-                    title: '🔥 Fila de Cantores & QR Code',
+                    title: 'Fila de Cantores & QR Code',
                     description: 'Veja quem são os próximos cantores. Mostre o <b>Código da Sala</b> ou o <b>QR Code</b> para que todos peçam músicas pelo celular!',
                     side: 'left',
                     align: 'start'
@@ -80,7 +80,7 @@ function initHostTour() {
             {
                 element: '#btnSettings',
                 popover: {
-                    title: '⚙️ Configurações',
+                    title: 'Configurações',
                     description: 'Acesse aqui para sair da cabine, configurar o protetor de tela ou <b>refazer este tutorial</b> a qualquer momento.',
                     side: 'left',
                     align: 'start'
