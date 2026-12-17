@@ -41,6 +41,12 @@
     const elements = {
         setup: document.getElementById('tvSetup'), loading: document.getElementById('tvLoading'),
         auth: document.getElementById('tvAuth'), connect: document.getElementById('tvConnect'),
+        planGate: document.getElementById('tvPlanGate'), planTitle: document.getElementById('tvPlanTitle'),
+        planText: document.getElementById('tvPlanText'), planQr: document.getElementById('tvPlanQr'),
+        planRecheck: document.getElementById('tvPlanRecheck'), planError: document.getElementById('tvPlanError'),
+        planBanner: document.getElementById('tvPlanBanner'), planOverlay: document.getElementById('tvPlanOverlay'),
+        planOverlayTitle: document.getElementById('tvPlanOverlayTitle'), planOverlayText: document.getElementById('tvPlanOverlayText'),
+        planOverlayQr: document.getElementById('tvPlanOverlayQr'), planOverlayRecheck: document.getElementById('tvPlanOverlayRecheck'),
         pairingBox: document.getElementById('tvPairingBox'), pairingQr: document.getElementById('tvPairingQr'),
         pairingStatus: document.getElementById('tvPairingStatus'), startPairing: document.getElementById('tvStartPairing'),
         stage: document.getElementById('tvStage'), logout: document.getElementById('tvLogout'),
@@ -114,6 +120,13 @@
     let pendingYoutube = {};
     let youtubePendingRef = null;
     let youtubePendingHandler = null;
+    let planAccess = null;
+    let planTimer = null;
+    let planBlocked = false;
+    let planWarned5Min = false;
+    let planSubRef = null;
+    let planSubHandler = null;
+    let pendingPartyName = '';
 
     window.onYouTubeIframeAPIReady = () => {
         youtubeApiReady = true;
@@ -301,9 +314,10 @@
     function showSetup(target) {
         elements.setup.hidden = false;
         elements.stage.hidden = true;
-        [elements.loading, elements.auth, elements.connect].forEach(section => { section.hidden = section !== target; });
+        [elements.loading, elements.auth, elements.connect, elements.planGate].forEach(section => { section.hidden = section !== target; });
         // Controle remoto: cada tela abre com o foco na acao principal.
         if (target === elements.auth) elements.startPairing.focus();
+        else if (target === elements.planGate) elements.planRecheck.focus();
         else if (target === elements.connect) {
             refreshResumeCard();
             (elements.resumeCard.hidden ? elements.partyInput : document.getElementById('tvResumeParty')).focus();
@@ -313,6 +327,191 @@
     function showError(element, message = '') {
         element.textContent = message;
         element.hidden = !message;
+    }
+
+    // Plano/trial: mesma regra do PC (plan-access.js). So o anfitriao passa
+    // por aqui; convidado entra gratis e nunca ve esta tela.
+    function planGateCopy(access) {
+        if (access?.state === 'banned') return ['ACESSO DO ANFITRIÃO', 'Conta suspensa', 'Sua conta foi suspensa por violação dos termos de uso. Fale com o suporte para resolver.'];
+        if (access?.state === 'expired-plan') return ['PLANO DO ANFITRIÃO', 'Assinatura expirada', `Seu plano ${access.plan || ''} chegou ao fim. Para continuar usando a Cabine sem interrupções, renove seu acesso pelo celular ou computador.`.replace('  ', ' ')];
+        if (access?.state === 'error') return ['PLANO DO ANFITRIÃO', 'Não foi possível verificar seu plano', 'Confira a internet da TV e verifique de novo. Se o problema continuar, abra a Cabine no computador com a mesma conta.'];
+        return ['PERÍODO GRATUITO', 'Período de teste encerrado', 'Você aproveitou seus 30 minutos de degustação. Para abrir a festa nesta TV sem limites, escolha um plano pelo celular ou computador.'];
+    }
+
+    function showPlanGate(access) {
+        const [eyebrow, title, text] = planGateCopy(access);
+        document.getElementById('tvPlanEyebrow').textContent = eyebrow;
+        elements.planTitle.textContent = title;
+        elements.planText.textContent = text;
+        drawQr(elements.planQr, new URL('/#planos', window.location.href).href, 118);
+        showError(elements.planError);
+        showSetup(elements.planGate);
+    }
+
+    async function fetchPlanAccess() {
+        if (!window.PlanAccess) return { state: 'error', allowed: false };
+        try {
+            // Le so os campos de plano: a sessao pareada da TV (token com
+            // djUid) nao tem acesso ao cadastro inteiro do anfitriao.
+            const [subSnap, trialSnap, bannedSnap] = await Promise.all([
+                db.ref(`users/${currentHostUid}/subscription`).once('value'),
+                db.ref(`users/${currentHostUid}/trialUsedMs`).once('value'),
+                db.ref(`users/${currentHostUid}/isBanned`).once('value')
+            ]);
+            const userData = {
+                subscription: subSnap.val(),
+                trialUsedMs: trialSnap.val() || 0,
+                isBanned: bannedSnap.val() === true
+            };
+            const access = window.PlanAccess.evaluatePlanAccess(userData);
+            if (!userData.subscription && access.state === 'trial') {
+                db.ref(`users/${currentHostUid}/subscription`).set({
+                    active: false, status: 'trial', plan: 'Free Trial',
+                    requestDate: firebase.database.ServerValue.TIMESTAMP
+                }).catch(() => {});
+            }
+            return access;
+        } catch (error) {
+            console.warn('Não foi possível verificar o plano do anfitrião.', error);
+            return { state: 'error', allowed: false };
+        }
+    }
+
+    async function ensurePlanAccess() {
+        planAccess = await fetchPlanAccess();
+        if (planAccess.allowed) return planAccess;
+        showPlanGate(planAccess);
+        const error = new Error('Plano do anfitrião necessário para abrir a festa.');
+        error.planGate = true;
+        throw error;
+    }
+
+    function formatPlanRemaining(ms) {
+        const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        return `${mins}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function showPlanBanner(text) {
+        elements.planBanner.textContent = text || '';
+        elements.planBanner.hidden = !text;
+    }
+
+    function blockPartyForPlan() {
+        if (planBlocked) return;
+        planBlocked = true;
+        elements.planOverlayTitle.textContent = planAccess?.state === 'expired-plan' ? 'Assinatura expirada' : 'Tempo de festa encerrado';
+        elements.planOverlayText.textContent = 'A fila está guardada. Escolha ou renove o plano pelo celular, com a mesma conta do DJ, para continuar de onde parou. Convidados não pagam nada.';
+        drawQr(elements.planOverlayQr, new URL('/#planos', window.location.href).href, 154);
+        if (currentSongId && !isCurrentPaused()) {
+            // Nao corta quem esta cantando: a musica atual termina e a
+            // proxima so comeca depois da renovacao.
+            showPlanBanner('Seu tempo de festa acabou. Esta música termina e a festa pausa para renovar o plano.');
+        } else {
+            showPlanBanner('');
+            elements.planOverlay.hidden = false;
+            elements.planOverlayRecheck.focus();
+        }
+    }
+
+    function unblockPartyForPlan() {
+        const wasBlocked = planBlocked;
+        planBlocked = false;
+        planWarned5Min = false;
+        showPlanBanner('');
+        elements.planOverlay.hidden = true;
+        if (wasBlocked && roomRef && queue.length && !currentSongId) {
+            elements.startPlayback.textContent = 'Continuar apresentação';
+            elements.startPlayback.hidden = false;
+            elements.startPlayback.focus();
+        }
+    }
+
+    function applyPlanAccess(access) {
+        planAccess = access;
+        if (access.allowed) {
+            if (planBlocked) unblockPartyForPlan();
+        } else if (roomRef) {
+            blockPartyForPlan();
+        }
+    }
+
+    function startPlanMonitor() {
+        stopPlanMonitor();
+        if (!planAccess) return;
+        // Renovacao feita pelo celular libera a festa sem recarregar a TV.
+        planSubRef = db.ref(`users/${currentHostUid}/subscription`);
+        planSubHandler = snapshot => {
+            const sub = snapshot.val();
+            if (!sub) return;
+            const access = window.PlanAccess.evaluatePlanAccess({
+                subscription: sub,
+                trialUsedMs: planAccess?.trialUsedMs || 0,
+                isBanned: planAccess?.state === 'banned'
+            });
+            if (access.state === 'premium') applyPlanAccess(access);
+        };
+        planSubRef.on('value', planSubHandler);
+        planTimer = setInterval(() => {
+            if (!planAccess || planBlocked) return;
+            if (planAccess.state === 'trial') {
+                planAccess.trialUsedMs += 5000;
+                planAccess.trialRemainingMs = Math.max(0, window.PlanAccess.TRIAL_LIMIT_MS - planAccess.trialUsedMs);
+                if (planAccess.trialUsedMs % 30000 === 0 || planAccess.trialRemainingMs <= 0) {
+                    db.ref(`users/${currentHostUid}/trialUsedMs`).set(planAccess.trialUsedMs).catch(() => {});
+                }
+                if (planAccess.trialRemainingMs <= 5 * 60000 && planAccess.trialRemainingMs > 0) {
+                    planWarned5Min = true;
+                    showPlanBanner(`Seu teste gratuito vence em ${formatPlanRemaining(planAccess.trialRemainingMs)}. Renove pelo celular para a festa não pausar.`);
+                }
+                if (planAccess.trialRemainingMs <= 0) {
+                    applyPlanAccess({ ...planAccess, state: 'trial-expired', allowed: false });
+                }
+            } else if (planAccess.state === 'premium' && planAccess.expiresAt <= Date.now()) {
+                applyPlanAccess({ ...planAccess, state: 'expired-plan', allowed: false });
+            }
+        }, 5000);
+    }
+
+    function stopPlanMonitor() {
+        if (planTimer) clearInterval(planTimer);
+        planTimer = null;
+        if (planSubRef && planSubHandler) planSubRef.off('value', planSubHandler);
+        planSubRef = null;
+        planSubHandler = null;
+    }
+
+    async function recheckPlan(button) {
+        button.disabled = true;
+        const label = button.textContent;
+        button.textContent = 'Verificando…';
+        try {
+            planAccess = await fetchPlanAccess();
+            if (!planAccess.allowed) {
+                if (roomRef) blockPartyForPlan();
+                else showPlanGate(planAccess);
+                showError(elements.planError, 'Ainda não encontramos um plano ativo nesta conta. Confira se entrou com a mesma conta do DJ.');
+                return;
+            }
+            showError(elements.planError);
+            if (roomRef) {
+                unblockPartyForPlan();
+                startPlanMonitor();
+            } else if (pendingPartyName) {
+                const name = pendingPartyName;
+                pendingPartyName = '';
+                await createParty(name);
+            } else {
+                showSetup(elements.connect);
+                refreshResumeCard();
+            }
+        } catch (error) {
+            if (!error.planGate) console.error(error);
+        } finally {
+            button.disabled = false;
+            button.textContent = label;
+        }
     }
 
     function normalizeSong(raw) {
@@ -529,6 +728,19 @@
     }
 
     async function playCurrent({ resumeAt = 0, autoplay = true, intro = true } = {}) {
+        if (planBlocked) {
+            currentSongId = '';
+            elements.startPlayback.hidden = true;
+            elements.idle.hidden = false;
+            elements.nowPlaying.hidden = true;
+            elements.stage.classList.remove('is-playing');
+            await roomRef?.child('now_playing').set({ playing: false }).catch(() => {});
+            showPlanBanner('');
+            elements.planOverlay.hidden = false;
+            elements.planOverlayRecheck.focus();
+            renderQueue();
+            return;
+        }
         if (!queue.length || !roomRef) {
             currentSongId = '';
             // Ao pular a última música, a tela voltava ao estado vazio mas o
@@ -743,7 +955,7 @@
     }
 
     async function togglePlayback() {
-        if (scoreShowing || transitionBusy) return;
+        if (scoreShowing || transitionBusy || planBlocked) return;
         if (!currentSongId) {
             if (queue.length) await playCurrent();
             return;
@@ -1018,6 +1230,7 @@
         elements.stage.focus({ preventScroll: true });
         showToolbar();
         requestWakeLock();
+        startPlanMonitor();
     }
 
     async function requestWakeLock() {
@@ -1044,6 +1257,7 @@
     }
 
     async function createParty(name) {
+        await ensurePlanAccess();
         showError(elements.roomError);
         await loadCatalog();
         if (!catalog.length) throw new Error('O catálogo não pôde ser carregado.');
@@ -1083,6 +1297,7 @@
     }
 
     async function resumeParty() {
+        await ensurePlanAccess();
         const session = readSession();
         if (!session || session.uid !== currentUser?.uid) throw new Error('A festa anterior não está mais disponível.');
         await loadCatalog();
@@ -1121,6 +1336,10 @@
     }
 
     async function endParty() {
+        stopPlanMonitor();
+        planBlocked = false;
+        showPlanBanner('');
+        elements.planOverlay.hidden = true;
         stopRoomListeners();
         stopTransitionAudio();
         transitionBusy = false;
@@ -1207,6 +1426,8 @@
 
     document.getElementById('tvForgetParty').addEventListener('click', () => forgetSavedParty().catch(console.warn));
     elements.startPairing.addEventListener('click', startPairing);
+    elements.planRecheck.addEventListener('click', event => recheckPlan(event.currentTarget));
+    elements.planOverlayRecheck.addEventListener('click', event => recheckPlan(event.currentTarget));
 
     elements.logout.addEventListener('click', async () => { if (roomRef) await endParty(); await auth.signOut(); });
     document.getElementById('tvChangeRoom').addEventListener('click', async () => {
@@ -1305,6 +1526,7 @@
 
     function handleRemoteBack() {
         if (!elements.stage.hidden) {
+            if (!elements.planOverlay.hidden) { elements.planOverlayRecheck.focus(); return; }
             if (elements.stage.classList.contains('show-access')) {
                 toggleAccess(false);
                 elements.showAccess.focus();
@@ -1368,7 +1590,7 @@
         currentHostUid = '';
         currentHostName = '';
         elements.logout.hidden = !user;
-        if (!user) { showSetup(elements.auth); return; }
+        if (!user) { stopPlanMonitor(); planAccess = null; planBlocked = false; pendingPartyName = ''; showSetup(elements.auth); return; }
         try {
             const token = await user.getIdTokenResult();
             currentHostUid = token.claims.djUid || user.uid;
@@ -1380,15 +1602,20 @@
         elements.identity.textContent = `Conectado como ${currentHostName}`;
         if (activePairing?.partyName && !pairedPartyStarting) {
             pairedPartyStarting = true;
-            try { await createParty(activePairing.partyName); }
+            pendingPartyName = activePairing.partyName;
+            try { await createParty(activePairing.partyName); pendingPartyName = ''; }
             catch (error) {
-                console.error('Falha ao abrir festa pareada:', error);
-                showSetup(elements.auth);
-                showError(elements.authError, error.message || 'Não foi possível abrir a festa pareada.');
+                if (!error.planGate) {
+                    console.error('Falha ao abrir festa pareada:', error);
+                    showSetup(elements.auth);
+                    showError(elements.authError, error.message || 'Não foi possível abrir a festa pareada.');
+                }
             } finally { pairedPartyStarting = false; }
             return;
         }
         try { elements.partyInput.value = localStorage.getItem('lastStandalonePartyName') || ''; } catch {}
+        planAccess = await fetchPlanAccess();
+        if (!planAccess.allowed) { showPlanGate(planAccess); return; }
         showSetup(elements.connect);
         refreshResumeCard();
         loadCatalog().catch(error => console.warn('Catálogo ainda não disponível:', error));
