@@ -244,3 +244,15 @@
         font-size: clamp(1rem, 2.2cqw, 1.8rem);
     }
 }
+
+/* Como a nota foi formada: componentes reais, sem prometer precisao de melodia. */
+.sf-breakdown { position: relative; z-index: 1; width: min(88vw, 560px); margin-top: clamp(14px, 3vh, 28px); display: grid; gap: 7px; }
+.sf-breakdown-row { display: grid; grid-template-columns: minmax(110px, auto) 1fr 34px; align-items: center; gap: 12px; color: #e8e2f2; font: 700 clamp(.72rem, 1.4vw, .95rem)/1.2 'Montserrat', sans-serif; text-align: left; }
+.sf-breakdown-label small { color: #b9a8cc; font-weight: 700; }
+.sf-breakdown-track { height: 9px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+.sf-breakdown-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff7a00, #ff4fd8, #8a3ffc); }
+.sf-breakdown-row b { text-align: right; color: #fff; }
+@media (min-width: 981px), (min-width: 881px) and (max-width: 980px) and (pointer: fine) {
+    .cabin-pc-page #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .sf-breakdown { width: min(100%, 440px); margin-top: 12px; gap: 5px; }
+    .cabin-pc-page #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .sf-breakdown-row { font-size: .72rem; }
+}

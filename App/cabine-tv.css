@@ -182,3 +182,9 @@
 .tv-plan-overlay p { max-width: 720px; margin: 0; color: #d8dbe5; font: 700 clamp(.95rem,1.6vw,1.25rem)/1.45 'Montserrat', sans-serif; }
 .tv-plan-overlay .tv-plan-qr { width: 168px; height: 168px; }
 .tv-plan-overlay .tv-primary-button { min-width: min(420px, 86vw); }
+/* Como a nota foi formada na TV (plateia/ajustes do DJ, sem microfone fingido). */
+.tv-score-breakdown { position: relative; z-index: 1; width: min(88vw, 560px); margin-top: clamp(14px, 3vh, 28px); display: grid; gap: 7px; }
+.tv-score-breakdown-row { display: grid; grid-template-columns: minmax(110px, auto) 1fr 34px; align-items: center; gap: 12px; color: #e8e2f2; font: 700 clamp(.72rem, 1.4vw, .95rem)/1.2 'Montserrat', sans-serif; text-align: left; }
+.tv-score-breakdown-track { height: 9px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+.tv-score-breakdown-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff7a00, #ff4fd8, #8a3ffc); }
+.tv-score-breakdown-row b { text-align: right; color: #fff; }

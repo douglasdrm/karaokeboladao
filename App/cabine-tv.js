@@ -68,7 +68,7 @@
         queuePanel: document.getElementById('tvQueuePanel'), queue: document.getElementById('tvQueue'),
         score: document.getElementById('tvScore'), scoreValue: document.getElementById('tvScoreValue'),
         scoreLabel: document.getElementById('tvScoreLabel'), scoreSinger: document.getElementById('tvScoreSinger'),
-        scorePhrase: document.getElementById('tvScorePhrase'), ranking: document.getElementById('tvRanking'),
+        scorePhrase: document.getElementById('tvScorePhrase'), scoreBreakdown: document.getElementById('tvScoreBreakdown'), ranking: document.getElementById('tvRanking'),
         rankingList: document.getElementById('tvRankingList'), rankingTicker: document.getElementById('tvRankingTicker'),
         rankingLeader: document.getElementById('tvRankingLeader'), rankingLeaderScore: document.getElementById('tvRankingLeaderScore'),
         reactionLayer: document.getElementById('tvReactionLayer'), youtubeRequests: document.getElementById('tvYoutubeRequests'),
@@ -854,12 +854,32 @@
         if (isYoutube(entry)) youtubePlayer?.pauseVideo(); else elements.video.pause();
         await publishPlaying(false).catch(() => {});
         let votes = {};
-        try { votes = (await roomRef.child('now_playing/votes').once('value')).val() || {}; } catch {}
-        let finalScore = typeof forcedScore === 'number' ? forcedScore : 70 + Math.floor(Math.random() * 25);
-        const values = Object.values(votes).map(vote => Number(vote?.stars)).filter(value => value >= 1 && value <= 5);
-        if (values.length && forcedScore === null) {
-            const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-            finalScore = Math.round(finalScore * .7 + (average / 5 * 100) * .3);
+        let scoreSettings = null;
+        try {
+            const [votesSnap, settingsSnap] = await Promise.all([
+                roomRef.child('now_playing/votes').once('value'),
+                roomRef.child('host_state/scoreSettings').once('value')
+            ]);
+            votes = votesSnap.val() || {};
+            scoreSettings = settingsSnap.val();
+        } catch {}
+        // Mesma composicao do PC, sem fingir microfone na TV: valem os ajustes
+        // do DJ, a plateia e o tempero aleatorio declarado no modo misto.
+        let finalScore;
+        let scoreMeta = { mode: 'manual', source: 'manual', voteCount: 0, fallback: false, sources: {}, explanation: [] };
+        if (typeof forcedScore === 'number') {
+            finalScore = forcedScore;
+        } else if (scoreSettings && scoreSettings.enableScore === false) {
+            finalScore = 0;
+            scoreMeta = { ...scoreMeta, mode: scoreSettings.scoreMode || 'mic', source: 'disabled' };
+        } else {
+            const result = window.ScoreCore.calculate({
+                settings: scoreSettings || { scoreMode: 'audience' },
+                votes,
+                micAvailable: false
+            });
+            finalScore = result.score;
+            scoreMeta = result.meta;
         }
         finalScore = Math.max(0, Math.min(100, finalScore));
         forcedScore = null;
@@ -867,7 +887,7 @@
             singer: entry.singer || 'Cantor', singerUid: entry.singerUid || null,
             recipientVersion: 1,
             recipientUids: [...new Set([entry.singerUid, entry.requesterUid].filter(Boolean))],
-            title: entry.title || '', artist: entry.artist || '', score: finalScore,
+            title: entry.title || '', artist: entry.artist || '', score: finalScore, scoreMeta,
             timestamp: firebase.database.ServerValue.TIMESTAMP
         };
         elements.score.classList.add('is-suspense');
@@ -876,6 +896,7 @@
         elements.scoreValue.textContent = '--';
         elements.scoreSinger.textContent = `Segura o coração, ${entry.singer || 'Cantor'}!`;
         elements.scorePhrase.textContent = '';
+        if (elements.scoreBreakdown) elements.scoreBreakdown.replaceChildren();
         elements.score.hidden = false;
         spawnApplauseBurst();
         await playTransitionAudio('../SFX/Aplausos.mp3', AUDIO_DURATIONS['Aplausos.mp3']);
@@ -892,10 +913,33 @@
         const phrases = SCORE_PHRASES[category];
         elements.score.classList.remove('is-suspense');
         elements.score.classList.add('is-final');
-        elements.scoreLabel.textContent = 'NOTA FINAL';
+        const sourceLabels = {
+            random: 'NOTA ALEATÓRIA', mic: 'NOTA DO MICROFONE',
+            audience: `NOTA DA PLATEIA · ${scoreMeta.voteCount} ${scoreMeta.voteCount === 1 ? 'VOTO' : 'VOTOS'}`,
+            mixed: scoreMeta.voteCount > 0 ? `NOTA MISTA · ${scoreMeta.voteCount} ${scoreMeta.voteCount === 1 ? 'VOTO' : 'VOTOS'}` : 'NOTA MISTA · SEM VOTOS DA PLATEIA',
+            'fallback-mic': 'SEM VOTOS · NOTA DO MICROFONE',
+            'fallback-audience': 'SEM MICROFONE NA TV · NOTA DA PLATEIA',
+            'fallback-random': 'FONTE INDISPONÍVEL · NOTA ALEATÓRIA',
+            manual: 'NOTA DEFINIDA PELO DJ', disabled: 'NOTA DESATIVADA'
+        };
+        elements.scoreLabel.textContent = sourceLabels[scoreMeta.source] || 'NOTA FINAL';
         elements.scoreValue.textContent = finalScore;
         elements.scoreSinger.textContent = entry.singer || 'Cantor';
         elements.scorePhrase.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+        if (elements.scoreBreakdown) {
+            elements.scoreBreakdown.replaceChildren(...(scoreMeta.explanation || []).slice(0, 6).map(item => {
+                const row = document.createElement('div'); row.className = 'tv-score-breakdown-row';
+                const label = document.createElement('span');
+                label.textContent = item.weight ? `${item.label} ${Math.round(item.weight)}%` : item.label;
+                const track = document.createElement('span'); track.className = 'tv-score-breakdown-track';
+                const fill = document.createElement('i');
+                fill.style.width = `${Math.max(0, Math.min(100, Number(item.value) || 0))}%`;
+                track.append(fill);
+                const value = document.createElement('b'); value.textContent = Math.round(Number(item.value) || 0);
+                row.append(label, track, value);
+                return row;
+            }));
+        }
         const finalAudio = playTransitionAudio(`../SFX/${sound}`, AUDIO_DURATIONS[sound]);
         await Promise.all([
             roomRef.child('display_score').set({ ...payload, timestamp: Date.now(), revealAt: Date.now() }),
