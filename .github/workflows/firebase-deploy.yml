@@ -1,0 +1,52 @@
+name: Deploy Firebase (regras e functions)
+
+# Publica as regras do Realtime Database e as Cloud Functions quando a
+# main muda nesses arquivos. O site continua na Vercel.
+# Requer o secret FIREBASE_SERVICE_ACCOUNT no repositorio (JSON da conta
+# de servico). Sem o secret, o job falha sem publicar nada.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'firebase-rules.json'
+      - 'firebase.json'
+      - '.firebaserc'
+      - 'functions/**'
+      - '.github/workflows/firebase-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: Instalar dependencias das functions
+        working-directory: functions
+        run: npm ci
+
+      - name: Autenticar no Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Publicar regras e functions
+        run: >-
+          npx --yes firebase-tools@latest deploy
+          --only database,functions
+          --project karaoke-party-online
+          --non-interactive
