@@ -7,7 +7,7 @@
     <title>Cabine na TV | Karaoke Party</title>
     <link rel="icon" type="image/png" href="../Assets/brand/favicon-64.png">
     <link rel="stylesheet" href="cabine-tv-base.css?v=6">
-    <link rel="stylesheet" href="cabine-tv.css?v=16">
+    <link rel="stylesheet" href="cabine-tv.css?v=17">
     <link rel="stylesheet" href="karaoke-theme.css?v=4">
     <link rel="stylesheet" href="playback-theme.css?v=12">
     <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
@@ -79,6 +79,22 @@
                 <strong>Como o DJ controla?</strong>
                 Use o QR do DJ, o menor e roxo, após abrir a festa. Para cantar, o DJ pode alternar para a Área do Cantor no próprio celular.
             </aside>
+        </section>
+
+        <section id="tvPlanGate" class="tv-setup-card tv-plan-gate" hidden>
+            <p class="tv-eyebrow" id="tvPlanEyebrow">PLANO DO ANFITRIÃO</p>
+            <h1 id="tvPlanTitle">Período de teste encerrado</h1>
+            <p class="tv-description" id="tvPlanText">Para abrir a festa nesta TV, escolha um plano pelo celular ou computador.</p>
+            <div class="tv-plan-qr-wrap">
+                <div id="tvPlanQr" class="tv-plan-qr" aria-label="QR Code para escolher um plano"></div>
+                <div>
+                    <span>ESCANEIE COM O CELULAR</span>
+                    <strong>Escolher meu plano</strong>
+                    <small>Entre com a mesma conta do DJ. Convidados continuam entrando grátis.</small>
+                </div>
+            </div>
+            <button id="tvPlanRecheck" class="tv-primary-button" type="button">Já escolhi, verificar de novo</button>
+            <p id="tvPlanError" class="tv-error" role="alert" hidden></p>
         </section>
     </main>
 
@@ -169,6 +185,15 @@
         <button id="tvStartPlayback" class="tv-start-playback" type="button" hidden>Continuar apresentação</button>
         <div id="tvProgress" class="tv-progress"><span></span></div>
 
+
+        <aside id="tvPlanBanner" class="tv-plan-banner" hidden aria-live="polite"></aside>
+        <section id="tvPlanOverlay" class="tv-plan-overlay" hidden aria-live="polite">
+            <p class="tv-eyebrow">PLANO DO ANFITRIÃO</p>
+            <h2 id="tvPlanOverlayTitle">Tempo de festa encerrado</h2>
+            <p id="tvPlanOverlayText">A fila está guardada. Escolha ou renove o plano pelo celular para continuar de onde parou.</p>
+            <div id="tvPlanOverlayQr" class="tv-plan-qr" aria-label="QR Code para escolher um plano"></div>
+            <button id="tvPlanOverlayRecheck" class="tv-primary-button" type="button">Já renovei, continuar a festa</button>
+        </section>
         <nav id="tvToolbar" class="tv-toolbar" aria-label="Controles da tela">
             <button id="tvSound" type="button"><svg class="tv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg><span id="tvSoundLabel">Ativar som</span></button>
             <button id="tvShowAccess" type="button"><svg class="tv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01"/></svg><span id="tvShowAccessLabel">Mostrar QR Codes</span></button>
@@ -184,6 +209,7 @@
         }
     </script>
     <script src="qrcode.min.js"></script>
-    <script src="cabine-tv.js?v=18" defer></script>
+    <script src="plan-access.js?v=1"></script>
+    <script src="cabine-tv.js?v=20" defer></script>
 </body>
 </html>
