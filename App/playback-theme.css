@@ -825,6 +825,18 @@ body:has(.pair-shell) .pair-card {
     box-shadow: var(--kp-focus);
 }
 
+/* TV/controle remoto: foco unico, grosso e legivel de longe, na cor de
+   foco do produto (vale para setup, palco, toolbar e pedidos). */
+:where(.tv-setup,.tv-stage) :is(button,a,input,select,textarea):focus-visible {
+    outline: 4px solid var(--color-focus) !important;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 2px rgba(245,244,250,.9), 0 0 0 10px rgba(138, 63, 252,.28) !important;
+}
+/* Rotulos do palco da TV na cor prioritaria, como o fullscreen do PC. */
+.tv-now-playing > span, .tv-queue-panel > p, .tv-queue-panel li:first-child span {
+    color: var(--brand-orange) !important;
+}
+
 /* Overscan da audiencia: ticker cresce para cima com respiro embaixo (fundo
    continua full-bleed), progresso/tempo/fila/banner entram na safe-area.
    So audiencia; o fullscreen da Cabine PC nao muda. */
