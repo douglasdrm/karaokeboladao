@@ -148,7 +148,7 @@
     let trialTimer = null;
     let premiumTimer = null;
 
-    const TRIAL_LIMIT_MS = 1800000; // 30 Minutos
+    const TRIAL_LIMIT_MS = window.PlanAccess?.TRIAL_LIMIT_MS || 1800000; // 30 Minutos
 
     // ─── SaaS Room Auth & Firebase Config ──────────────────────────────────────────
 
@@ -734,16 +734,19 @@
             }
 
             const sub = userData.subscription;
-            trialUsedMs = userData.trialUsedMs || 0;
+            const access = window.PlanAccess
+                ? window.PlanAccess.evaluatePlanAccess(userData)
+                : { state: 'trial-expired', trialUsedMs: userData.trialUsedMs || 0 };
+            trialUsedMs = access.trialUsedMs;
             const hasWhatsapp = !!userData.whatsapp;
 
-            if (isPremium || (sub && (sub.active === true || sub.status === 'active') && sub.expiresAt > Date.now())) {
+            if (isPremium || access.state === 'premium') {
                 isPremium = true;
                 subscriptionData = sub;
                 startPremiumCountdown();
                 openStartRoomModal(false, hasWhatsapp);
             } else {
-                const isRealPlan = sub && sub.plan && sub.plan !== 'Free Trial' && sub.plan !== 'Gratuito';
+                const isRealPlan = access.state === 'expired-plan';
                 if (isRealPlan) {
                     const modal = document.getElementById('trialExpiredModal');
                     if (modal) {
@@ -758,7 +761,7 @@
                     return;
                 }
 
-                if (trialUsedMs >= TRIAL_LIMIT_MS) {
+                if (access.state === 'trial-expired') {
                     document.getElementById('trialExpiredModal').style.display = 'flex';
                 } else {
                     openStartRoomModal(true, hasWhatsapp);
