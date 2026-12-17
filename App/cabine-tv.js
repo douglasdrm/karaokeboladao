@@ -351,8 +351,18 @@
     async function fetchPlanAccess() {
         if (!window.PlanAccess) return { state: 'error', allowed: false };
         try {
-            const snap = await db.ref(`users/${currentHostUid}`).once('value');
-            const userData = snap.val() || {};
+            // Le so os campos de plano: a sessao pareada da TV (token com
+            // djUid) nao tem acesso ao cadastro inteiro do anfitriao.
+            const [subSnap, trialSnap, bannedSnap] = await Promise.all([
+                db.ref(`users/${currentHostUid}/subscription`).once('value'),
+                db.ref(`users/${currentHostUid}/trialUsedMs`).once('value'),
+                db.ref(`users/${currentHostUid}/isBanned`).once('value')
+            ]);
+            const userData = {
+                subscription: subSnap.val(),
+                trialUsedMs: trialSnap.val() || 0,
+                isBanned: bannedSnap.val() === true
+            };
             const access = window.PlanAccess.evaluatePlanAccess(userData);
             if (!userData.subscription && access.state === 'trial') {
                 db.ref(`users/${currentHostUid}/subscription`).set({
