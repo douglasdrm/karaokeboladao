@@ -18,6 +18,8 @@
 
     let maxVolume = 0;
     let micSongSamples = 0;
+    let micPerformanceFrames = []; // metricas agregadas ~10/s, sem audio gravado
+    let micLastFrameAt = 0;
     let performanceScoreSettings = null;
 
     let audioContext = null, analyzer = null, dataArray = null;
@@ -137,7 +139,7 @@
 
         minRandomScore: 75,
 
-        scoreWeights: { mic: 20, audience: 70, random: 10 },
+        scoreWeights: { mic: 35, audience: 60, random: 5 },
 
         difficulty: 'normal'
 
@@ -1746,7 +1748,12 @@
 
             analyzer.getByteFrequencyData(dataArray);
 
-            const avg = dataArray.reduce((p, c) => p + c, 0) / dataArray.length;
+            const binHz = (micContext?.sampleRate || 48000) / analyzer.fftSize;
+            const firstBin = Math.max(1, Math.floor(50 / binHz));
+            const lastBin = Math.min(dataArray.length - 1, Math.ceil(8000 / binHz));
+            let sum = 0;
+            for (let i = firstBin; i <= lastBin; i++) sum += dataArray[i];
+            const avg = sum / Math.max(1, lastBin - firstBin + 1);
 
             const percentage = Math.min(100, (avg / 140) * 100);
 
@@ -1826,6 +1833,7 @@
 
         localStorage.setItem('karaokeSettings', JSON.stringify(settings));
 
+        publishHostState({ scoreSettings: { ...ScoreCore.normalizeSettings(settings), enableScore } });
         closeSettings();
         const effectiveScoreSettings = isPlaying ? performanceScoreSettings : settings;
         if (!scoreSettingsNeedMic(effectiveScoreSettings)) stopMic('song');
@@ -3084,8 +3092,11 @@
                 enableScore: settings.enableScore !== false,
                 difficulty: settings.difficulty || 'normal'
             };
+            publishHostState({ scoreSettings: performanceScoreSettings });
             maxVolume = 0;
             micSongSamples = 0;
+            micPerformanceFrames = [];
+            micLastFrameAt = 0;
             refreshRankingTicker();
             stopAmbientMusic();
             forcedScore = null;
@@ -3441,10 +3452,11 @@
             ...ScoreCore.normalizeSettings(settings), enableScore: settings.enableScore !== false
         };
         const scoreEnabled = scoreSettings.enableScore !== false;
-        const technicalBase = 70 + Math.floor(Math.random() * 15);
-        const technicalVolumeBonus = Math.floor((maxVolume / 150) * 15);
-        const technicalScore = Math.max(0, Math.min(100, technicalBase + technicalVolumeBonus));
-        const microphoneAvailable = micSongSamples > 0 && Number.isFinite(maxVolume) && maxVolume > 0;
+        // Nota do microfone = apresentacao medida (presenca, energia,
+        // estabilidade, dinamica), sem sorteio escondido e sem julgar melodia.
+        const micAnalysis = ScoreCore.analyzePerformance(micPerformanceFrames, { difficulty: scoreSettings.difficulty });
+        const technicalScore = micAnalysis.available ? micAnalysis.score : null;
+        const microphoneAvailable = micAnalysis.available;
 
         if (typeof forceScore === 'number') {
             finalScore = forceScore;
@@ -3461,7 +3473,7 @@
                 votes: currentVotes,
                 micAvailable: microphoneAvailable,
                 micScore: technicalScore,
-                legacyScore: technicalScore
+                micComponents: micAnalysis.components
             });
             finalScore = result.score;
             scoreMeta = result.meta;
@@ -3576,10 +3588,16 @@
                 const sourceLabels = {
                     random: 'NOTA ALEATÓRIA', mic: 'NOTA DO MICROFONE', audience: `NOTA DA PLATEIA · ${scoreMeta.voteCount} ${scoreMeta.voteCount === 1 ? 'VOTO' : 'VOTOS'}`,
                     mixed: scoreMeta.voteCount > 0 ? `NOTA MISTA · ${scoreMeta.voteCount} ${scoreMeta.voteCount === 1 ? 'VOTO' : 'VOTOS'}` : 'NOTA MISTA · SEM VOTOS DA PLATEIA',
-                    'fallback-legacy': 'SEM VOTOS · NOTA AUTOMÁTICA', 'fallback-random': 'FONTE INDISPONÍVEL · NOTA ALEATÓRIA',
+                    'fallback-mic': 'SEM VOTOS · NOTA DO MICROFONE', 'fallback-audience': 'MICROFONE INDISPONÍVEL · NOTA DA PLATEIA', 'fallback-random': 'FONTE INDISPONÍVEL · NOTA ALEATÓRIA',
                     manual: 'NOTA DEFINIDA PELO DJ', 'manual-secret': 'NOTA ESPECIAL'
                 };
                 const sourceLabel = sourceLabels[scoreMeta.source] || 'NOTA FINAL';
+                const breakdown = (scoreMeta.explanation || []).slice(0, 6).map(item => `
+                    <div class="sf-breakdown-row">
+                        <span class="sf-breakdown-label">${safeEscape(item.label)}${item.weight ? ` <small>${Math.round(item.weight)}%</small>` : ''}</span>
+                        <span class="sf-breakdown-track"><i style="width:${Math.max(0, Math.min(100, Number(item.value) || 0))}%"></i></span>
+                        <b>${Math.round(Number(item.value) || 0)}</b>
+                    </div>`).join('');
                 targetPlayer.innerHTML = `
     <div class="score-final-overlay">
         <div class="cn-stage-glow"></div>
@@ -3587,6 +3605,7 @@
         <div class="sf-score-value">${finalScore}</div>
         <div class="sf-singer">${safeEscape(singer)}</div>
         <div class="sf-phrase">${phrase}</div>
+        ${breakdown ? `<div class="sf-breakdown" aria-label="Como a nota foi formada">${breakdown}</div>` : ''}
         <div class="cn-equalizer" aria-hidden="true">
             <span class="cn-bar bar-1"></span>
             <span class="cn-bar bar-2"></span>
@@ -4116,6 +4135,49 @@
         const calibValue = document.getElementById('calibVolVal'); if (calibValue) calibValue.textContent = '0';
     }
 
+    // Um quadro agregado do microfone: nivel, pico, fracao de energia na
+    // faixa da voz e pitch por autocorrelacao leve (janela de 1024 amostras).
+    // Serve para presenca/energia/estabilidade; nao compara com a melodia.
+    function measureMicFrame(timeData, freqData, binHz, sampleRate) {
+        let sumSquares = 0; let peak = 0;
+        for (let i = 0; i < timeData.length; i++) {
+            const value = timeData[i];
+            sumSquares += value * value;
+            const abs = Math.abs(value);
+            if (abs > peak) peak = abs;
+        }
+        const rms = Math.sqrt(sumSquares / timeData.length);
+        const rmsDb = 20 * Math.log10(Math.max(rms, 1e-6));
+        let voiceEnergy = 0; let totalEnergy = 0;
+        for (let i = 1; i < freqData.length; i++) {
+            const hz = i * binHz;
+            if (hz > 8000) break;
+            const energy = freqData[i] * freqData[i];
+            totalEnergy += energy;
+            if (hz >= 80 && hz <= 1400) voiceEnergy += energy;
+        }
+        const voiceRatio = totalEnergy > 0 ? voiceEnergy / totalEnergy : 0;
+        let pitchHz = 0; let clarity = 0;
+        if (rmsDb > -48) {
+            const size = 1024;
+            const minLag = Math.floor(sampleRate / 700);
+            const maxLag = Math.min(size - 2, Math.ceil(sampleRate / 65));
+            let bestLag = -1; let bestCorr = 0;
+            for (let lag = minLag; lag <= maxLag; lag++) {
+                let corr = 0; let energyA = 0; let energyB = 0;
+                for (let i = 0; i + lag < size; i++) {
+                    corr += timeData[i] * timeData[i + lag];
+                    energyA += timeData[i] * timeData[i];
+                    energyB += timeData[i + lag] * timeData[i + lag];
+                }
+                const normalized = corr / Math.sqrt(Math.max(energyA * energyB, 1e-12));
+                if (normalized > bestCorr) { bestCorr = normalized; bestLag = lag; }
+            }
+            if (bestLag > 0 && bestCorr > 0.5) { pitchHz = sampleRate / bestLag; clarity = bestCorr; }
+        }
+        return { rmsDb, peak, voiceRatio, pitchHz, clarity };
+    }
+
     async function startMic(reason = 'song') {
         micReasons.add(reason);
         const testButton = document.getElementById('testMicButton');
@@ -4136,17 +4198,32 @@
                 // Contexto próprio: nunca substitui o processamento do vídeo e do tom.
                 micContext = new (window.AudioContext || window.webkitAudioContext)();
                 const source = micContext.createMediaStreamSource(stream);
-                analyzer = micContext.createAnalyser(); analyzer.fftSize = 256;
+                analyzer = micContext.createAnalyser(); analyzer.fftSize = 2048;
                 source.connect(analyzer);
                 dataArray = new Uint8Array(analyzer.frequencyBinCount);
+                const timeData = new Float32Array(analyzer.fftSize);
                 if (micContext.state === 'suspended') await micContext.resume();
                 const check = () => {
                     if (!analyzer || generation !== micGeneration) return;
                     analyzer.getByteFrequencyData(dataArray);
-                    const avg = dataArray.reduce((p, c) => p + c, 0) / dataArray.length;
+                    analyzer.getFloatTimeDomainData(timeData);
+                    // Nivel medio na faixa audivel util (mantem a escala do VU/calibracao).
+                    const binHz = micContext.sampleRate / analyzer.fftSize;
+                    const firstBin = Math.max(1, Math.floor(50 / binHz));
+                    const lastBin = Math.min(dataArray.length - 1, Math.ceil(8000 / binHz));
+                    let sum = 0;
+                    for (let i = firstBin; i <= lastBin; i++) sum += dataArray[i];
+                    const avg = sum / Math.max(1, lastBin - firstBin + 1);
                     if (micReasons.has('song')) {
                         micSongSamples++;
                         if (avg > maxVolume) maxVolume = avg;
+                        // Metricas agregadas a ~10/s para a nota de apresentacao.
+                        // Nenhum audio e gravado ou enviado.
+                        const now = performance.now();
+                        if (now - micLastFrameAt >= 100 && micPerformanceFrames.length < 3600) {
+                            micLastFrameAt = now;
+                            micPerformanceFrames.push(measureMicFrame(timeData, dataArray, binHz, micContext.sampleRate));
+                        }
                     }
                     const bar = document.getElementById('vuBar');
                     if (bar) bar.style.height = Math.min(100, avg / 140 * 100) + '%';

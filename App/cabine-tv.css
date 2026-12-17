@@ -165,3 +165,10 @@
     #tvConnect { margin-top: min(7vh, 62px); }
 }
 .tv-youtube-player{position:absolute;inset:0;z-index:1;background:#000}.tv-youtube-player iframe{width:100%;height:100%;border:0}.tv-youtube-requests{position:absolute;z-index:20;right:max(24px,var(--tv-safe-x));bottom:calc(100px + var(--tv-safe-y));width:min(420px,42vw);max-height:46vh;overflow:auto;padding:16px;border:1px solid rgba(255,80,216,.45);border-radius:18px;background:rgba(20,10,29,.94);box-shadow:0 18px 48px rgba(0,0,0,.42)}.tv-youtube-requests>div{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}.tv-youtube-requests span{color:#ff4fd8;font-size:11px;font-weight:800;letter-spacing:.14em}.tv-youtube-requests ol{display:grid;gap:10px;margin:0;padding:0;list-style:none}.tv-youtube-requests li{padding:10px;border-radius:12px;background:#ffffff0c}.tv-youtube-requests strong,.tv-youtube-requests small{display:block}.tv-youtube-requests small{opacity:.7;margin-top:3px}.tv-youtube-requests button{margin:9px 6px 0 0;min-height:46px;padding:10px 16px;border:0;border-radius:8px;background:#ff7a00;color:#180b00;font:inherit;font-weight:800}.tv-youtube-requests button:last-child{background:#ffffff18;color:#fff}.tv-check{display:flex;align-items:flex-start;gap:9px;text-align:left;font-size:.84rem;line-height:1.35}.tv-check input{width:auto;margin-top:2px}
+
+/* Como a nota foi formada na TV (plateia/ajustes do DJ, sem microfone fingido). */
+.tv-score-breakdown { position: relative; z-index: 1; width: min(88vw, 560px); margin-top: clamp(14px, 3vh, 28px); display: grid; gap: 7px; }
+.tv-score-breakdown-row { display: grid; grid-template-columns: minmax(110px, auto) 1fr 34px; align-items: center; gap: 12px; color: #e8e2f2; font: 700 clamp(.72rem, 1.4vw, .95rem)/1.2 'Montserrat', sans-serif; text-align: left; }
+.tv-score-breakdown-track { height: 9px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+.tv-score-breakdown-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff7a00, #ff4fd8, #8a3ffc); }
+.tv-score-breakdown-row b { text-align: right; color: #fff; }

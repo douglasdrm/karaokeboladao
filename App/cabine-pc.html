@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="cabin-layout.css?v=6">
     <link rel="stylesheet" href="cabine-pc-v2.css?v=11">
     <link rel="stylesheet" href="cabine-pc-overlays.css?v=10">
-    <link rel="stylesheet" href="show-style.css?v=8">
+    <link rel="stylesheet" href="show-style.css?v=9">
     <link rel="stylesheet" href="karaoke-theme.css?v=4">
     <link rel="stylesheet" href="playback-theme.css?v=11">
 </head>
@@ -418,6 +418,7 @@
                                     <input type="radio" name="scoreMode" value="mic" id="modeMic" checked="">
                                     A partir do Microfone
                                 </label>
+                                <small>Mede presença, energia, estabilidade e dinâmica da apresentação. Não compara com a melodia da música.</small>
                             </div>
                             <div class="score-mode-choice">
                                 <label class="radio-label">
@@ -438,9 +439,9 @@
                         <div class="score-weights-section" id="scoreWeightsSection" hidden>
                             <div class="setting-subtitle">Pesos do modo misto</div>
                             <div class="score-weights-grid">
-                                <label>Microfone <span><input type="number" id="setWeightMic" min="0" max="100" value="20">%</span></label>
-                                <label>Plateia <span><input type="number" id="setWeightAudience" min="0" max="100" value="70">%</span></label>
-                                <label>Aleatório <span><input type="number" id="setWeightRandom" min="0" max="100" value="10">%</span></label>
+                                <label>Microfone <span><input type="number" id="setWeightMic" min="0" max="100" value="35">%</span></label>
+                                <label>Plateia <span><input type="number" id="setWeightAudience" min="0" max="100" value="60">%</span></label>
+                                <label>Aleatório <span><input type="number" id="setWeightRandom" min="0" max="100" value="5">%</span></label>
                             </div>
                             <div id="scoreWeightTotal" class="score-weight-total" role="status">Total: 100%</div>
                             <small>Se uma fonte estiver indisponível, seu peso será redistribuído entre as fontes válidas.</small>
@@ -572,13 +573,13 @@
     <script src="party-core.js?v=5" defer></script>
     <script src="party-ui.js?v=1" defer></script>
     <script src="party-host.js?v=6" defer></script>
-    <script src="score-core.js?v=1"></script>
+    <script src="score-core.js?v=2"></script>
     <script src="social-core.js?v=4"></script>
     <script src="party-social.js?v=16"></script>
     <script src="challenge-core.js?v=4"></script>
     <script src="challenges.js?v=9" defer></script>
     <script src="room-access.js?v=3" defer></script>
-    <script src="audience-host.js?v=1" defer></script><script src="app.js?v=7.13" defer></script>
+    <script src="audience-host.js?v=1" defer></script><script src="app.js?v=7.14" defer></script>
     <script src="tour-host.js?v=2" defer></script>
 </body>
 
