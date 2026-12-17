@@ -109,8 +109,12 @@
         "stats": {
           ".write": "auth != null && auth.uid === $uid"
         },
+        "isBanned": {
+          ".read": "auth != null && auth.token.tvPairing === true && auth.token.djUid === $uid"
+        },
         "subscription": {
-          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && newData.child('active').val() === false && newData.child('status').val() === 'trial' && newData.child('plan').val() === 'Free Trial'",
+          ".read": "auth != null && auth.token.tvPairing === true && auth.token.djUid === $uid",
+          ".write": "auth != null && (auth.uid === $uid || (auth.token.tvPairing === true && auth.token.djUid === $uid)) && !data.exists() && newData.exists() && newData.child('active').val() === false && newData.child('status').val() === 'trial' && newData.child('plan').val() === 'Free Trial'",
           ".validate": "(auth != null && auth.token.email === 'douglasdrm@gmail.com') || newData.hasChildren(['active','status','plan','requestDate'])",
           "active": {
             ".validate": "(auth != null && auth.token.email === 'douglasdrm@gmail.com') || newData.val() === false"
@@ -129,7 +133,8 @@
           }
         },
         "trialUsedMs": {
-          ".write": "auth != null && auth.uid === $uid && newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val())"
+          ".read": "auth != null && auth.token.tvPairing === true && auth.token.djUid === $uid",
+          ".write": "auth != null && (auth.uid === $uid || (auth.token.tvPairing === true && auth.token.djUid === $uid)) && newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val())"
         }
       }
     }
