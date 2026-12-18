@@ -4,7 +4,7 @@
 #tvConnect .tv-form input { font-size: 1rem; }
 .tv-stage .tv-connection { color: var(--kp-lilac, #8A3FFC); }
 .tv-stage .tv-room-label { border-color: var(--kp-blue-line, rgba(138, 63, 252,.38)); background: var(--kp-blue-soft, rgba(138, 63, 252,.12)); }
-.tv-stage.is-offline::after { content: 'SEM INTERNET · TENTANDO RECONECTAR'; position: absolute; z-index: 40; left: 50%; top: calc(92px + var(--tv-safe-y)); padding: 9px 14px; border: 1px solid rgba(255,137,150,.42); border-radius: 999px; color: #ffd2d7; background: rgba(45,8,14,.9); font: 800 .62rem/1 'Montserrat', sans-serif; letter-spacing: .1em; transform: translateX(-50%); }
+.tv-stage.is-offline::after { content: 'SEM INTERNET · TENTANDO RECONECTAR'; position: absolute; z-index: 40; left: 50%; top: calc(72px + var(--tv-safe-y)); padding: 9px 14px; border: 1px solid rgba(255,137,150,.42); border-radius: 999px; color: #ffd2d7; background: rgba(45,8,14,.9); font: 800 .62rem/1 'Montserrat', sans-serif; letter-spacing: .1em; transform: translateX(-50%); }
 .tv-pairing-box { margin-top: 16px; padding: 14px; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; border: 1px solid rgba(255, 122, 0,.3); border-radius: 18px; background: rgba(255, 122, 0,.06); }
 .tv-pairing-box[hidden] { display: none; }
 .tv-pairing-qr { width: 132px; height: 132px; padding: 7px; border-radius: 12px; background: #fff; }
@@ -94,37 +94,55 @@
 .tv-new-party-divider[hidden] { display: none; }
 .tv-new-party-divider::before, .tv-new-party-divider::after { content: ''; flex: 1; height: 1px; background: var(--tv-border); }
 
-/* Faixa superior: cobre marcas gravadas no vídeo sem cobrir a interface da festa. */
+/* Faixa superior compacta: cobre marcas gravadas no vídeo sem cobrir a
+   interface da festa. A caixa central flutua dentro da faixa, com respiro,
+   e o bloco da esquerda tem largura limitada para o status nunca passar
+   por baixo dela (a caixa ocupa o centro: 35vw a 65vw). */
 .tv-stage::before {
     content: '';
     position: absolute;
     inset: 0 0 auto;
     z-index: 4;
-    height: calc(84px + var(--tv-safe-y));
+    height: calc(64px + var(--tv-safe-y));
     background: #000;
     pointer-events: none;
 }
 .tv-stage-header {
-    min-height: calc(84px + var(--tv-safe-y));
+    min-height: calc(64px + var(--tv-safe-y));
     padding-top: var(--tv-safe-y);
-    padding-bottom: 12px;
+    padding-bottom: 8px;
+    gap: 16px;
     background: transparent;
 }
+.tv-stage-header img { width: clamp(96px, 8.5vw, 140px); }
+.tv-party-copy {
+    max-width: calc(35vw - clamp(96px, 8.5vw, 140px) - max(28px, var(--tv-safe-x)) - 32px);
+}
+.tv-party-copy strong { font-size: clamp(.9rem, 1.4vw, 1.25rem); }
+.tv-status-line { flex-wrap: nowrap; min-width: 0; }
+.tv-connection { flex: 0 0 auto; font-size: .55rem; }
+.tv-controller-status {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .52rem;
+}
 .tv-now-playing {
-    top: 0;
-    width: min(38vw, 540px);
-    min-height: calc(84px + var(--tv-safe-y));
-    padding: calc(8px + var(--tv-safe-y)) 18px 9px;
+    top: calc(6px + var(--tv-safe-y));
+    width: min(30vw, 420px);
+    padding: 6px 14px 7px;
     display: grid;
     align-content: center;
-    border-top: 0;
-    border-radius: 0 0 14px 14px;
+    border-radius: 14px;
     background: var(--color-bg-surface, #17111F);
     backdrop-filter: none;
 }
-.tv-now-playing h1 { font-size: clamp(.82rem, 1.25vw, 1.12rem); }
-.tv-now-playing p { font-size: clamp(.54rem, .75vw, .68rem); }
-.tv-toolbar { top: calc(96px + var(--tv-safe-y)); }
+.tv-now-playing > span { font-size: .52rem; }
+.tv-now-playing h1 { margin: 3px 0 1px; font-size: clamp(.78rem, 1.1vw, 1rem); }
+.tv-now-playing p { font-size: clamp(.5rem, .65vw, .62rem); }
+.tv-toolbar { top: calc(76px + var(--tv-safe-y)); }
+.tv-idle { padding-top: max(8vh, calc(72px + var(--tv-safe-y))); }
 .tv-toolbar {
     max-width: calc(100vw - 24px);
     align-items: center;
@@ -143,7 +161,15 @@
 }
 
 @media (max-width: 900px) {
-    .tv-now-playing { width: min(43vw, 440px); padding-inline: 12px; }
+    /* Caixa em 32vw-68vw: nao cobre logo (esquerda) nem sala (direita).
+       Entre 761-900px o nome/status encurta com reticencias; abaixo de
+       760px o party-copy ja some pela regra do base. */
+    .tv-now-playing { width: min(36vw, 380px); padding-inline: 12px; }
+    .tv-party-copy {
+        max-width: calc(32vw - clamp(96px, 8.5vw, 140px) - max(28px, var(--tv-safe-x)) - 32px);
+    }
+    /* Sem largura para os dois status: fica o TV ONLINE e o nome da festa. */
+    .tv-controller-status { display: none; }
     /* top:auto obrigatorio: sem ele, top:48px + bottom:8px estica a toolbar
        pela tela toda em 761-900px e bloqueia os cliques da direita. */
     .tv-toolbar { top: auto; right: max(8px, var(--tv-safe-x)); bottom: calc(8px + var(--tv-safe-y)); max-width: min(92vw,520px); }
