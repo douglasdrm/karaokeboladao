@@ -75,7 +75,8 @@
         youtubeRequestsList: document.getElementById('tvYoutubeRequestsList'), youtubeApproval: document.getElementById('tvYoutubeApproval'),
         progress: document.querySelector('#tvProgress span'),
         startPlayback: document.getElementById('tvStartPlayback'), sound: document.getElementById('tvSound'),
-        soundLabel: document.getElementById('tvSoundLabel'), showAccessLabel: document.getElementById('tvShowAccessLabel')
+        soundLabel: document.getElementById('tvSoundLabel'), showAccessLabel: document.getElementById('tvShowAccessLabel'),
+        fullscreen: document.getElementById('tvFullscreen'), fullscreenLabel: document.getElementById('tvFullscreenLabel')
     };
 
     let currentUser = null;
@@ -95,6 +96,11 @@
     let requestRef = null;
     let requestHandler = null;
     let toolbarTimer = null;
+    let playbackGeneration = 0;
+    let videoRetryCount = 0;
+    let videoWatchdog = null;
+    let startPlaybackMode = 'play';
+    let videoFailureBusy = false;
     let lastTimePublish = 0;
     let suppressVideoEvents = false;
     let connectionRef = null;
@@ -758,7 +764,81 @@
         return elements.video.paused;
     }
 
+    function clearVideoWatchdog() {
+        clearTimeout(videoWatchdog);
+        videoWatchdog = null;
+    }
+
+    // Restabelece o elemento de video: apos reload/reentrada nenhum estado
+    // de erro, listener pendente ou src antigo pode prender o player.
+    function resetVideoElement() {
+        clearVideoWatchdog();
+        suppressVideoEvents = true;
+        try { elements.video.pause(); } catch {}
+        elements.video.removeAttribute('src');
+        try { elements.video.load(); } catch {}
+        suppressVideoEvents = false;
+    }
+
+    function showStartPlayback(mode, text) {
+        startPlaybackMode = mode;
+        elements.startPlayback.textContent = text;
+        elements.startPlayback.hidden = false;
+        elements.startPlayback.focus();
+    }
+
+    function armVideoWatchdog(generation, resumeAt) {
+        clearVideoWatchdog();
+        videoWatchdog = setTimeout(() => {
+            if (generation !== playbackGeneration || !currentSongId || isYoutube(queue[0])) return;
+            if (elements.video.readyState >= 2 && !elements.video.paused) return;
+            // Esperando toque do usuario ou pausado pelo DJ: nao e falha.
+            if (!elements.startPlayback.hidden) return;
+            if (elements.playbackLabel.textContent === 'PAUSADO') return;
+            handleVideoFailure(generation, resumeAt, 'watchdog');
+        }, 9000);
+    }
+
+    async function handleVideoFailure(generation, resumeAt = 0, reason = 'error') {
+        if (generation !== playbackGeneration || !currentSongId || isYoutube(queue[0]) || scoreShowing) return;
+        if (videoFailureBusy) return;
+        videoFailureBusy = true;
+        clearVideoWatchdog();
+        if (videoRetryCount < 2) {
+            videoRetryCount += 1;
+            const at = Math.max(resumeAt || 0, Number(elements.video.currentTime) || 0);
+            console.warn(`Video da TV falhou (${reason}); tentativa ${videoRetryCount} de 2.`);
+            await wait(800 * videoRetryCount);
+            if (generation !== playbackGeneration || !currentSongId) return;
+            suppressVideoEvents = true;
+            try { elements.video.pause(); } catch {}
+            elements.video.src = `${CDN_BASE_URL}${currentSongId}.mp4`;
+            elements.video.volume = volume;
+            elements.video.muted = !soundEnabled;
+            elements.video.load();
+            suppressVideoEvents = false;
+            if (at > 0) {
+                elements.video.addEventListener('loadedmetadata', () => {
+                    if (generation !== playbackGeneration) return;
+                    try { elements.video.currentTime = Math.min(at, Math.max(0, elements.video.duration - 1)); } catch {}
+                }, { once: true });
+            }
+            videoFailureBusy = false;
+            requestPlayback(generation, at);
+            armVideoWatchdog(generation, at);
+            return;
+        }
+        // Nunca tela preta eterna: o botao central pula para a proxima.
+        videoFailureBusy = false;
+        publishPlaying(false).catch(console.warn);
+        showStartPlayback('skip', 'Vídeo indisponível · tocar para pular');
+    }
+
     async function playCurrent({ resumeAt = 0, autoplay = true, intro = true } = {}) {
+        const generation = ++playbackGeneration;
+        videoRetryCount = 0;
+        videoFailureBusy = false;
+        clearVideoWatchdog();
         if (planBlocked) {
             currentSongId = '';
             elements.startPlayback.hidden = true;
@@ -814,9 +894,7 @@
             time: { current: resumeAt, total: 0 }
         });
         if (isYoutube(current)) {
-            suppressVideoEvents = true;
-            elements.video.pause(); elements.video.removeAttribute('src'); elements.video.load();
-            suppressVideoEvents = false;
+            resetVideoElement();
             elements.youtube.hidden = false;
             const player = await ensureYoutubePlayer();
             player.setVolume(Math.round(volume * 100));
@@ -824,19 +902,25 @@
             if (!autoplay) player.pauseVideo();
         } else {
             stopYoutube();
-            suppressVideoEvents = true;
-        elements.video.src = `${CDN_BASE_URL}${currentSongId}.mp4`;
-        elements.video.volume = volume;
-        elements.video.muted = !soundEnabled;
-        elements.video.load();
-        suppressVideoEvents = false;
-        if (resumeAt > 0) {
-            elements.video.addEventListener('loadedmetadata', () => {
-                try { elements.video.currentTime = Math.min(resumeAt, Math.max(0, elements.video.duration - 1)); } catch {}
-                if (autoplay) requestPlayback();
-            }, { once: true });
-        } else if (autoplay) requestPlayback();
-            if (!autoplay) elements.startPlayback.hidden = false;
+            // Player limpo a cada musica (inclusive ao retomar a festa):
+            // sem isso, um erro anterior deixava o elemento preso no preto.
+            resetVideoElement();
+            elements.video.src = `${CDN_BASE_URL}${currentSongId}.mp4`;
+            elements.video.volume = volume;
+            elements.video.muted = !soundEnabled;
+            elements.video.load();
+            if (resumeAt > 0) {
+                // O seek espera os metadados, mas o play NAO: antes, se o
+                // loadedmetadata nao disparasse, nada tocava e nao havia erro.
+                elements.video.addEventListener('loadedmetadata', () => {
+                    if (generation !== playbackGeneration) return;
+                    try { elements.video.currentTime = Math.min(resumeAt, Math.max(0, elements.video.duration - 1)); } catch {}
+                }, { once: true });
+            }
+            if (autoplay) {
+                requestPlayback(generation, resumeAt);
+                armVideoWatchdog(generation, resumeAt);
+            } else showStartPlayback('play', 'Continuar apresentação');
         }
         saveSession({ currentSongId, currentTime: resumeAt, wasPlaying: autoplay });
     }
@@ -995,19 +1079,47 @@
         else { if (isYoutube(queue[0])) youtubePlayer?.pauseVideo(); else elements.video.pause(); await publishPlaying(false); }
     }
 
-    function requestPlayback() {
+    function requestPlayback(generation = playbackGeneration, resumeAt = 0) {
         if (isYoutube(queue[0])) {
             try { youtubePlayer?.playVideo(); } catch {}
             return;
         }
-        elements.video.play().then(() => {
-            elements.startPlayback.hidden = true;
+        if (!elements.video.getAttribute('src')) {
+            if (currentSongId) handleVideoFailure(generation, resumeAt, 'sem-src');
+            return;
+        }
+        const attempt = elements.video.play();
+        if (!attempt?.catch) return;
+        attempt.then(() => {
+            if (generation !== playbackGeneration) return;
+            if (startPlaybackMode !== 'skip') elements.startPlayback.hidden = true;
             publishPlaying(true).catch(console.warn);
-        }).catch(() => {
-            elements.startPlayback.textContent = 'Iniciar apresentação';
-            elements.startPlayback.hidden = false;
-            elements.startPlayback.focus();
-            publishPlaying(false).catch(console.warn);
+        }).catch(error => {
+            if (generation !== playbackGeneration) return;
+            // Apos reload/reentrada o navegador da TV bloqueia autoplay COM
+            // som (o gesto de retomar se perde nas chamadas assincronas).
+            // Toca mutado para a imagem voltar e pede o toque para o som.
+            if (error?.name === 'NotAllowedError' && !elements.video.muted) {
+                soundEnabled = false;
+                elements.video.muted = true;
+                elements.soundLabel.textContent = 'Ativar som';
+                elements.video.play().then(() => {
+                    if (generation !== playbackGeneration) return;
+                    publishPlaying(true).catch(console.warn);
+                    showStartPlayback('unmute', 'Ativar som e continuar');
+                }).catch(() => handleVideoFailure(generation, resumeAt, 'autoplay'));
+                return;
+            }
+            if (error?.name === 'AbortError') {
+                // load()/seek interrompeu este play; o watchdog cobre se travar.
+                return;
+            }
+            if (error?.name === 'NotAllowedError') {
+                publishPlaying(false).catch(console.warn);
+                showStartPlayback('play', 'Iniciar apresentação');
+                return;
+            }
+            handleVideoFailure(generation, resumeAt, error?.name || 'play');
         });
     }
 
@@ -1353,6 +1465,16 @@
         const resumeAt = Number(remote?.now_playing?.time?.current ?? session.currentTime) || 0;
         const wasPlaying = remote?.now_playing?.playing ?? session.wasPlaying ?? false;
         currentSongId = '';
+        // Reentrada limpa: nenhum estado da sessao anterior prende o player.
+        playbackGeneration += 1;
+        videoRetryCount = 0;
+        scoreShowing = false;
+        transitionBusy = false;
+        stopTransitionAudio();
+        [elements.singerIntro, elements.score, elements.ranking].forEach(element => { element.hidden = true; });
+        elements.startPlayback.hidden = true;
+        resetVideoElement();
+        stopYoutube();
         await roomRef.update({
             info: roomInfo(currentPartyName),
             queue_v13: JSON.stringify(queue),
@@ -1469,14 +1591,58 @@
         elements.video.muted = !soundEnabled;
         try { youtubePlayer?.mute && (soundEnabled ? youtubePlayer.unMute() : youtubePlayer.mute()); } catch {}
         elements.soundLabel.textContent = soundEnabled ? 'Desativar som' : 'Ativar som';
+        if (soundEnabled && startPlaybackMode === 'unmute') { startPlaybackMode = 'play'; elements.startPlayback.hidden = true; }
         if (soundEnabled && currentSongId && isCurrentPaused()) requestPlayback();
     });
-    document.getElementById('tvFullscreen').addEventListener('click', async () => {
-        try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); }
-        catch { alert('Use a opção de tela cheia do navegador.'); }
-    });
+    function fullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    function updateFullscreenLabel() {
+        if (elements.fullscreenLabel) elements.fullscreenLabel.textContent = fullscreenElement() ? 'Sair da tela cheia' : 'Tela cheia';
+    }
+    async function exitFullscreen() {
+        if (!fullscreenElement()) return false;
+        try {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            else if (document.webkitCancelFullScreen) document.webkitCancelFullScreen();
+        } catch {}
+        updateFullscreenLabel();
+        return true;
+    }
+    async function toggleFullscreen() {
+        try {
+            if (fullscreenElement()) { await exitFullscreen(); return; }
+            const root = document.documentElement;
+            if (root.requestFullscreen) await root.requestFullscreen();
+            else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+            else { alert('Use a opção de tela cheia do navegador.'); return; }
+        } catch { alert('Use a opção de tela cheia do navegador.'); }
+        updateFullscreenLabel();
+    }
+    elements.fullscreen.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', updateFullscreenLabel);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenLabel);
+    updateFullscreenLabel();
     elements.showAccess.addEventListener('click', () => toggleAccess());
-    elements.startPlayback.addEventListener('click', requestPlayback);
+    elements.startPlayback.addEventListener('click', async () => {
+        if (startPlaybackMode === 'skip') {
+            elements.startPlayback.hidden = true;
+            startPlaybackMode = 'play';
+            await finishCurrent();
+            return;
+        }
+        if (startPlaybackMode === 'unmute') {
+            soundEnabled = true;
+            elements.video.muted = false;
+            elements.soundLabel.textContent = 'Desativar som';
+            startPlaybackMode = 'play';
+            elements.startPlayback.hidden = true;
+            if (elements.video.paused) requestPlayback();
+            return;
+        }
+        requestPlayback();
+    });
     elements.video.addEventListener('play', () => { if (!suppressVideoEvents) publishPlaying(true).catch(console.warn); });
     elements.video.addEventListener('pause', () => { if (!suppressVideoEvents && currentSongId && !elements.video.ended) publishPlaying(false).catch(console.warn); });
     elements.video.addEventListener('ended', () => showScoreAndAdvance().catch(console.error));
@@ -1491,9 +1657,12 @@
         }
     });
     elements.video.addEventListener('error', () => {
-        elements.startPlayback.textContent = 'Vídeo indisponível · pular pelo celular';
-        elements.startPlayback.hidden = false;
-        elements.startPlayback.focus();
+        if (suppressVideoEvents || !currentSongId || !elements.video.getAttribute('src')) return;
+        handleVideoFailure(playbackGeneration, Number(elements.video.currentTime) || 0, 'error');
+    });
+    elements.video.addEventListener('playing', () => {
+        clearVideoWatchdog();
+        if (startPlaybackMode === 'play') elements.startPlayback.hidden = true;
     });
     setInterval(() => {
         if (!roomRef || !currentSongId || !isYoutube(queue[0])) return;
@@ -1505,12 +1674,22 @@
             saveSession({ currentTime: current });
         } catch {}
     }, 1000);
+    function hideToolbar() {
+        clearTimeout(toolbarTimer);
+        elements.stage.classList.remove('toolbar-visible');
+        // Sem tirar o foco, :focus-within/hover seguravam a toolbar aberta
+        // para sempre sobre o video.
+        if (document.getElementById('tvToolbar')?.contains(document.activeElement)) {
+            elements.stage.focus({ preventScroll: true });
+        }
+    }
     function showToolbar() {
         clearTimeout(toolbarTimer);
         elements.stage.classList.add('toolbar-visible');
-        toolbarTimer = setTimeout(() => elements.stage.classList.remove('toolbar-visible'), 2500);
+        toolbarTimer = setTimeout(hideToolbar, 2500);
     }
     elements.stage.addEventListener('pointermove', showToolbar);
+    document.getElementById('tvToolbar')?.addEventListener('focusin', showToolbar);
     function remoteFocusables() {
         return [...document.querySelectorAll('button:not([disabled]), a[href], input:not([disabled])')]
             .filter(node => !node.closest('[hidden]') && node.getClientRects().length);
@@ -1556,15 +1735,15 @@
     }
 
     function handleRemoteBack() {
+        // Voltar sai primeiro da tela cheia, antes de qualquer outra acao.
+        if (fullscreenElement()) { exitFullscreen(); return; }
         if (!elements.stage.hidden) {
             if (!elements.planOverlay.hidden) { elements.planOverlayRecheck.focus(); return; }
             if (elements.stage.classList.contains('show-access')) {
                 toggleAccess(false);
                 elements.showAccess.focus();
             } else if (elements.stage.classList.contains('toolbar-visible') || elements.stage.contains(document.activeElement) && document.activeElement !== elements.stage) {
-                clearTimeout(toolbarTimer);
-                elements.stage.classList.remove('toolbar-visible');
-                elements.stage.focus({ preventScroll: true });
+                hideToolbar();
             }
             // Sem overlay aberto, voltar nao sai da festa.
             return;
