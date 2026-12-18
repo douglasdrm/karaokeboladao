@@ -141,20 +141,39 @@
 .tv-now-playing > span { font-size: .52rem; }
 .tv-now-playing h1 { margin: 3px 0 1px; font-size: clamp(.78rem, 1.1vw, 1rem); }
 .tv-now-playing p { font-size: clamp(.5rem, .65vw, .62rem); }
-.tv-toolbar { top: calc(76px + var(--tv-safe-y)); }
+.tv-toolbar { top: calc(72px + var(--tv-safe-y)); }
 .tv-idle { padding-top: max(8vh, calc(72px + var(--tv-safe-y))); }
+/* Toolbar compacta, uma linha so: na TV real os botoes de 52px do base
+   (PR #24) ficaram enormes sobre o video e quebravam em duas linhas.
+   Quem mostra/esconde e a classe .toolbar-visible (autohide de 2,5s);
+   hover/focus-within do base nao podem segurar a toolbar aberta. */
+.tv-stage:hover .tv-toolbar, .tv-toolbar:focus-within {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px);
+}
+.tv-stage.toolbar-visible .tv-toolbar {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+}
 .tv-toolbar {
-    max-width: calc(100vw - 24px);
+    max-width: calc(100vw - max(24px, var(--tv-safe-x)) * 2);
     align-items: center;
     justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 10px;
+    flex-wrap: nowrap;
+    gap: 6px;
 }
 .tv-toolbar button {
     box-sizing: border-box;
     width: auto !important;
     min-width: 0 !important;
+    min-height: 38px;
     margin: 0 !important;
+    padding: 7px 12px;
+    gap: 7px;
+    border-radius: 10px;
+    font-size: clamp(.72rem, .8vw, .85rem);
     white-space: nowrap;
     text-transform: none !important;
     transform: none !important;
@@ -173,18 +192,18 @@
     /* top:auto obrigatorio: sem ele, top:48px + bottom:8px estica a toolbar
        pela tela toda em 761-900px e bloqueia os cliques da direita. */
     .tv-toolbar { top: auto; right: max(8px, var(--tv-safe-x)); bottom: calc(8px + var(--tv-safe-y)); max-width: min(92vw,520px); }
-    .tv-toolbar button { min-height: 46px; padding: 10px 14px; font-size: .85rem; }
+    .tv-toolbar button { min-height: 36px; padding: 6px 10px; font-size: .75rem; }
 }
 
 @media (pointer: coarse) {
     html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-    .tv-toolbar { max-width: min(94vw,620px); }
-    .tv-toolbar button { min-height: 48px; }
+    .tv-toolbar { max-width: calc(100vw - 16px); }
+    .tv-toolbar button { min-height: 40px; }
 }
 
 @media (max-width: 620px), (max-height: 420px) {
     .tv-toolbar { top: auto; right: max(6px, var(--tv-safe-x)); bottom: calc(7px + var(--tv-safe-y)); display: grid; grid-template-columns: repeat(2,max-content); gap: 4px; }
-    .tv-toolbar button { min-height: 44px; padding: 9px 12px; font-size: .8rem; }
+    .tv-toolbar button { min-height: 34px; padding: 6px 9px; font-size: .72rem; }
 }
 
 @media (min-width: 1100px) {
