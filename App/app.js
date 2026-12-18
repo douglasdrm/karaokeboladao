@@ -195,6 +195,9 @@
     let hostUser = null;
 
     let isPremium = false; // Novo: Status VIP
+    let planListenerUid = null;
+    let hostHasWhatsapp = false;
+    let checkoutReturnPending = new URLSearchParams(window.location.search).has('session_id');
 
     let subscriptionData = null; // Novo: Detalhes da assinatura (expiração, plano)
 
@@ -579,7 +582,7 @@
                         lastLogin: firebase.database.ServerValue.TIMESTAMP
                     }).catch(err => console.warn("Erro ao atualizar perfil do Host:", err));
 
-                    // FIX: checkSubscriptionStatus não existe — usar checkSubscriptionAndStartRoom
+                    startPlanListener(user.uid);
                     const adminBtn = document.getElementById('adminMenuBtn');
                     if (adminBtn) {
                         adminBtn.style.display = 'flex';
@@ -741,6 +744,7 @@
                 : { state: 'trial-expired', trialUsedMs: userData.trialUsedMs || 0 };
             trialUsedMs = access.trialUsedMs;
             const hasWhatsapp = !!userData.whatsapp;
+            hostHasWhatsapp = hasWhatsapp;
 
             if (isPremium || access.state === 'premium') {
                 isPremium = true;
@@ -756,7 +760,7 @@
                         const title = modal.querySelector('h2');
                         const text = modal.querySelector('p');
                         const btnCancel = document.getElementById('modalCancel');
-                        if (title) title.innerText = "ASSINATURA EXPIRADA";
+                        if (title) title.innerText = "PLANO EXPIRADO";
                         if (text) text.innerHTML = `Seu plano <strong>${sub.plan}</strong> chegou ao fim. <br>Para continuar usando a Cabine do DJ sem interrupções, renove seu acesso agora.`;
                         if (btnCancel) btnCancel.style.display = 'none';
                     }
@@ -912,7 +916,7 @@
     function startPremiumCountdown() {
         if (!isPremium || !subscriptionData || !subscriptionData.expiresAt) return;
 
-        console.log("Iniciando monitor de assinatura Premium...");
+        console.log("Iniciando monitor do plano Premium...");
         const banner = document.getElementById('premiumTimerBanner');
         const timeText = document.getElementById('premiumTimeRemaining');
 
@@ -959,7 +963,7 @@
         if (!isPremium || !subscriptionData) {
             content.innerHTML = `
                 <div style="color:var(--color-state-danger); margin-bottom:15px;"><i class="fas fa-times-circle" style="font-size:2rem;"></i></div>
-                <h3 style="margin-bottom:10px;">Sem Assinatura Ativa</h3>
+                <h3 style="margin-bottom:10px;">Sem plano ativo</h3>
                 <p style="font-size:0.9rem; opacity:0.7;">Você está usando o Modo de Degustação Gratuito.</p>
             `;
         } else {
@@ -4899,39 +4903,50 @@
 
     /* --- SUBSCRIPTION LOGIC (PREMIUM) --- */
 
-    function checkSubscriptionStatus(uid) {
-
-        if (!uid) return;
-
+    // Escuta o plano em tempo real: pagamento aprovado em outra aba,
+    // no celular ou na volta do checkout libera a Cabine sem recarregar.
+    function startPlanListener(uid) {
+        if (!uid || planListenerUid === uid) return;
+        planListenerUid = uid;
+        if (checkoutReturnPending) {
+            showToast('Pagamento recebido. Confirmando a liberação do seu plano...');
+        }
         db.ref('users/' + uid + '/subscription').on('value', (snapshot) => {
-
             const sub = snapshot.val();
-
-            if (sub && sub.active && sub.expiresAt > Date.now()) {
-
+            const premiumNow = !!(sub && sub.active && sub.expiresAt > Date.now());
+            if (premiumNow) {
+                const wasPremium = isPremium;
                 isPremium = true;
-
                 subscriptionData = sub;
-
                 if (trialTimer) clearInterval(trialTimer);
-
-                const banner = document.getElementById('trialTimerBanner');
-
-                if (banner) banner.style.display = 'none';
-
-                // Toast de plano ativo removido para não sobrepor o Bem-vindo
-                console.log('Plano Premium ativo.');
-
-            } else {
-
+                const trialBanner = document.getElementById('trialTimerBanner');
+                if (trialBanner) trialBanner.style.display = 'none';
+                const expiredModal = document.getElementById('trialExpiredModal');
+                const wasBlocked = expiredModal && expiredModal.style.display === 'flex';
+                if (expiredModal) expiredModal.style.display = 'none';
+                startPremiumCountdown();
+                if (checkoutReturnPending) {
+                    checkoutReturnPending = false;
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('session_id');
+                    history.replaceState(null, '', url);
+                    showToast('Plano liberado. Boa festa!');
+                }
+                if (!wasPremium && wasBlocked && !currentRoomCode) {
+                    openStartRoomModal(false, hostHasWhatsapp);
+                }
+            } else if (isPremium) {
+                // Plano venceu, foi reembolsado ou suspenso durante o uso.
                 isPremium = false;
-
-                subscriptionData = null;
-
+                subscriptionData = sub || null;
+                if (premiumTimer) clearInterval(premiumTimer);
+                const premiumBanner = document.getElementById('premiumTimerBanner');
+                if (premiumBanner) premiumBanner.style.display = 'none';
+                const expiredModal = document.getElementById('trialExpiredModal');
+                if (expiredModal) expiredModal.style.display = 'flex';
+                if (typeof stopSong === 'function') stopSong();
             }
-
         });
-
     }
 
     /* --- EXPORTAÇÃO CONTROLADA (SEGURANÇA) --- */

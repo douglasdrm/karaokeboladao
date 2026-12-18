@@ -465,7 +465,7 @@
                             </div>
                         </div>
                     </div></section><section class="settings-group"><h3>Conta e ajuda</h3><a id="adminMenuBtn" href="admin.html" target="_blank" rel="noopener" class="setting-item account-action" style="display:none;"><i class="fas fa-user-shield"></i><span>Administração e painel do DJ</span><i class="fas fa-arrow-up-right-from-square"></i></a><button type="button" class="setting-item account-action account-action-plan" onclick="openSubscriptionModal()">
-                        <i class="fas fa-star"></i><span>Minha assinatura e plano</span><i class="fas fa-chevron-right"></i>
+                        <i class="fas fa-star"></i><span>Meu plano</span><i class="fas fa-chevron-right"></i>
                     </button><button type="button" class="setting-item account-action" onclick="startHostTour(true)">
                         <i class="fas fa-route"></i><span>Refazer tutorial da cabine</span><i class="fas fa-chevron-right"></i>
                     </button>
@@ -482,12 +482,12 @@
             </div>
         </div>
 
-        <!-- NOVO: Modal de Detalhes da Assinatura (v22) -->
+        <!-- Modal de detalhes do plano -->
         <div id="subscriptionModal" class="modal-overlay" style="display:none;">
             <div class="modal-content subscription-content">
                 <div class="modal-header">
                     <span class="pc-modal-eyebrow">CONTA DO DJ</span>
-                    <h2><i class="fas fa-id-card"></i> Minha assinatura</h2>
+                    <h2><i class="fas fa-id-card"></i> Meu plano</h2>
                 </div>
                 <div class="modal-body subscription-body">
                     <div id="subDetailsContent">
@@ -496,12 +496,12 @@
 
                     <div class="subscription-help">
                         <i class="fas fa-info-circle"></i> <strong>Pagamentos:</strong><br>
-                        Os pagamentos são processados com segurança via Stripe. Para cancelar ou alterar dados do cartão, acesse o link enviado ao seu e-mail na hora da compra ou entre em contato.
+                        Os pagamentos são processados com segurança via Stripe, em pagamento único pelo período escolhido, sem renovação automática. Precisando de ajuda com uma compra, fale com o suporte.
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button onclick="document.getElementById('subscriptionModal').style.display='none'" class="btn-modal secondary">FECHAR</button>
-                    <a href="https://wa.me/5521967192554?text=Olá!%20Gostaria%20de%20ajuda%20com%20minha%20assinatura." target="_blank" rel="noopener" class="btn-modal primary support-link">
+                    <a href="https://wa.me/5521967192554?text=Olá!%20Gostaria%20de%20ajuda%20com%20meu%20plano." target="_blank" rel="noopener" class="btn-modal primary support-link">
                         <i class="fab fa-whatsapp"></i> SUPORTE
                     </a>
                 </div>
@@ -580,7 +580,7 @@
     <script src="challenges.js?v=9" defer></script>
     <script src="room-access.js?v=3" defer></script>
     <script src="plan-access.js?v=1"></script>
-    <script src="audience-host.js?v=1" defer></script><script src="app.js?v=7.15" defer></script>
+    <script src="audience-host.js?v=1" defer></script><script src="app.js?v=7.16" defer></script>
     <script src="tour-host.js?v=2" defer></script>
 </body>
 

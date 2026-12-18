@@ -129,15 +129,15 @@
         <!-- Seção de Planos (Pricing) -->
         <section class="pricing-section" id="planos">
             <h2 class="section-title">ESCOLHA O SEU <span class="highlight">PLANO</span></h2>
-            <p style="opacity: 0.6; margin-top: 10px;">Pague só pelo que usar, ou assine e aproveite o ano todo.</p>
+            <p style="opacity: 0.6; margin-top: 10px;">Pague só pelo período que usar. Pagamento único, sem renovação automática.</p>
 
             <!-- Abas -->
             <div class="pricing-tabs">
                 <button class="tab-btn active" onclick="showTab('avulso', this)" aria-label="Ver planos avulsos">
                     <i class="fas fa-clock"></i> Avulso por Horas
                 </button>
-                <button class="tab-btn" onclick="showTab('assinatura', this)" aria-label="Ver planos de assinatura">
-                    <i class="fas fa-calendar-check"></i> Assinatura Mensal/Anual
+                <button class="tab-btn" onclick="showTab('periodo', this)" aria-label="Ver planos por período">
+                    <i class="fas fa-calendar-check"></i> Planos por Período
                 </button>
             </div>
 
@@ -209,27 +209,27 @@
                 </div>
             </div>
 
-            <!-- Tab: Assinatura -->
-            <div id="tab-assinatura" class="pricing-grid tab-content" style="display:none;">
+            <!-- Tab: Planos por período -->
+            <div id="tab-periodo" class="pricing-grid tab-content" style="display:none;">
                 <!-- Casual -->
                 <div class="plan-card">
                     <h3>CASUAL</h3>
-                    <p>Usa quando quer, sem compromisso</p>
+                    <p>30 dias de acesso, sem renovação automática</p>
                     <div class="price">R$ 40<span>/mês</span></div>
-                    <div class="savings">Cancela quando quiser</div>
+                    <div class="savings">Pagamento único · 30 dias</div>
                     <ul class="plan-features">
                         <li><i class="fas fa-check"></i> Salas ilimitadas</li>
                         <li><i class="fas fa-check"></i> +19k músicas FHD</li>
                         <li><i class="fas fa-check"></i> Pedidos pelo celular</li>
                         <li><i class="fas fa-check"></i> Pontuação + Votação</li>
                     </ul>
-                    <button class="btn-plan" onclick="startCheckout('casual')" aria-label="Assinar plano Casual">ASSINAR AGORA</button>
+                    <button class="btn-plan" onclick="startCheckout('casual')" aria-label="Comprar plano Casual">COMPRAR AGORA</button>
                 </div>
 
                 <!-- Festa -->
                 <div class="plan-card">
                     <h3>FESTA</h3>
-                    <p>Paga trimestral, usa nas festas do ano</p>
+                    <p>90 dias de acesso, pagamento único</p>
                     <div class="price">R$ 99<span>/trimestre</span></div>
                     <div class="savings">= R$ 33/mês (-17%)</div>
                     <ul class="plan-features">
@@ -238,38 +238,38 @@
                         <li><i class="fas fa-check"></i> Ideal para datas festivas</li>
                         <li><i class="fas fa-check"></i> Acesso prioritário</li>
                     </ul>
-                    <button class="btn-plan" onclick="startCheckout('festa')" aria-label="Assinar plano Festa Trimestral">ASSINAR AGORA</button>
+                    <button class="btn-plan" onclick="startCheckout('festa')" aria-label="Comprar plano Festa Trimestral">COMPRAR AGORA</button>
                 </div>
 
                 <!-- Semestral -->
                 <div class="plan-card recommended">
                     <div class="plan-badge">Recomendado</div>
                     <h3>SEMESTRAL</h3>
-                    <p>Meio ano de karaokê sem preocupação</p>
+                    <p>180 dias de acesso, pagamento único</p>
                     <div class="price">R$ 189<span>/semestre</span></div>
                     <div class="savings">= R$ 31,50/mês (-21%)</div>
                     <ul class="plan-features">
                         <li><i class="fas fa-check"></i> <strong>Tudo do Festa</strong></li>
-                        <li><i class="fas fa-check"></i> 6 meses garantidos</li>
+                        <li><i class="fas fa-check"></i> 180 dias de acesso</li>
                         <li><i class="fas fa-check"></i> Cobre todas as festas do semestre</li>
                         <li><i class="fas fa-check"></i> Suporte prioritário</li>
                     </ul>
-                    <button class="btn-plan" onclick="startCheckout('semestral')" aria-label="Assinar plano Semestral">ASSINAR AGORA</button>
+                    <button class="btn-plan" onclick="startCheckout('semestral')" aria-label="Comprar plano Semestral">COMPRAR AGORA</button>
                 </div>
 
                 <!-- Anual -->
                 <div class="plan-card">
                     <h3>ANUAL</h3>
-                    <p>Paga uma vez, esquece o ano todo</p>
+                    <p>365 dias de acesso, pagamento único</p>
                     <div class="price">R$ 349<span>/ano</span></div>
                     <div class="savings">= R$ 29/mês (-27%)</div>
                     <ul class="plan-features">
                         <li><i class="fas fa-check"></i> <strong>Tudo do Semestral</strong></li>
                         <li><i class="fas fa-check"></i> Melhor custo-benefício</li>
-                        <li><i class="fas fa-check"></i> Acesso o ano todo</li>
+                        <li><i class="fas fa-check"></i> 365 dias de acesso</li>
                         <li><i class="fas fa-check"></i> Sem surpresas</li>
                     </ul>
-                    <button class="btn-plan" onclick="startCheckout('anual')" aria-label="Assinar plano Anual">ASSINAR AGORA</button>
+                    <button class="btn-plan" onclick="startCheckout('anual')" aria-label="Comprar plano Anual">COMPRAR AGORA</button>
                 </div>
             </div>
         </section>
@@ -523,7 +523,7 @@
                 </details>
                 <details class="faq-item">
                     <summary>Como funciona o teste grátis?</summary>
-                    <p>O anfitrião cria a conta e testa a festa completa por 30 minutos, sem compromisso. Para continuar comandando a festa como DJ, escolhe um plano avulso por horas ou uma assinatura. Os cantores convidados não pagam nada.</p>
+                    <p>O anfitrião cria a conta e testa a festa completa por 30 minutos, sem compromisso. Para continuar comandando a festa como DJ, escolhe um plano avulso por horas ou um plano por período. Os cantores convidados não pagam nada.</p>
                 </details>
                 <details class="faq-item">
                     <summary>O que são as funções VIP?</summary>
@@ -743,7 +743,7 @@
                     localStorage.setItem("checkoutPlan", planId); await auth.signInWithRedirect(provider); return;
                 } catch (loginError) {
                     console.error("Erro no Login:", loginError);
-                    alert("Para assinar, você precisa estar logado.");
+                    alert("Para comprar um plano, você precisa estar logado.");
                     return;
                 }
             }
@@ -752,13 +752,14 @@
             const btn = document.querySelector(`button[onclick="startCheckout('${planId}')"]`);
             
             try {
+                const originalLabel = btn ? btn.innerText : '';
                 if (btn) {
                     btn.innerText = "CARREGANDO...";
                     btn.disabled = true;
                 }
 
                 const createCheckoutSession = functions.httpsCallable('createCheckoutSession');
-                const result = await createCheckoutSession({ uid: user.uid, planId: planId });
+                const result = await createCheckoutSession({ planId: planId });
                 
                 // 3. Redireciona para o Stripe
                 window.location.href = result.data.url;
@@ -767,7 +768,7 @@
                 alert("Erro ao iniciar pagamento: " + error.message);
                 if (btn) {
                     btn.disabled = false;
-                    btn.innerText = "ASSINAR AGORA";
+                    btn.innerText = originalLabel || "COMPRAR AGORA";
                 }
             }
         }

@@ -117,30 +117,41 @@ exports.completeTvPairing = onCall(async (request) => {
     return { ready: true };
 });
 
+// Planos: pagamento unico por periodo (sem renovacao automatica).
+// Preco e duracao vivem so aqui, nunca no cliente.
+const PLANS = {
+    'avulso3h':   { name: 'Avulso 3h',      price: 1000,  durationMs: 3 * 60 * 60 * 1000 },
+    'avulso8h':   { name: 'Avulso 8h',      price: 1500,  durationMs: 8 * 60 * 60 * 1000 },
+    'avulso24h':  { name: 'Avulso 24h',     price: 2500,  durationMs: 24 * 60 * 60 * 1000 },
+    'avulso48h':  { name: 'Avulso 48h',     price: 3500,  durationMs: 48 * 60 * 60 * 1000 },
+    'casual':     { name: 'Plano Casual',   price: 4000,  durationMs: 30 * 24 * 60 * 60 * 1000 },
+    'festa':      { name: 'Plano Festa',    price: 9900,  durationMs: 90 * 24 * 60 * 60 * 1000 },
+    'semestral':  { name: 'Plano Semestral', price: 18900, durationMs: 180 * 24 * 60 * 60 * 1000 },
+    'anual':      { name: 'Plano Anual',    price: 34900, durationMs: 365 * 24 * 60 * 60 * 1000 }
+};
+const PLAN_NAMES = {
+    casual: 'Casual', festa: 'Festa', semestral: 'Semestral', anual: 'Anual',
+    avulso3h: 'Avulso 3h', avulso8h: 'Avulso 8h',
+    avulso24h: 'Avulso 24h', avulso48h: 'Avulso 48h'
+};
+
 exports.createCheckoutSession = onCall(
     { secrets: [STRIPE_SECRET_KEY] },
     async (request) => {
-        const { uid, planId } = request.data;
-        const stripe = new Stripe(STRIPE_SECRET_KEY.value());
-
         if (!request.auth) {
             throw new HttpsError('unauthenticated', 'Login necessário.');
         }
-
-        const plans = {
-            'avulso3h':   { name: 'Avulso 3h',         price: 1000,  hours: 3,   mode: 'payment' },
-            'avulso8h':   { name: 'Avulso 8h',         price: 1500,  hours: 8,   mode: 'payment' },
-            'avulso24h':  { name: 'Avulso 24h',        price: 2500,  hours: 24,  mode: 'payment' },
-            'avulso48h':  { name: 'Avulso 48h',        price: 3500,  hours: 48,  mode: 'payment' },
-            'casual':     { name: 'Plano Casual',      price: 4000,  days: 30,   mode: 'payment' },
-            'festa':      { name: 'Plano Festa',       price: 9900,  days: 90,   mode: 'payment' },
-            'semestral':  { name: 'Plano Semestral',   price: 18900, days: 180,  mode: 'payment' },
-            'anual':      { name: 'Plano Anual',       price: 34900, days: 365,  mode: 'payment' }
-        };
-
-        const plan = plans[planId];
+        // O plano e creditado sempre na conta logada; qualquer uid vindo
+        // do cliente e ignorado.
+        const uid = request.auth.uid;
+        const planId = request.data?.planId;
+        const plan = PLANS[planId];
         if (!plan) throw new HttpsError('invalid-argument', 'Plano inválido.');
 
+        const banned = (await admin.database().ref(`users/${uid}/isBanned`).once('value')).val() === true;
+        if (banned) throw new HttpsError('permission-denied', 'Esta conta está suspensa e não pode comprar planos.');
+
+        const stripe = new Stripe(STRIPE_SECRET_KEY.value());
         try {
             const session = await stripe.checkout.sessions.create({
                 payment_method_types: ['card'],
@@ -148,36 +159,205 @@ exports.createCheckoutSession = onCall(
                     price_data: {
                         currency: 'brl',
                         product_data: { name: plan.name },
-                        unit_amount: plan.price,
-                        // Se for assinatura, o Stripe exige um intervalo recursivo
-                        ...(plan.mode === 'subscription' && {
-                            recurring: { interval: planId === 'anual' ? 'year' : (planId === 'festa' ? 'month' : 'month'), interval_count: planId === 'festa' ? 3 : 1 }
-                        })
+                        unit_amount: plan.price
                     },
                     quantity: 1,
                 }],
-                mode: plan.mode,
+                mode: 'payment',
                 success_url: 'https://karaoke.unodev.com.br/App/cabine-pc.html?session_id={CHECKOUT_SESSION_ID}',
-                cancel_url: 'https://karaoke.unodev.com.br/index.html',
-                client_reference_id: uid, 
-                metadata: { 
-                    uid: uid, 
-                    planId: planId, 
-                    days: plan.days || 0,
-                    hours: plan.hours || 0
+                cancel_url: 'https://karaoke.unodev.com.br/index.html#planos',
+                client_reference_id: uid,
+                metadata: { source: 'karaoke-party', uid, planId },
+                payment_intent_data: {
+                    metadata: { source: 'karaoke-party', uid, planId }
                 }
             });
 
             return { url: session.url };
         } catch (error) {
             console.error('Erro Stripe:', error);
-            throw new HttpsError('internal', error.message);
+            throw new HttpsError('internal', 'Não foi possível iniciar o pagamento agora.');
         }
     }
 );
 
+// Aplica uma compra paga uma unica vez. Reentrega do mesmo evento/sessao
+// nao estende de novo; compra com plano vigente soma ao vencimento
+// restante em vez de sobrescrever/rebaixar.
+async function applyPaidCheckout(event, session) {
+    const metadata = session.metadata || {};
+    const uid = metadata.uid || session.client_reference_id;
+    const planId = metadata.planId;
+    const plan = PLANS[planId];
+
+    if (metadata.source && metadata.source !== 'karaoke-party') {
+        console.warn('Webhook: sessao de outro produto ignorada.', session.id);
+        return { ignored: true };
+    }
+    if (!uid || !plan) {
+        console.error('Webhook: sessao nossa sem uid/plano validos.', session.id, metadata);
+        throw new Error('Metadata de checkout invalida.');
+    }
+    if (session.currency !== 'brl' || session.amount_total !== plan.price) {
+        console.error('Webhook: valor/moeda divergem do plano.', session.id, session.amount_total, session.currency, planId);
+        throw new Error('Valor do checkout diverge do plano.');
+    }
+
+    const paymentIntentId = typeof session.payment_intent === 'string'
+        ? session.payment_intent : session.payment_intent?.id || null;
+    let chargeId = null;
+    if (paymentIntentId) {
+        try {
+            const stripe = new Stripe(STRIPE_SECRET_KEY.value());
+            const intent = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ['latest_charge'] });
+            chargeId = typeof intent.latest_charge === 'string'
+                ? intent.latest_charge : intent.latest_charge?.id || null;
+        } catch (error) {
+            console.warn('Webhook: nao foi possivel ler a charge da sessao.', session.id, error.message);
+        }
+    }
+
+    const now = Date.now();
+    let applied = false;
+    const result = await admin.database().ref(`users/${uid}`).transaction(user => {
+        if (!user) user = {};
+        user.payments = user.payments || {};
+        if (user.payments[session.id]?.status === 'paid' || user.payments[session.id]?.appliedAt) {
+            return user; // idempotente: ja aplicado
+        }
+        const sub = user.subscription || {};
+        const currentExpiry = sub.active && Number(sub.expiresAt) > now ? Number(sub.expiresAt) : now;
+        const expiresAt = currentExpiry + plan.durationMs;
+        user.payments[session.id] = {
+            status: 'paid',
+            sessionId: session.id,
+            eventId: event.id,
+            planId,
+            plan: PLAN_NAMES[planId],
+            durationMs: plan.durationMs,
+            amountTotal: session.amount_total,
+            currency: session.currency,
+            paymentIntentId,
+            chargeId,
+            paidAt: now,
+            appliedAt: now,
+            baseExpiresAt: currentExpiry,
+            expiresAtAfter: expiresAt
+        };
+        user.subscription = {
+            ...sub,
+            active: true,
+            status: 'active',
+            plan: PLAN_NAMES[planId],
+            expiresAt,
+            lastUpdate: now,
+            paymentId: session.id,
+            mode: session.mode
+        };
+        applied = true;
+        return user;
+    });
+    if (!result.committed) throw new Error('Nao foi possivel gravar o plano.');
+
+    // Indices para localizar a compra em reembolso/chargeback.
+    const index = { uid, sessionId: session.id, planId };
+    const writes = [];
+    if (paymentIntentId) writes.push(admin.database().ref(`stripe_payment_intents/${paymentIntentId}`).set(index));
+    if (chargeId) writes.push(admin.database().ref(`stripe_charges/${chargeId}`).set(index));
+    await Promise.all(writes);
+    return { applied };
+}
+
+async function findPaymentIndex(charge) {
+    const paymentIntentId = typeof charge?.payment_intent === 'string'
+        ? charge.payment_intent : charge?.payment_intent?.id;
+    if (paymentIntentId) {
+        const found = (await admin.database().ref(`stripe_payment_intents/${paymentIntentId}`).once('value')).val();
+        if (found) return found;
+    }
+    if (charge?.id) {
+        const found = (await admin.database().ref(`stripe_charges/${charge.id}`).once('value')).val();
+        if (found) return found;
+    }
+    const metadata = charge?.metadata || {};
+    if (metadata.source === 'karaoke-party' && metadata.uid) {
+        return { uid: metadata.uid, sessionId: null, planId: metadata.planId || null };
+    }
+    return null;
+}
+
+// Revoga o tempo daquela compra sem apagar plano posterior valido:
+// - se e a compra mais recente aplicada, volta ao vencimento anterior;
+// - se compras posteriores foram empilhadas sobre ela, subtrai a duracao
+//   do vencimento final (o tempo das outras continua);
+// - se a compra posterior comecou depois de um intervalo sem plano,
+//   ela nao e tocada.
+async function revokePayment(index, reason, event) {
+    if (!index?.uid) {
+        console.warn('Webhook: reembolso/chargeback sem compra localizada.', event.id);
+        return { ignored: true };
+    }
+    const now = Date.now();
+    let changed = false;
+    await admin.database().ref(`users/${index.uid}`).transaction(user => {
+        if (!user?.payments) return user;
+        const sessionId = index.sessionId
+            || Object.keys(user.payments).find(id => user.payments[id].planId === index.planId && user.payments[id].status === 'paid');
+        const payment = sessionId ? user.payments[sessionId] : null;
+        if (!payment || payment.status === reason) return user;
+
+        const others = Object.values(user.payments)
+            .filter(p => p.sessionId !== sessionId && p.status === 'paid' && p.appliedAt > payment.appliedAt);
+        const sub = user.subscription || {};
+        let expiresAt = Number(sub.expiresAt) || 0;
+        if (!others.length) {
+            expiresAt = Math.min(expiresAt, payment.baseExpiresAt || now);
+        } else if (others.some(p => (p.baseExpiresAt || 0) <= payment.expiresAtAfter)) {
+            expiresAt = expiresAt - payment.durationMs;
+        }
+        payment.status = reason;
+        payment.revokedAt = now;
+        payment.revokeEventId = event.id;
+        user.subscription = {
+            ...sub,
+            active: expiresAt > now,
+            status: expiresAt > now ? 'active' : reason,
+            expiresAt,
+            lastUpdate: now
+        };
+        changed = true;
+        return user;
+    });
+    return { changed };
+}
+
+// Disputa ganha: devolve o tempo suspenso daquela compra, uma vez.
+async function restorePayment(index, event) {
+    if (!index?.uid || !index.sessionId) return { ignored: true };
+    const now = Date.now();
+    await admin.database().ref(`users/${index.uid}`).transaction(user => {
+        const payment = user?.payments?.[index.sessionId];
+        if (!payment || payment.status !== 'disputed') return user;
+        const sub = user.subscription || {};
+        const base = sub.active && Number(sub.expiresAt) > now ? Number(sub.expiresAt) : now;
+        payment.status = 'paid';
+        payment.restoredAt = now;
+        payment.restoreEventId = event.id;
+        user.subscription = {
+            ...sub,
+            active: true,
+            status: 'active',
+            plan: payment.plan,
+            expiresAt: base + payment.durationMs,
+            lastUpdate: now
+        };
+        return user;
+    });
+    return { restored: true };
+}
+
 exports.stripeWebhook = onRequest(
-    { secrets: [STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET] }, 
+    { secrets: [STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET] },
     async (req, res) => {
         const sig = req.headers['stripe-signature'];
         const stripe = new Stripe(STRIPE_SECRET_KEY.value());
@@ -190,42 +370,49 @@ exports.stripeWebhook = onRequest(
             return res.status(400).send(`Webhook Error: ${err.message}`);
         }
 
-        if (event.type === 'checkout.session.completed') {
-            const session = event.data.object;
-            const uid = session.client_reference_id || session.metadata.uid;
-            const planId = session.metadata.planId;
-            const days = parseInt(session.metadata.days || 0);
-            const hours = parseInt(session.metadata.hours || 0);
-
-            if (uid && planId) {
-                let expirationDate;
-                if (days > 0) {
-                    expirationDate = Date.now() + (days * 24 * 60 * 60 * 1000);
-                } else if (hours > 0) {
-                    expirationDate = Date.now() + (hours * 60 * 60 * 1000);
+        try {
+            if (event.type === 'checkout.session.completed'
+                || event.type === 'checkout.session.async_payment_succeeded') {
+                const session = event.data.object;
+                if (session.payment_status !== 'paid') {
+                    // Pagamento assincrono ainda nao confirmado: nao libera.
+                    // async_payment_succeeded/failed fecham o ciclo depois.
+                    console.warn('Webhook: checkout sem pagamento confirmado.', session.id, session.payment_status);
+                } else {
+                    await applyPaidCheckout(event, session);
                 }
-
-                const planNames = {
-                    casual: 'Casual', festa: 'Festa', semestral: 'Semestral', anual: 'Anual',
-                    avulso3h: 'Avulso 3h', avulso8h: 'Avulso 8h',
-                    avulso24h: 'Avulso 24h', avulso48h: 'Avulso 48h'
-                };
-
-                await admin.database().ref(`users/${uid}/subscription`).update({
-                    active: true,
-                    status: 'active',
-                    plan: planNames[planId] || planId,
-                    expiresAt: expirationDate,
-                    lastUpdate: admin.database.ServerValue.TIMESTAMP,
-                    paymentId: session.id,
-                    mode: session.mode
-                });
+            } else if (event.type === 'checkout.session.async_payment_failed') {
+                console.warn('Webhook: pagamento assincrono falhou.', event.data.object.id);
+            } else if (event.type === 'charge.refunded') {
+                const charge = event.data.object;
+                const fullyRefunded = charge.refunded === true
+                    || (charge.amount > 0 && charge.amount_refunded >= charge.amount);
+                if (fullyRefunded) {
+                    await revokePayment(await findPaymentIndex(charge), 'refunded', event);
+                } else {
+                    // Reembolso parcial nao revoga sozinho: fica registrado
+                    // no log para ajuste manual do suporte.
+                    console.warn('Webhook: reembolso parcial, acesso mantido.', charge.id, charge.amount_refunded, charge.amount);
+                }
+            } else if (event.type === 'charge.dispute.created') {
+                const dispute = event.data.object;
+                const index = await findPaymentIndex({ id: dispute.charge, payment_intent: dispute.payment_intent });
+                await revokePayment(index, 'disputed', event);
+            } else if (event.type === 'charge.dispute.closed') {
+                const dispute = event.data.object;
+                if (dispute.status === 'won') {
+                    const index = await findPaymentIndex({ id: dispute.charge, payment_intent: dispute.payment_intent });
+                    await restorePayment(index, event);
+                }
             }
+        } catch (error) {
+            // Erro nosso/de gravacao: 500 para a Stripe reentregar.
+            console.error('Webhook: falha ao processar evento.', event.id, event.type, error);
+            return res.status(500).json({ error: 'processing_failed' });
         }
         res.status(200).json({ received: true });
     }
 );
-
 
 async function sendPushToUser(uid, data) {
     const snapshot = await admin.database().ref(`users/${uid}/pushTokens`).once('value');
