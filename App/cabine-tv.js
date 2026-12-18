@@ -135,6 +135,7 @@
     let planGateRef = null;
     let planGateHandler = null;
     let pendingPartyName = '';
+    let roomGeneration = 0;
 
     window.onYouTubeIframeAPIReady = () => {
         youtubeApiReady = true;
@@ -676,16 +677,19 @@
     }
 
     async function publishQueue(requestKey) {
+        const generation = roomGeneration;
+        const ref = roomRef;
         renderQueue();
-        if (roomRef) {
+        if (ref) {
             const payload = JSON.stringify(queue);
             if (requestKey) {
-                await roomRef.update({ queue_v13: payload, [`pedidos/${requestKey}/processed`]: true });
+                await ref.update({ queue_v13: payload, [`pedidos/${requestKey}/processed`]: true });
             } else {
-                await roomRef.child('queue_v13').set(payload);
+                await ref.child('queue_v13').set(payload);
             }
         }
-        saveSession();
+        // Festa encerrada no meio da escrita: nao grava sessao da sala nova.
+        if (generation === roomGeneration) saveSession();
     }
 
     function rebalanceQueue() {
@@ -710,7 +714,9 @@
         const wasEmpty = queue.length === 0;
         if (playNext && currentSongId) queue.splice(1, 0, entry);
         else { queue.push(entry); rebalanceQueue(); }
+        const generation = roomGeneration;
         await publishQueue(confirmRequest ? details.requestKey : undefined);
+        if (generation !== roomGeneration) return;
         if (wasEmpty && !currentSongId) playCurrent();
     }
 
@@ -733,7 +739,7 @@
                     events: {
                         onReady: () => resolve(youtubePlayer),
                         onStateChange: event => {
-                            if (!isYoutube(queue[0])) return;
+                            if (!currentSongId || !isYoutube(queue[0])) return;
                             if (event.data === YT.PlayerState.PLAYING) publishPlaying(true).catch(console.warn);
                             if (event.data === YT.PlayerState.PAUSED) publishPlaying(false).catch(console.warn);
                             if (event.data === YT.PlayerState.ENDED) showScoreAndAdvance().catch(console.warn);
@@ -780,6 +786,53 @@
         suppressVideoEvents = false;
     }
 
+    // Zera TODO o estado da festa anterior (variaveis, player e tela).
+    // Sem isso, encerrar e abrir outra festa na mesma pagina herdava a
+    // caixa "Cantando agora" da musica anterior sobre tela preta: o
+    // nowPlaying nunca era escondido e o intervalo (QRs) nunca voltava.
+    // Incrementar as geracoes invalida qualquer fluxo assincrono da sala
+    // antiga (intro, nota, retry, play) que ainda esteja em andamento.
+    function resetPartyState() {
+        roomGeneration += 1;
+        playbackGeneration += 1;
+        clearVideoWatchdog();
+        videoRetryCount = 0;
+        videoFailureBusy = false;
+        startPlaybackMode = 'play';
+        queue = [];
+        processedRequestKeys = new Set();
+        currentSongId = '';
+        currentRoom = '';
+        currentPartyName = '';
+        roomRef = null;
+        sessionRanking = [];
+        forcedScore = null;
+        scoreShowing = false;
+        transitionBusy = false;
+        pendingYoutube = {};
+        stopTransitionAudio();
+        resetVideoElement();
+        stopYoutube();
+        elements.nowPlaying.hidden = true;
+        elements.playbackLabel.textContent = 'CANTANDO AGORA';
+        elements.songTitle.textContent = '';
+        elements.singer.textContent = '';
+        elements.artist.textContent = '';
+        elements.idle.hidden = false;
+        elements.startPlayback.hidden = true;
+        elements.progress.style.width = '0%';
+        elements.stage.classList.remove('is-playing', 'show-access');
+        elements.showAccessLabel.textContent = 'Mostrar QR Codes';
+        [elements.singerIntro, elements.score, elements.ranking].forEach(element => { element.hidden = true; });
+        elements.singerIntro.classList.remove('is-leaving');
+        elements.score.classList.remove('is-suspense', 'is-final');
+        elements.reactionLayer.replaceChildren();
+        elements.youtubeRequests.hidden = true;
+        elements.youtubeRequestsList.replaceChildren();
+        renderRanking();
+        renderQueue();
+    }
+
     function showStartPlayback(mode, text) {
         startPlaybackMode = mode;
         elements.startPlayback.textContent = text;
@@ -809,7 +862,7 @@
             const at = Math.max(resumeAt || 0, Number(elements.video.currentTime) || 0);
             console.warn(`Video da TV falhou (${reason}); tentativa ${videoRetryCount} de 2.`);
             await wait(800 * videoRetryCount);
-            if (generation !== playbackGeneration || !currentSongId) return;
+            if (generation !== playbackGeneration || !currentSongId) { videoFailureBusy = false; return; }
             suppressVideoEvents = true;
             try { elements.video.pause(); } catch {}
             elements.video.src = `${CDN_BASE_URL}${currentSongId}.mp4`;
@@ -835,6 +888,7 @@
     }
 
     async function playCurrent({ resumeAt = 0, autoplay = true, intro = true } = {}) {
+        const roomGen = roomGeneration;
         const generation = ++playbackGeneration;
         videoRetryCount = 0;
         videoFailureBusy = false;
@@ -875,7 +929,7 @@
         const current = queue[0];
         if (intro) {
             await showSingerIntro(current);
-            if (!queue.length || queue[0] !== current || !roomRef) return;
+            if (roomGen !== roomGeneration || !queue.length || queue[0] !== current || !roomRef) return;
         }
         currentSongId = isYoutube(current) ? `YT:${current.youtubeId}` : String(current.id).padStart(5, '0');
         elements.idle.hidden = true;
@@ -893,10 +947,12 @@
             requesterUid: current.requesterUid || current.singerUid || null,
             time: { current: resumeAt, total: 0 }
         });
+        if (roomGen !== roomGeneration) return;
         if (isYoutube(current)) {
             resetVideoElement();
             elements.youtube.hidden = false;
             const player = await ensureYoutubePlayer();
+            if (roomGen !== roomGeneration) return;
             player.setVolume(Math.round(volume * 100));
             player.loadVideoById({ videoId: current.youtubeId, startSeconds: resumeAt || 0 });
             if (!autoplay) player.pauseVideo();
@@ -927,10 +983,12 @@
 
     async function finishCurrent() {
         if (!currentSongId) return;
+        const generation = roomGeneration;
         forcedScore = null;
         queue.shift();
         currentSongId = '';
         await publishQueue();
+        if (generation !== roomGeneration) return;
         await playCurrent();
     }
 
@@ -964,6 +1022,7 @@
 
     async function showScoreAndAdvance() {
         if (!currentSongId || !queue.length || scoreShowing) return;
+        const generation = roomGeneration;
         scoreShowing = true;
         const entry = queue[0];
         if (isYoutube(entry)) youtubePlayer?.pauseVideo(); else elements.video.pause();
@@ -1055,16 +1114,20 @@
                 return row;
             }));
         }
+        if (generation !== roomGeneration) return;
         const finalAudio = playTransitionAudio(`../SFX/${sound}`, AUDIO_DURATIONS[sound]);
         await Promise.all([
             roomRef.child('display_score').set({ ...payload, timestamp: Date.now(), revealAt: Date.now() }),
             roomRef.child('last_score').set(payload)
         ]).catch(error => console.warn('Não foi possível publicar a nota.', error));
+        if (generation !== roomGeneration) return;
         updateRanking(entry, finalScore);
         await Promise.all([finalAudio, wait(7000)]);
+        if (generation !== roomGeneration) return;
         elements.score.hidden = true;
         elements.score.classList.remove('is-final');
         await showRanking();
+        if (generation !== roomGeneration) return;
         scoreShowing = false;
         await finishCurrent();
     }
@@ -1292,15 +1355,21 @@
     }
 
     function startRoomListeners() {
+        const generation = roomGeneration;
+        const ref = roomRef;
         const startedAt = Date.now() - 5000;
         commandQuery = roomRef.child('host_commands').limitToLast(20);
         commandHandler = snapshot => {
+            if (generation !== roomGeneration || roomRef !== ref) return;
             const value = snapshot.val() || {};
             if (Number(value.createdAt) >= startedAt) handleCommand(snapshot);
         };
         commandQuery.on('child_added', commandHandler);
         requestRef = roomRef.child('pedidos');
-        requestHandler = snapshot => handleRequest(snapshot).catch(console.error);
+        requestHandler = snapshot => {
+            if (generation !== roomGeneration || roomRef !== ref) return;
+            handleRequest(snapshot).catch(console.error);
+        };
         requestRef.on('child_added', requestHandler);
         connectionRef = db.ref('.info/connected');
         connectionHandler = snapshot => {
@@ -1308,8 +1377,8 @@
             elements.connection.textContent = online ? 'TV ONLINE' : 'TV SEM INTERNET';
             elements.connection.classList.toggle('is-offline', !online);
             elements.stage.classList.toggle('is-offline', !online);
-            if (online && roomRef) {
-                roomRef.child('info').update({
+            if (online && generation === roomGeneration && roomRef === ref) {
+                ref.child('info').update({
                     status: 'online',
                     reconnectedAt: firebase.database.ServerValue.TIMESTAMP
                 }).then(() => armDisconnectState()).catch(error => console.warn('Não foi possível restaurar a presença da TV.', error));
@@ -1318,6 +1387,7 @@
         connectionRef.on('value', connectionHandler);
         controllerRef = roomRef.child(`dj_controllers/${currentHostUid}`);
         controllerHandler = snapshot => {
+            if (generation !== roomGeneration || roomRef !== ref) return;
             const connected = snapshot.numChildren() > 0;
             elements.controllerStatus.textContent = connected ? 'CELULAR DO DJ CONECTADO' : 'AGUARDANDO CELULAR DO DJ';
             elements.controllerStatus.classList.toggle('is-connected', connected);
@@ -1325,12 +1395,17 @@
         controllerRef.on('value', controllerHandler);
         reactionsRef = roomRef.child('reactions');
         reactionHandler = snapshot => {
+            if (generation !== roomGeneration || roomRef !== ref) return;
             spawnReaction(snapshot.val());
             setTimeout(() => snapshot.ref.remove().catch(() => {}), 6500);
         };
         reactionsRef.on('child_added', reactionHandler);
         youtubePendingRef = roomRef.child('youtube_pending');
-        youtubePendingHandler = snapshot => { pendingYoutube = snapshot.val() || {}; renderPendingYoutube(); };
+        youtubePendingHandler = snapshot => {
+            if (generation !== roomGeneration || roomRef !== ref) return;
+            pendingYoutube = snapshot.val() || {};
+            renderPendingYoutube();
+        };
         youtubePendingRef.on('value', youtubePendingHandler);
     }
 
@@ -1367,6 +1442,11 @@
         elements.controllerStatus.classList.remove('is-connected');
         renderQr();
         renderQueue();
+        // Palco sempre coerente com o estado: sem musica atual, intervalo
+        // com QRs visivel e nenhuma caixa da festa anterior.
+        elements.idle.hidden = Boolean(currentSongId);
+        elements.nowPlaying.hidden = !currentSongId;
+        elements.stage.classList.toggle('is-playing', Boolean(currentSongId));
         elements.setup.hidden = true;
         elements.stage.hidden = false;
         elements.soundLabel.textContent = soundEnabled ? 'Desativar som' : 'Ativar som';
@@ -1411,14 +1491,14 @@
             if (previousInfo?.hostId === currentHostUid) await previousRef.remove().catch(() => {});
         }
         clearSession();
+        // Festa nova na mesma pagina comeca limpa, mesmo se a anterior
+        // nao passou pelo encerrar (pareamento, troca de conta): listeners
+        // da sala antiga desligados e player/tela zerados.
+        stopRoomListeners();
+        resetPartyState();
         currentRoom = await generateRoomCode();
         youtubeApprovalRequired = elements.youtubeApproval.checked;
         roomRef = db.ref(`salas/${currentRoom}`);
-        queue = [];
-        sessionRanking = [];
-        renderRanking();
-        processedRequestKeys = new Set();
-        currentSongId = '';
         await roomRef.set({
             info: roomInfo(name),
             queue_v13: '[]',
@@ -1444,37 +1524,36 @@
         const session = readSession();
         if (!session || session.uid !== currentUser?.uid) throw new Error('A festa anterior não está mais disponível.');
         await loadCatalog();
-        currentRoom = session.code;
-        currentPartyName = session.name || 'Minha festa';
-        roomRef = db.ref(`salas/${currentRoom}`);
-        const snapshot = await roomRef.once('value');
+        const resumeRef = db.ref(`salas/${session.code}`);
+        const snapshot = await resumeRef.once('value');
         const remote = snapshot.val();
         if (remote?.info?.hostId && remote.info.hostId !== currentHostUid) throw new Error('O código anterior agora pertence a outra festa.');
-        youtubeApprovalRequired = remote?.info?.youtubeApprovalRequired === true;
-        elements.youtubeApproval.checked = youtubeApprovalRequired;
-        queue = remote ? parseQueue(remote.queue_v13) : (Array.isArray(session.queue) ? session.queue : []);
-        sessionRanking = Array.isArray(session.sessionRanking) ? session.sessionRanking.slice(0, 5) : [];
-        renderRanking();
-        processedRequestKeys = new Set(Array.isArray(session.processedRequestKeys) ? session.processedRequestKeys : []);
-        queue.forEach(item => { if (item.requestKey) processedRequestKeys.add(item.requestKey); });
-        volume = Math.max(0, Math.min(1, Number(remote?.host_state?.volume ?? session.volume ?? .7)));
+        const resumedQueue = remote ? parseQueue(remote.queue_v13) : (Array.isArray(session.queue) ? session.queue : []);
+        const resumedRanking = Array.isArray(session.sessionRanking) ? session.sessionRanking.slice(0, 5) : [];
+        const resumedKeys = new Set(Array.isArray(session.processedRequestKeys) ? session.processedRequestKeys : []);
+        resumedQueue.forEach(item => { if (item.requestKey) resumedKeys.add(item.requestKey); });
+        const resumedVolume = Math.max(0, Math.min(1, Number(remote?.host_state?.volume ?? session.volume ?? .7)));
         const remoteSongId = String(remote?.now_playing?.songId || '');
         const savedSongId = String(session.currentSongId || '');
         const candidateSongId = remoteSongId || savedSongId;
-        const hasCurrent = Boolean(queue[0] && (isYoutube(queue[0]) ? `YT:${queue[0].youtubeId}` : String(queue[0].id).padStart(5, '0')) === candidateSongId);
+        const hasCurrent = Boolean(resumedQueue[0] && (isYoutube(resumedQueue[0]) ? `YT:${resumedQueue[0].youtubeId}` : String(resumedQueue[0].id).padStart(5, '0')) === candidateSongId);
         const resumeAt = Number(remote?.now_playing?.time?.current ?? session.currentTime) || 0;
         const wasPlaying = remote?.now_playing?.playing ?? session.wasPlaying ?? false;
-        currentSongId = '';
-        // Reentrada limpa: nenhum estado da sessao anterior prende o player.
-        playbackGeneration += 1;
-        videoRetryCount = 0;
-        scoreShowing = false;
-        transitionBusy = false;
-        stopTransitionAudio();
-        [elements.singerIntro, elements.score, elements.ranking].forEach(element => { element.hidden = true; });
-        elements.startPlayback.hidden = true;
-        resetVideoElement();
-        stopYoutube();
+        // Reentrada limpa: zera qualquer festa anterior nesta pagina e so
+        // entao aplica fila/ranking da festa retomada.
+        stopRoomListeners();
+        resetPartyState();
+        currentRoom = session.code;
+        currentPartyName = session.name || 'Minha festa';
+        roomRef = resumeRef;
+        youtubeApprovalRequired = remote?.info?.youtubeApprovalRequired === true;
+        elements.youtubeApproval.checked = youtubeApprovalRequired;
+        queue = resumedQueue;
+        sessionRanking = resumedRanking;
+        processedRequestKeys = resumedKeys;
+        volume = resumedVolume;
+        renderRanking();
+        renderQueue();
         await roomRef.update({
             info: roomInfo(currentPartyName),
             queue_v13: JSON.stringify(queue),
@@ -1489,35 +1568,23 @@
     }
 
     async function endParty() {
+        const ref = roomRef;
         stopPlanMonitor();
         planBlocked = false;
         showPlanBanner('');
         elements.planOverlay.hidden = true;
         stopRoomListeners();
-        stopTransitionAudio();
-        transitionBusy = false;
-        scoreShowing = false;
-        [elements.singerIntro, elements.score, elements.ranking].forEach(element => { element.hidden = true; });
-        elements.stage.classList.remove('show-access', 'toolbar-visible');
-        elements.showAccess.textContent = 'Mostrar QR Codes';
+        // Zera player, fila, ranking e tela ANTES de remover a sala: nada
+        // da festa encerrada pode aparecer na proxima festa desta pagina.
+        resetPartyState();
+        elements.stage.classList.remove('toolbar-visible');
+        clearTimeout(toolbarTimer);
         if (wakeLock) await wakeLock.release().catch(() => {});
         wakeLock = null;
-        suppressVideoEvents = true;
-        elements.video.pause();
-        elements.video.removeAttribute('src');
-        elements.video.load();
-        suppressVideoEvents = false;
-        stopYoutube();
-        if (roomRef) {
-            await roomRef.onDisconnect().cancel().catch(() => {});
-            await roomRef.remove().catch(console.warn);
+        if (ref) {
+            await ref.onDisconnect().cancel().catch(() => {});
+            await ref.remove().catch(console.warn);
         }
-        currentRoom = '';
-        currentPartyName = '';
-        roomRef = null;
-        queue = [];
-        processedRequestKeys = new Set();
-        currentSongId = '';
         clearSession();
         showSetup(elements.connect);
     }
@@ -1800,7 +1867,7 @@
         currentHostUid = '';
         currentHostName = '';
         elements.logout.hidden = !user;
-        if (!user) { stopPlanMonitor(); stopPlanGateListener(); planAccess = null; planBlocked = false; pendingPartyName = ''; showSetup(elements.auth); return; }
+        if (!user) { stopPlanMonitor(); stopPlanGateListener(); stopRoomListeners(); resetPartyState(); planAccess = null; planBlocked = false; pendingPartyName = ''; showSetup(elements.auth); return; }
         try {
             const token = await user.getIdTokenResult();
             currentHostUid = token.claims.djUid || user.uid;
