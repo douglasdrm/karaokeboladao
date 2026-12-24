@@ -36,8 +36,13 @@
 
     let currentCallTimer = null; // Timer ativo da apresentação do próximo cantor
     let scoreFlowActive = false;
+    let startApproved = false; // "Aprovar o início": sequência liberada pelo DJ
+    let waitingStartApproval = false; // Fila pronta aguardando o play do DJ
     let engagementAdActive = false;
     let engagementAdTimer = null;
+    let interactionAdAudio = null; // Vinheta única da divulgação no telão
+    let interactionAdAudioTimer = null;
+    let lastInteractionAdSfx = 0; // Última Divulgacao_N tocada (0 = nenhuma)
     let engagementAdContinuation = null;
     let engagementAdIndex = -1;
     let completedPresentationsSinceAd = 0;
@@ -125,6 +130,7 @@
         ambientRankingMode: "balanced",
 
         playIntroCall: true,
+        approveStart: false,
         autoApproveVoiceMessages: false,
 
         interactionAdsEnabled: true,
@@ -453,25 +459,35 @@
 
         initHostAuth();
 
-        // Botão de Play Principal (Barra Inferior)
+        // Botão de Play Principal (Barra Inferior): handler único.
+        // togglePlay() também aprova o início e começa a fila parada.
 
         const btnPlay = document.querySelector('.btn-play');
 
-        if (btnPlay) {
+        if (btnPlay) btnPlay.onclick = () => togglePlay();
 
-            btnPlay.onclick = () => {
+        // Clique no centro do palco pausa/retoma (delegação, registrada uma vez).
+        // Fora: fallback de autoplay, barra de progresso, links, botões e
+        // overlays de nota/chamada/divulgação. Sem vídeo da fila, não faz nada
+        // (ambiente/ranking não são pausados por aqui; no iframe do YouTube o
+        // clique nem chega ao pai e vale o controle nativo).
 
-                if (queue.length > 0 && !isPlaying) {
+        if (playerArea) {
 
-                    playNext();
+            playerArea.addEventListener('click', (e) => {
 
-                } else {
+                if (!(e.target instanceof Element)) return;
 
-                    togglePlay();
+                if (e.target.closest('#autoplayFallback, .progress-container, a, button, .score-suspense-overlay, .score-final-overlay, .coming-next-overlay, .interaction-ad-overlay')) return;
 
-                }
+                const hasQueueVideo = document.getElementById('mainVideo')
+                    || (ytQueuePlayer && document.getElementById('queueYoutube'));
 
-            };
+                if (!hasQueueVideo) return;
+
+                togglePlay();
+
+            });
 
         }
 
@@ -533,6 +549,8 @@
         if (volRangeInput) {
             volRangeInput.value = currentVolume;
         }
+        updateVolumeUI();
+        updatePlayButton();
     });
 
     // ─── Host Authentication Logic ────────────────────────────────────────────────
@@ -1019,6 +1037,7 @@
         });
         currentRoomCode = code;
         localStorage.setItem('lastRoomCode', code);
+        resetStartApproval(); // Sala nova: o início precisa de aprovação de novo
         PartyHost.begin(name);
         completedPresentationsSinceAd = 0;
         if (engagementAdActive) completeInteractionAd(false);
@@ -1165,8 +1184,7 @@
 
                 switch (command.action) {
                     case 'play_pause':
-                        if (document.getElementById('mainVideo')) togglePlay();
-                        else if (queue.length) playNext();
+                        togglePlay();
                         break;
                     case 'restart':
                         restartSong();
@@ -1283,6 +1301,15 @@
 
     function updateQrCodes() {
 
+        // Sem festa aberta não há QR: esconde a caixa e não gera código
+        // (evita o cartão branco com room=null antes de abrir a sala).
+        const qrBox = document.getElementById('qrFullscreenBox');
+        if (!currentRoomCode) {
+            if (qrBox) qrBox.hidden = true;
+            return;
+        }
+        if (qrBox) qrBox.hidden = false;
+
         let pathStr = window.location.pathname;
 
         if (pathStr.endsWith('index.html') || pathStr.endsWith('cabine.html') || pathStr.endsWith('cabine-pc.html')) {
@@ -1392,6 +1419,8 @@
         if (settings.playIntroCall === undefined) {
             settings.playIntroCall = true;
         }
+
+        settings.approveStart = settings.approveStart === true;
 
     }
 
@@ -1653,11 +1682,60 @@
                 <div class="interaction-ad-progress" aria-hidden="true"><i></i></div>
             </div>`;
         updateInteractionAdControl();
+        playInteractionAdSfx(config);
         engagementAdTimer = setTimeout(() => completeInteractionAd(true), config.duration * 1000);
         return true;
     }
 
+    // Vinheta da divulgação: uma das 8 musiquinhas em rodízio aleatório
+    // (sem repetir a anterior), volume baixo, só na entrada da mensagem.
+    // Nunca sobre música da fila, tela de nota, chamada do cantor ou
+    // música ambiente (isAmbientPlaying/ytAmbientPlayer são o sinal dela:
+    // o player ambiente só existe enquanto ela está no palco).
+    function playInteractionAdSfx(config) {
+        if (isPlaying || scoreFlowActive) return;
+        if (document.querySelector('.score-suspense-overlay, .score-final-overlay')) return;
+        if (currentCallAudio || currentCallTimer) return;
+        if (isAmbientPlaying || ytAmbientPlayer) return;
+
+        stopInteractionAdSfx();
+
+        let sfxNumber = 1 + Math.floor(Math.random() * 8);
+        while (sfxNumber === lastInteractionAdSfx) {
+            sfxNumber = 1 + Math.floor(Math.random() * 8);
+        }
+        lastInteractionAdSfx = sfxNumber;
+
+        try {
+            interactionAdAudio = new Audio(`../SFX/Divulgacao_${sfxNumber}.mp3`);
+            interactionAdAudio.volume = 0.22;
+            interactionAdAudio.play().catch(() => { /* autoplay bloqueado: divulgação segue sem som */ });
+        } catch (e) {
+            interactionAdAudio = null;
+            return;
+        }
+
+        // Corte garantido no tempo configurado, mesmo se o timer da
+        // divulgação atrasar; completeInteractionAd também corta antes.
+        interactionAdAudioTimer = setTimeout(stopInteractionAdSfx, config.duration * 1000);
+    }
+
+    function stopInteractionAdSfx() {
+        if (interactionAdAudioTimer) {
+            clearTimeout(interactionAdAudioTimer);
+            interactionAdAudioTimer = null;
+        }
+        if (interactionAdAudio) {
+            try {
+                interactionAdAudio.pause();
+                interactionAdAudio.currentTime = 0;
+            } catch (e) { }
+            interactionAdAudio = null;
+        }
+    }
+
     function completeInteractionAd(shouldContinue = true) {
+        stopInteractionAdSfx();
         if (!engagementAdActive) return;
         clearTimeout(engagementAdTimer);
         engagementAdTimer = null;
@@ -1689,6 +1767,8 @@
         document.getElementById('setAutoApproveVoiceMessages').checked = settings.autoApproveVoiceMessages === true;
         const introCallInput = document.getElementById('setPlayIntroCall');
         if (introCallInput) introCallInput.checked = settings.playIntroCall !== false;
+        const approveStartInput = document.getElementById('setApproveStart');
+        if (approveStartInput) approveStartInput.checked = settings.approveStart === true;
 
         document.getElementById('setAmbientUrl').value = settings.ambientUrl || "";
         document.getElementById('setAmbientRankingMode').value = settings.ambientRankingMode || "balanced";
@@ -1777,6 +1857,8 @@
 
         const playIntro = document.getElementById('setPlayIntroCall') ? document.getElementById('setPlayIntroCall').checked : (settings.playIntroCall !== false);
 
+        const approveStart = document.getElementById('setApproveStart') ? document.getElementById('setApproveStart').checked : (settings.approveStart === true);
+
         const ambient = document.getElementById('setAmbientUrl').value;
         const ambientRankingMode = document.getElementById('setAmbientRankingMode').value;
 
@@ -1811,6 +1893,7 @@
             autoFullscreen: false,
 
             playIntroCall: playIntro,
+            approveStart,
             autoApproveVoiceMessages: document.getElementById('setAutoApproveVoiceMessages').checked,
 
             ambientUrl: ambient,
@@ -1849,6 +1932,13 @@
         showToast("Configurações salvas com sucesso!");
 
         resetIdleTimer(); // Recalcula inatividade
+
+        // Desligar "aprovar o início" com a fila esperando libera na hora.
+        if (!settings.approveStart && waitingStartApproval) {
+            startApproved = true;
+            waitingStartApproval = false;
+            playNext();
+        }
 
         if (!isPlaying) checkAmbientMusic();
 
@@ -2192,6 +2282,14 @@
 
         songList.innerHTML = '';
 
+        if (!songs || songs.length === 0) {
+
+            songList.innerHTML = '<div class="song-empty-state"><strong>Nenhuma música encontrada</strong><span>Confira a escrita ou tente outro termo.</span></div>';
+
+            return;
+
+        }
+
         songs.forEach(song => {
 
             const div = document.createElement('div');
@@ -2227,6 +2325,9 @@
     }
 
     function renderQueue(requestKey) {
+
+        // Fila esvaziou: a próxima sequência volta a pedir aprovação.
+        if (queue.length === 0) resetStartApproval();
 
         if (!queueList) return;
 
@@ -2363,11 +2464,7 @@
 
         }
 
-        // Play button
-
-        const btnPlay = document.querySelector('.btn-play');
-
-        if (btnPlay) btnPlay.onclick = togglePlay;
+        // O botão de play tem handler único na inicialização (togglePlay).
 
     }
 
@@ -2430,7 +2527,14 @@
                 // INCREMENTA HORÁRIO DE PICO (v16)
                 incrementPeakHour();
 
+                // "Tocar agora" do DJ conta como aprovação do início.
+                const wasWaitingApproval = waitingStartApproval;
+                if (playNow) { startApproved = true; waitingStartApproval = false; }
+
                 enqueue({ ...song, singer: finalName, time: Date.now() }, playNow);
+
+                // Fila já estava esperando aprovação: começa agora.
+                if (playNow && wasWaitingApproval && !isPlaying) playNext();
             }, chipsData);
 
         }
@@ -2555,6 +2659,9 @@
 
             // INCREMENTA HORÁRIO DE PICO (v16)
             incrementPeakHour();
+
+            // "Tocar agora" do DJ conta como aprovação do início.
+            if (playNow) { startApproved = true; waitingStartApproval = false; }
 
             enqueue({ ...song, singer: name, time: Date.now() }, playNow);
         }
@@ -2779,8 +2886,23 @@
         finishSong(false, true);
     }
 
+    function resetStartApproval() {
+        startApproved = false;
+        waitingStartApproval = false;
+    }
+
     function playNext() {
         if (engagementAdActive) return;
+        // "Aprovar o início": trava num ponto só, até o DJ apertar o play
+        // (ou "tocar agora"). Ambiente/ranking continua no palco enquanto espera.
+        if (settings.approveStart && !startApproved && !isPlaying && queue.length > 0) {
+            if (!waitingStartApproval) {
+                waitingStartApproval = true;
+                showToast("Fila pronta. Aperte o play para começar a festa.");
+            }
+            updatePlayButton();
+            return;
+        }
         if (!isPlaying && SocialHost.beforeNext(playNextAfterAudio)) return;
         playNextAfterAudio();
     }
@@ -3008,7 +3130,7 @@
 
         if (settings.playIntroCall !== false) {
             // CHAMADA DE CANTOR COM ÁUDIO SFX ATIVADO
-            const sfxArray = ['Chamada_1.mp3', 'Chamada_2.mp3', 'Chamada_3.mp3'];
+            const sfxArray = ['Chamada_1.mp3', 'Chamada_2.mp3'];
             const randomSfx = sfxArray[Math.floor(Math.random() * sfxArray.length)];
             const audioUrl = `../SFX/${randomSfx}`;
             console.log("[SFX] Iniciando chamada do próximo cantor:", audioUrl);
@@ -3174,13 +3296,15 @@
                 }).catch(err => {
                     console.warn("Autoplay bloqueado.", err);
                     if (fallback) fallback.style.display = 'flex';
+                    updatePlayButton();
                 });
 
-                video.onpause = () => stopMic('song');
+                video.onpause = () => { stopMic('song'); updatePlayButton(); };
                 video.onplaying = () => {
                     if (scoreSettingsNeedMic(performanceScoreSettings)) startMic('song');
                     if (fallback) fallback.style.display = 'none';
                     updateDebugInfo(`TOCANDO: ${videoId}.mp4`);
+                    updatePlayButton();
                 };
 
                 video.onerror = () => {
@@ -3230,9 +3354,10 @@
                 width: '100%', height: '100%', videoId: current.youtubeId,
                 playerVars: { autoplay: 1, controls: 1, rel: 0, playsinline: 1 },
                 events: {
-                    onReady: event => { event.target.setVolume(Math.round(currentVolume * 100)); event.target.playVideo(); startYoutubeQueueStateBroadcast(current.youtubeId); },
+                    onReady: event => { event.target.setVolume(Math.round(currentVolume * 100)); event.target.playVideo(); startYoutubeQueueStateBroadcast(current.youtubeId); updatePlayButton(); },
                     onStateChange: event => {
                         publishYoutubeQueueState(current.youtubeId);
+                        updatePlayButton();
                         if (event.data === YT.PlayerState.PLAYING) {
                             saveYoutubeToCatalog(current);
                             if (scoreSettingsNeedMic(performanceScoreSettings)) startMic('song');
@@ -3669,6 +3794,7 @@
         }
 
         renderQueue(); // Atualiza lista lateral (já chama updateFullscreenQueue internamente)
+        updatePlayButton();
 
         document.getElementById('compactSingerForm')?.remove();
 
@@ -4254,35 +4380,89 @@
 
     // ─── Controles ─────────────────────────────────────────────────────────────────
 
-    function togglePlay() {
+    // Botão central reflete o estado real: MP4 pelo paused, pedido do
+    // YouTube pelo estado do player (1 = tocando, 3 = carregando).
+    function updatePlayButton() {
+        const icon = document.querySelector('.btn-play i');
+        if (!icon) return;
 
         const v = document.getElementById('mainVideo');
+        let playing = false;
+        if (v) {
+            playing = !v.paused && !v.ended;
+        } else if (ytQueuePlayer && document.getElementById('queueYoutube')) {
+            try {
+                const state = ytQueuePlayer.getPlayerState();
+                playing = state === 1 || state === 3;
+            } catch (e) { }
+        }
 
-        if (!v) return;
+        icon.className = playing ? 'fas fa-pause' : 'fas fa-play';
+    }
 
-        // Garante que o udio seja retomado (Browsers exigem interação)
+    function togglePlay() {
 
+        // Esperando aprovação do início: o play do DJ libera a sequência.
+        if (waitingStartApproval) {
+            startApproved = true;
+            waitingStartApproval = false;
+            playNext();
+            updatePlayButton();
+            return;
+        }
+
+        const v = document.getElementById('mainVideo');
+        const yt = (ytQueuePlayer && document.getElementById('queueYoutube')) ? ytQueuePlayer : null;
+
+        // Nada no palco, mas há fila parada: o play começa (e aprova).
+        // Durante chamada/nota/divulgação não reinicia nada.
+        if (!v && !yt) {
+            if (queue.length > 0 && !isPlaying && !engagementAdActive && !scoreFlowActive && !currentCallAudio && !currentCallTimer) {
+                startApproved = true;
+                playNext();
+            }
+            updatePlayButton();
+            return;
+        }
+
+        // Garante que o áudio seja retomado (Browsers exigem interação)
         if (audioContext && audioContext.state === 'suspended') {
-
             audioContext.resume();
-
         }
 
-        if (v.paused) {
-            const playAttempt = v.play();
-            const i = document.querySelector('.btn-play i');
-            if (i) i.className = 'fas fa-pause';
-            Promise.resolve(playAttempt).then(() => {
-                if (currentRoomCode) db.ref(`salas/${currentRoomCode}/now_playing/playing`).set(true).catch(console.warn);
-                publishHostState({ playing: true });
-            }).catch(error => console.warn('Reprodução bloqueada:', error));
+        let playing = false;
+        if (v) {
+            playing = !v.paused && !v.ended;
         } else {
-            v.pause();
-            const i = document.querySelector('.btn-play i');
-            if (i) i.className = 'fas fa-play';
-            if (currentRoomCode) db.ref(`salas/${currentRoomCode}/now_playing/playing`).set(false).catch(console.warn);
-            publishHostState({ playing: false });
+            try {
+                const state = yt.getPlayerState();
+                playing = state === 1 || state === 3;
+            } catch (e) { }
         }
+
+        const publishPlaying = (value) => {
+            if (currentRoomCode) db.ref(`salas/${currentRoomCode}/now_playing/playing`).set(value).catch(console.warn);
+            publishHostState({ playing: value });
+        };
+
+        if (playing) {
+            if (v) v.pause();
+            if (yt) { try { yt.pauseVideo(); } catch (e) { } }
+            publishPlaying(false);
+        } else if (v) {
+            Promise.resolve(v.play()).then(() => {
+                publishPlaying(true);
+                updatePlayButton();
+            }).catch(error => {
+                console.warn('Reprodução bloqueada:', error);
+                updatePlayButton();
+            });
+        } else {
+            try { yt.playVideo(); } catch (e) { }
+            publishPlaying(true);
+        }
+
+        updatePlayButton();
 
     }
 
@@ -4292,6 +4472,19 @@
 
         if (v) v.currentTime = 0;
 
+    }
+
+    function updateVolumeUI() {
+        const valueEl = document.getElementById('volumeValue');
+        if (valueEl) valueEl.textContent = Math.round(currentVolume * 100) + '%';
+
+        const iconEl = document.getElementById('volumeIcon');
+        if (iconEl) {
+            const icon = currentVolume <= 0 ? 'fa-volume-xmark'
+                : currentVolume <= 0.5 ? 'fa-volume-low'
+                : 'fa-volume-high';
+            iconEl.className = 'fas ' + icon;
+        }
     }
 
     function setVideoVolume(val) {
@@ -4308,9 +4501,14 @@
             try { ytAmbientPlayer.setVolume(Math.round(currentVolume * 100)); } catch (e) { }
         }
 
+        if (ytQueuePlayer?.setVolume) {
+            try { ytQueuePlayer.setVolume(Math.round(currentVolume * 100)); } catch (e) { }
+        }
+
         const r = document.getElementById('volRange');
         if (r) r.value = currentVolume;
 
+        updateVolumeUI();
         publishHostState({ volume: currentVolume });
     }
 
@@ -5087,11 +5285,14 @@
     }
 
     function showApplauseAnimation() {
-        const container = document.getElementById("playerContainer");
+        // Com tela de nota, as palmas vão dentro dela (CSS deixa atrás do
+        // nome); sem ela, fallback pequeno no canto do palco.
+        const scoreOverlay = document.querySelector(".score-suspense-overlay");
+        const container = scoreOverlay || document.getElementById("playerContainer");
         if (!container) return;
 
         const overlay = document.createElement("div");
-        overlay.className = "applause-overlay";
+        overlay.className = scoreOverlay ? "applause-overlay" : "applause-overlay applause-overlay--corner";
         overlay.innerHTML = `<div class="clapping-emoji">👏</div>`;
 
         container.appendChild(overlay);

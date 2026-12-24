@@ -29,9 +29,9 @@
     <link rel="stylesheet" href="challenges.css?v=7">
     <link rel="stylesheet" href="party-social.css?v=18">
     <link rel="stylesheet" href="cabin-layout.css?v=6">
-    <link rel="stylesheet" href="cabine-pc-v2.css?v=11">
+    <link rel="stylesheet" href="cabine-pc-v2.css?v=12">
     <link rel="stylesheet" href="cabine-pc-overlays.css?v=10">
-    <link rel="stylesheet" href="show-style.css?v=9">
+    <link rel="stylesheet" href="show-style.css?v=10">
     <link rel="stylesheet" href="karaoke-theme.css?v=4">
     <link rel="stylesheet" href="playback-theme.css?v=11">
 </head>
@@ -170,7 +170,7 @@
                 </div>
             </section>
 
-            <div class="qr-fullscreen-box" aria-label="Acesso à festa pelo celular">
+            <div id="qrFullscreenBox" class="qr-fullscreen-box" hidden aria-label="Acesso à festa pelo celular">
                 <div id="hostRoomCode" class="qr-party-name">Minha festa</div>
                 <div id="qrcode-fs"></div>
                 <div class="qr-fs-label">Peça pelo celular</div>
@@ -238,7 +238,7 @@
                         <div class="volume-control">
                             <button class="btn-mini" onclick="changeVolume(-0.1)" title="Baixar Volume"><i
                                     class="fas fa-minus"></i></button>
-                            <span class="control-label"><i class="fas fa-volume-up"></i> VOLUME</span>
+                            <span class="control-label"><i id="volumeIcon" class="fas fa-volume-high"></i> <span id="volumeValue">70%</span></span>
                             <button class="btn-mini" onclick="changeVolume(0.1)" title="Aumentar Volume"><i
                                     class="fas fa-plus"></i></button>
                             <input type="range" id="volRange" min="0" max="1" step="0.1" value="1"
@@ -372,6 +372,12 @@
                         </select>
                         <small>O carrossel de fotos aparece automaticamente após este tempo sem uso.</small>
                     </div></section><section class="settings-group"><h3>Áudio e reprodução</h3><div class="setting-item">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="setApproveStart">
+                            <strong>Aprovar o início da festa</strong>
+                        </label>
+                        <small>Desligado: abriu a festa, a primeira música já pode tocar. Ligado: a fila espera o play do DJ para começar.</small>
+                    </div><div class="setting-item">
                         <label class="checkbox-label">
                             <input type="checkbox" id="setPlayIntroCall" checked="">
                             <strong>Tocar áudio de abertura antes das músicas</strong>
@@ -580,7 +586,7 @@
     <script src="challenges.js?v=9" defer></script>
     <script src="room-access.js?v=3" defer></script>
     <script src="plan-access.js?v=1"></script>
-    <script src="audience-host.js?v=1" defer></script><script src="app.js?v=7.16" defer></script>
+    <script src="audience-host.js?v=1" defer></script><script src="app.js?v=7.17" defer></script>
     <script src="tour-host.js?v=2" defer></script>
 </body>
 

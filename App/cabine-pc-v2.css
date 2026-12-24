@@ -61,7 +61,23 @@
     }
     .cabin-pc-page .header-left { flex: 0 0 auto; display: flex; align-items: center; }
     .cabin-pc-page .main-logo { width: 112px; height: auto; filter: none; }
-    .cabin-pc-page .header-center { min-width: 0; flex: 1; align-items: flex-start; }
+    /* Item 10: coluna em grid com gap; titulo/status cortam na coluna,
+       sem sobrepor. Altura do cabecalho (grid row) nao muda. */
+    .cabin-pc-page .header-center {
+        min-width: 0;
+        flex: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: center;
+        justify-items: start;
+        row-gap: 3px;
+    }
+    .cabin-pc-page .header-center .dashboard-eyebrow {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
     .cabin-pc-page .dashboard-eyebrow,
     .cabin-pc-page .panel-eyebrow {
         color: var(--pc-yellow);
@@ -69,8 +85,9 @@
         letter-spacing: .14em;
     }
     .cabin-pc-page .brand-title {
-        max-width: min(36vw, 520px);
-        margin: 4px 0 2px;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0;
         overflow: hidden;
         color: #f6f7fb;
         background: none;
@@ -86,11 +103,18 @@
         display: flex;
         align-items: center;
         gap: 6px;
+        max-width: 100%;
+        min-width: 0;
+        margin-top: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         color: #949aaa;
         font: 700 .56rem/1 'Montserrat', sans-serif;
         letter-spacing: .1em;
     }
-    .cabin-pc-page .status-indicator .dot { width: 6px; height: 6px; box-shadow: 0 0 9px #72e6ad; }
+    .cabin-pc-page .status-indicator .dot { flex: 0 0 auto; width: 6px; height: 6px; box-shadow: 0 0 9px #72e6ad; }
+    .cabin-pc-page .status-indicator #hostConnectionLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cabin-pc-page .header-right { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; }
     .cabin-pc-page .btn-icon.header-action {
         width: auto;
@@ -127,20 +151,25 @@
     .cabin-pc-page .search-box input { height: 44px; padding: 0 12px 0 36px; border-color: var(--pc-line); border-radius: 11px; color: #f7f7fa; background: #090c14; font-size: .78rem; }
     .cabin-pc-page .search-box input:focus { border-color: var(--color-navigation-line); box-shadow: var(--effect-focus-ring); }
     .cabin-pc-page .song-list { margin-top: 10px; padding-right: 3px; }
-    .cabin-pc-page .song-item { min-height: 68px; margin-bottom: 6px; padding: 10px; gap: 8px; border: 1px solid transparent; border-radius: 11px; background: rgba(255,255,255,.018); }
+    .cabin-pc-page .song-item { min-height: 72px; margin-bottom: 6px; padding: 11px 12px; gap: 8px; border: 1px solid transparent; border-radius: 11px; background: rgba(255,255,255,.018); }
     .cabin-pc-page .song-item:hover { border-color: var(--pc-line-strong); background: rgba(255,255,255,.055); transform: none; }
     .cabin-pc-page .song-info { min-width: 0; }
     .cabin-pc-page .song-info strong,
     .cabin-pc-page .song-info > span,
     .cabin-pc-page .song-code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .cabin-pc-page .song-info strong { color: #f2f3f7; font-size: .78rem; font-weight: 700; }
-    .cabin-pc-page .song-info > span { margin-top: 2px; color: #9ba0ae; font-size: .69rem; }
-    .cabin-pc-page .song-code { margin-top: 5px; color: #636979; font: 700 .53rem/1 'Montserrat', sans-serif; letter-spacing: .07em; }
+    .cabin-pc-page .song-info strong { color: #f2f3f7; font-size: .82rem; font-weight: 700; }
+    .cabin-pc-page .song-info > span { margin-top: 3px; color: #9ba0ae; font-size: .72rem; }
+    .cabin-pc-page .song-code { margin-top: 5px; color: #636979; font: 700 .55rem/1 'Montserrat', sans-serif; letter-spacing: .07em; }
     .cabin-pc-page .lyrics-preview { display: none !important; }
-    .cabin-pc-page .song-actions { flex: 0 0 auto; display: flex; gap: 5px; }
-    .cabin-pc-page .song-actions button { width: 31px; height: 31px; border: 1px solid var(--pc-line); border-radius: 9px; box-shadow: none; }
+    .cabin-pc-page .song-actions { flex: 0 0 auto; display: flex; gap: 7px; }
+    .cabin-pc-page .song-actions button { width: 33px; height: 33px; border: 1px solid var(--pc-line); border-radius: 9px; box-shadow: none; }
     .cabin-pc-page .btn-song-play { color: #101116; border-color: var(--pc-yellow) !important; background: var(--pc-yellow) !important; }
     .cabin-pc-page .btn-song-queue { color: #d8dbe4; background: rgba(255,255,255,.04) !important; }
+    /* Item 9: busca sem resultado, espelhando .queue-empty-state. */
+    .cabin-pc-page .song-empty-state { min-height: 180px; padding: 24px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #666c7b; text-align: center; }
+    .cabin-pc-page .song-empty-state i { margin-bottom: 14px; color: #555c6c; font-size: 1.55rem; }
+    .cabin-pc-page .song-empty-state strong { color: #c8cbd4; font: 700 .82rem/1.2 'Montserrat', sans-serif; }
+    .cabin-pc-page .song-empty-state span { max-width: 210px; margin-top: 7px; font-size: .66rem; line-height: 1.5; }
 
     .cabin-pc-page .main-player {
         grid-column: 2;
@@ -217,8 +246,8 @@
         opacity: .62;
     }
 
-    /* bottom 118 = controles (48 + 62) + 8 de respiro: QR fora da faixa clicavel. */
-    .cabin-pc-page .qr-fullscreen-box { width: 154px; right: 14px; bottom: 118px; padding: 10px; gap: 6px; border-color: var(--pc-line-strong); border-radius: 14px; background: rgba(14, 10, 20, .95); box-shadow: 0 12px 30px rgba(0,0,0,.32); }
+    /* bottom 130 = faixa do letreiro (46) + respiro/controles (14 + 62) + 8: QR fora da faixa clicavel. */
+    .cabin-pc-page .qr-fullscreen-box { width: 154px; right: 14px; bottom: 130px; padding: 10px; gap: 6px; border-color: var(--pc-line-strong); border-radius: 14px; background: rgba(14, 10, 20, .95); box-shadow: 0 12px 30px rgba(0,0,0,.32); }
     .cabin-pc-page .qr-party-name { max-height: 34px; font-size: .75rem; line-height: 1.25; }
     .cabin-pc-page #qrcode-fs { width: 118px; height: 118px; padding: 5px; }
     .cabin-pc-page #qrcode-fs img,
@@ -361,23 +390,43 @@
         height: 22px;
     }
 
-    /* O ticker continua no rodape original; somente os controles sobem para
-       liberar a faixa das notas, sem criar uma area preta sob o video. */
+    /* Item 8 (variante A): faixa de 38px reservada ABAIXO do video no PC
+       embutido. padding-bottom 46 = 8 de respiro + 38 do letreiro; o video
+       (#player, height 100% da caixa de conteudo) encolhe e o letreiro mora
+       no padding, fora da letra. Fullscreen/segunda tela nao mudam.
+       Limite honesto: o marquee ainda mostra palavra parcial na borda ao
+       entrar/sair. */
+    body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) {
+        padding-bottom: 46px;
+    }
     body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .ranking-ticker {
         right: 0 !important;
         bottom: 0 !important;
+        height: 38px !important;
     }
+    /* Sem fade de borda nem reticencias cortando o nome: o card tem largura
+       automatica e o nome vai inteiro (party-social.css poe mask/ellipsis/
+       max-width 280px; aqui sobrescreve so no PC embutido). */
+    body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .ranking-ticker-viewport {
+        mask-image: none;
+        -webkit-mask-image: none;
+    }
+    body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) :is(.ranking-ticker-leader,.ranking-ticker-card-title span) {
+        max-width: none;
+        overflow: visible;
+        text-overflow: clip;
+    }
+    /* Controles voltam a flutuar 14px acima da base do video (46 + 14). */
     body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .compact-controls-wrapper {
-        bottom: 48px !important;
+        bottom: 60px !important;
     }
-    /* Progresso e relogio acima da faixa do ticker (38px), que so aparece
-       com musica rolando: antes nasciam dentro dela e sumiam. */
+    /* Progresso e relogio na base do video (dentro de #player). */
     body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .progress-container {
-        bottom: 38px;
+        bottom: 0;
         z-index: 30;
     }
     body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .progress-time-display {
-        bottom: 46px;
+        bottom: 12px;
         z-index: 31;
     }
 
@@ -445,7 +494,7 @@ body.cabin-pc-page :is(#playerContainer:fullscreen,#playerContainer.is-native-fu
     /* Palco estreito: painel de controles ocupa quase toda a largura, entao o
        relogio sobe para cima dele, no lado oposto ao QR. */
     body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .progress-time-display {
-        bottom: 118px;
+        bottom: 80px;
         right: auto;
         left: 14px;
     }
@@ -463,12 +512,14 @@ body.cabin-pc-page :is(#playerContainer:fullscreen,#playerContainer.is-native-fu
     .cabin-pc-page .dashboard { grid-template-rows: 58px minmax(0, 1fr) 28px; padding: 7px; gap: 7px; }
     .cabin-pc-page .header.panel { padding-inline: 12px; }
     .cabin-pc-page .panel { padding: 12px; border-radius: 13px; }
-    .cabin-pc-page .song-item { min-height: 58px; padding: 8px; }
+    .cabin-pc-page .song-item { min-height: 62px; padding: 9px 10px; }
+    .cabin-pc-page .song-actions { gap: 6px; }
+    .cabin-pc-page .song-actions button { width: 32px; height: 32px; }
     .cabin-pc-page .song-code { display: none; }
     .cabin-pc-page .compact-controls-wrapper { bottom: 9px; }
     .cabin-pc-page .controls.compact-panel { height: 54px; }
     .cabin-pc-page .btn-main { width: 42px; height: 42px; }
-    .cabin-pc-page .qr-fullscreen-box { width: 116px; bottom: 110px; }
+    .cabin-pc-page .qr-fullscreen-box { width: 116px; bottom: 122px; }
     .cabin-pc-page #qrcode-fs { width: 82px; height: 82px; }
     .cabin-pc-page #qrcode-fs img,
     .cabin-pc-page #qrcode-fs canvas { width: 72px !important; height: 72px !important; }
@@ -680,3 +731,8 @@ body.cabin-pc-page #playerContainer .party-ranking-podium span,
 body.cabin-pc-page #playerContainer .party-ranking-highlight > small {
     color: #D8D2E2 !important;
 }
+
+/* Item 2: sem festa o cartao QR nasce hidden e nao aparece; caixa vazia
+   nao mostra o quadrado branco. Nao mexe em esconder/revelar durante a musica. */
+.qr-fullscreen-box[hidden] { display: none !important; }
+#qrcode-fs:empty { display: none; }
