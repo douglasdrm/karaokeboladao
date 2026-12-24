@@ -129,3 +129,26 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 }
 /* Badge do DJ dentro da safe-area lateral. */
 #audienceStage .dj-footer-badge { left: max(28px, var(--audience-safe-x)) !important; }
+
+/* Ajustes da Cabine (PR #31) na segunda tela — item 8: letreiro de
+   destaques em faixa reservada abaixo do video, fora da letra, igual a
+   variante A do PC embutido. O video (#player) termina acima da faixa;
+   overlays de intervalo (nota, divulgacao, ranking) acompanham porque
+   vivem dentro dele. Progresso/relogio ja ficam acima do letreiro
+   (playback-theme.css). */
+#audienceStage #player {
+    bottom: calc(var(--public-footer-height, 56px) + var(--audience-safe-y, 12px));
+    height: auto;
+}
+/* Sem fade de borda nem reticencias cortando o nome no letreiro:
+   party-social.css poe mask no viewport e max-width/ellipsis no nome;
+   aqui sobrescreve so na segunda tela. */
+#audienceStage #playerContainer .ranking-ticker-viewport {
+    mask-image: none;
+    -webkit-mask-image: none;
+}
+#audienceStage #playerContainer :is(.ranking-ticker-leader, .ranking-ticker-card-title span) {
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+}
