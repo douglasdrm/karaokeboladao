@@ -1015,8 +1015,21 @@
     }
 
     function spawnApplauseBurst() {
-        for (let index = 0; index < 14; index++) {
-            setTimeout(() => spawnReaction({ emoji: index % 4 === 0 ? '🎉' : '👏' }), index * 105);
+        if (!elements.reactionLayer) return;
+        // Palmas da nota só nas laterais e menores, para não cobrir o nome do
+        // cantor no centro. Reações normais da plateia seguem em spawnReaction().
+        for (let index = 0; index < 10; index++) {
+            setTimeout(() => {
+                const node = document.createElement('div');
+                const onLeft = index % 2 === 0;
+                node.className = 'tv-floating-emoji';
+                node.textContent = index % 4 === 0 ? '🎉' : '👏';
+                node.style.fontSize = 'clamp(2rem, 4vw, 4rem)';
+                node.style.setProperty('--reaction-left', onLeft ? `${2 + Math.random() * 12}%` : `${80 + Math.random() * 8}%`);
+                node.style.setProperty('--reaction-drift', `${Math.round(onLeft ? Math.random() * 30 : -Math.random() * 30)}px`);
+                elements.reactionLayer.append(node);
+                setTimeout(() => node.remove(), 4700);
+            }, index * 105);
         }
     }
 

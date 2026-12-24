@@ -233,3 +233,26 @@
 .tv-score-breakdown-track { height: 9px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
 .tv-score-breakdown-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff7a00, #ff4fd8, #8a3ffc); }
 .tv-score-breakdown-row b { text-align: right; color: #fff; }
+
+/* Item 3: checkbox "aprovar pedidos do YouTube". .tv-form label (grid) e
+   .tv-form input (min-height 52px, padding, borda, fundo) de
+   cabine-tv-base.css venciam .tv-check; esta regra, mais especifica, vence. */
+.tv-form label.tv-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    text-align: left;
+    font-size: .84rem;
+    line-height: 1.35;
+}
+.tv-form label.tv-check input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    min-height: 0;
+    margin: 2px 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    accent-color: #8A3FFC;
+}

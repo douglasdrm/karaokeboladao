@@ -210,10 +210,6 @@
         width: 6px !important;
     }
 
-    .cabin-pc-page #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .ranking-ticker {
-        right: 150px;
-        bottom: 84px;
-    }
 }
 
 /* Intervalo: nota/chamada/propaganda/ranking/ambient ocupam o palco; os cards
@@ -256,3 +252,42 @@
     .cabin-pc-page #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .sf-breakdown { width: min(100%, 440px); margin-top: 12px; gap: 5px; }
     .cabin-pc-page #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .sf-breakdown-row { font-size: .72rem; }
 }
+
+/* Item 7: palmas sem cobrir o nome. A regra base (.applause-overlay inset 0,
+   z-index 49, .clapping-emoji 5rem/10rem) vive em cabine.css/engagement.css;
+   aqui sobrescreve com especificidade maior. Dentro da tela de suspense a
+   palma fica translucida e atras do texto; sem tela de nota, fallback
+   pequeno no canto (.applause-overlay--corner, dentro do palco). */
+.score-suspense-overlay .applause-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: .16;
+    pointer-events: none;
+}
+.score-suspense-overlay :is(.sf-badge,.sf-ticker-value,.sf-singer,.sf-phrase,.sf-breakdown) {
+    position: relative;
+    z-index: 1;
+}
+.score-suspense-overlay :is(.sf-singer,.sf-phrase) {
+    text-shadow: 0 2px 18px rgba(0, 0, 0, .8), 0 0 34px rgba(0, 0, 0, .55);
+}
+.score-suspense-overlay .sf-ticker-value {
+    text-shadow: 0 2px 18px rgba(0, 0, 0, .8), 0 0 70px rgba(255, 122, 0, .3);
+}
+.applause-overlay--corner {
+    position: absolute;
+    inset: auto 18px 18px auto;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    opacity: .92;
+    pointer-events: none;
+}
+.applause-overlay--corner .clapping-emoji { font-size: 2.6rem; }
