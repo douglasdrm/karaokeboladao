@@ -109,33 +109,24 @@
   .hero-points span{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--muted)}
   .hero-points svg{flex:none}
 
-  /* espaço reservado da imagem real */
+  /* prints reais com transição: segunda tela x Cabine do DJ */
   .shot{position:relative}
-  .shot-frame{position:relative;border:2px dashed rgba(138,63,252,.7);border-radius:26px;
-    background:linear-gradient(165deg,rgba(138,63,252,.09),rgba(138,63,252,.04) 55%,rgba(255,122,0,.04));
-    padding:34px 26px 24px}
-  .shot-tag{position:absolute;top:-15px;left:22px;background:var(--orange);color:var(--ink-orange);font-weight:800;
-    font-size:13px;letter-spacing:.02em;border-radius:999px;padding:6px 14px;display:inline-flex;gap:7px;align-items:center}
-  .schematic{display:flex;align-items:flex-end;gap:18px}
-  .tv{flex:1;min-width:0}
-  .tv-screen{border:2px solid var(--line2);border-radius:14px;background:rgba(10,7,18,.72);padding:16px 16px 12px;aspect-ratio:16/10.4;display:flex;flex-direction:column}
-  .tv-stand{width:34%;height:10px;margin:8px auto 0;background:var(--line2);border-radius:0 0 8px 8px}
-  .sk-head{display:flex;align-items:center;gap:9px;margin-bottom:13px}
-  .sk-dot{width:26px;height:26px;border-radius:8px;background:rgba(138,63,252,.45);flex:none}
-  .sk-bar{height:10px;border-radius:5px;background:rgba(255,255,255,.22)}
-  .sk-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.07)}
-  .sk-num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:800;flex:none;background:rgba(255,255,255,.12);color:var(--muted)}
-  .sk-row.now .sk-num{background:var(--violet);color:#fff}
-  .sk-row .sk-bar{flex:1}
-  .sk-row .sk-bar.short{flex:.45}
-  .sk-tag{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--violet-light);border:1px solid rgba(138,63,252,.6);border-radius:999px;padding:2px 8px;flex:none}
-  .phone{width:104px;flex:none;border:2px solid var(--line2);border-radius:20px;background:rgba(10,7,18,.78);padding:14px 11px 12px;aspect-ratio:9/17;display:flex;flex-direction:column;gap:9px}
-  .phone .sk-bar{height:8px}
-  .phone .search{border:1px solid var(--line2);border-radius:999px;height:22px;display:flex;align-items:center;padding:0 9px}
-  .phone .search .sk-bar{flex:.7;background:rgba(255,255,255,.3)}
-  .phone .pick{margin-top:auto;background:rgba(138,63,252,.32);border:1px solid rgba(138,63,252,.65);border-radius:10px;height:30px;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:#E7DBFF;text-align:center;line-height:1.25;padding:0 4px}
-  .shot-caption{margin-top:20px;color:var(--muted);font-size:15px;line-height:1.55}
+  .shot-frame{position:relative;border:2px solid rgba(138,63,252,.55);border-radius:26px;
+    background:linear-gradient(165deg,rgba(138,63,252,.10),rgba(138,63,252,.04) 55%,rgba(255,122,0,.04));
+    padding:18px 18px 16px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .shot-stage{position:relative;aspect-ratio:1548/948;border-radius:16px;overflow:hidden;background:#0E0A14}
+  .shot-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;
+    opacity:0;transition:opacity .9s ease}
+  .shot-stage img.is-active{opacity:1}
+  .shot-badge{position:absolute;top:12px;left:12px;z-index:2;background:rgba(14,10,20,.82);color:#fff;
+    font-family:"Montserrat",sans-serif;font-weight:800;font-size:13px;letter-spacing:.02em;
+    border:1px solid rgba(138,63,252,.7);border-radius:999px;padding:6px 14px;transition:opacity .45s ease}
+  .shot-dots{display:flex;gap:8px;justify-content:center;margin-top:14px}
+  .shot-dots button{width:26px;height:6px;border:0;border-radius:999px;background:rgba(255,255,255,.22);cursor:pointer;padding:0}
+  .shot-dots button.is-active{background:var(--violet)}
+  .shot-caption{margin-top:14px;color:var(--muted);font-size:15px;line-height:1.55;text-align:center}
   .shot-caption strong{color:var(--violet-light)}
+  @media (prefers-reduced-motion: reduce){.shot-stage img,.shot-badge{transition:none}}
 
   /* ---------- faixa de números ---------- */
   .stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
@@ -283,35 +274,21 @@
       </div>
     </div>
 
-    <div class="shot">
-      <div class="shot-frame" role="img" aria-label="Espaço reservado para a imagem real da Cabine do Karaoke Party na TV, com a fila de músicas, ao lado de um celular pedindo música">
-        <span class="shot-tag">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2.5"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6l1.4-2.4h4.2L15.5 6"/></svg>
-          Espaço reservado para a foto real
-        </span>
-        <div class="schematic" aria-hidden="true">
-          <div class="tv">
-            <div class="tv-screen">
-              <div class="sk-head"><span class="sk-dot"></span><span class="sk-bar" style="width:42%"></span><span class="sk-bar" style="width:18%;margin-left:auto"></span></div>
-              <div class="sk-row now"><span class="sk-num">1</span><span class="sk-bar"></span><span class="sk-tag">CANTANDO</span></div>
-              <div class="sk-row"><span class="sk-num">2</span><span class="sk-bar short"></span><span class="sk-bar" style="flex:.3"></span></div>
-              <div class="sk-row"><span class="sk-num">3</span><span class="sk-bar"></span><span class="sk-bar" style="flex:.25"></span></div>
-              <div class="sk-row"><span class="sk-num">4</span><span class="sk-bar short"></span><span class="sk-bar" style="flex:.35"></span></div>
-            </div>
-            <div class="tv-stand"></div>
-          </div>
-          <div class="phone">
-            <img class="app-icon" src="Assets/brand/icon-master.png" alt="" width="1254" height="1254">
-            <div class="search"><span class="sk-bar"></span></div>
-            <span class="sk-bar" style="width:85%"></span>
-            <span class="sk-bar" style="width:60%"></span>
-            <span class="sk-bar" style="width:75%"></span>
-            <span class="sk-bar" style="width:50%"></span>
-            <div class="pick">PEDIR MÚSICA</div>
-          </div>
+    <div class="shot" id="shotTransicao">
+      <figure class="shot-frame" style="margin:0">
+        <div class="shot-stage">
+          <span class="shot-badge" id="shotBadge">Na TV da festa</span>
+          <img class="is-active" src="Assets/brand/print-segunda-tela.webp" width="1548" height="948" loading="eager" fetchpriority="high" decoding="async"
+               alt="Segunda tela real do Karaoke Party na TV: vídeo e letra em tela cheia">
+          <img src="Assets/brand/print-cabine-dj.webp" width="1548" height="948" loading="lazy" decoding="async"
+               alt="Cabine do DJ real do Karaoke Party: vídeo tocando, quem está cantando agora e o host da festa">
         </div>
-        <p class="shot-caption"><strong>Aqui entra o print real:</strong> a Cabine na TV com a fila de pedidos, ao lado de um celular pedindo música. Imagem do produto de verdade, sem ilustração genérica.</p>
-      </div>
+        <div class="shot-dots" role="tablist" aria-label="Alternar entre os prints">
+          <button type="button" class="is-active" aria-label="Mostrar a segunda tela, na TV da festa"></button>
+          <button type="button" aria-label="Mostrar a Cabine do DJ"></button>
+        </div>
+        <figcaption class="shot-caption" id="shotCaption"><strong>Na TV da festa:</strong> a letra em tela cheia para a galera cantar junto. Print real do produto, sem ilustração.</figcaption>
+      </figure>
     </div>
   </div>
 </div>
@@ -619,6 +596,32 @@
             }
         }
     });
+</script>
+
+<script>
+(function(){
+  var root=document.getElementById('shotTransicao'); if(!root) return;
+  var imgs=root.querySelectorAll('.shot-stage img');
+  var dots=root.querySelectorAll('.shot-dots button');
+  var badge=document.getElementById('shotBadge');
+  var caption=document.getElementById('shotCaption');
+  var labels=['Na TV da festa','Na Cabine do DJ'];
+  var captions=['<strong>Na TV da festa:</strong> a letra em tela cheia para a galera cantar junto. Print real do produto, sem ilustração.',
+                '<strong>Na Cabine do DJ:</strong> quem está cantando agora e a festa sob controle. Print real do produto, sem ilustração.'];
+  var i=0,timer=null;
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(n){i=n;
+    imgs.forEach(function(im,k){im.classList.toggle('is-active',k===i)});
+    dots.forEach(function(d,k){d.classList.toggle('is-active',k===i)});
+    badge.textContent=labels[i]; caption.innerHTML=captions[i];}
+  function start(){if(reduced||timer) return; timer=setInterval(function(){show((i+1)%imgs.length)},4000);}
+  function stop(){clearInterval(timer); timer=null;}
+  dots.forEach(function(d,k){d.addEventListener('click',function(){show(k); stop(); start();});});
+  root.addEventListener('mouseenter',stop); root.addEventListener('mouseleave',start);
+  root.addEventListener('touchstart',stop,{passive:true});
+  document.addEventListener('visibilitychange',function(){document.hidden?stop():start();});
+  start();
+})();
 </script>
 </body>
 </html>
