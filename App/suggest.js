@@ -591,27 +591,47 @@
         songs.forEach(function (song) { container.appendChild(songRow(song)); });
     }
 
-    function dialog() { return document.getElementById('suggestDialog'); }
-    function closeDialog() { var d = dialog(); if (d && d.open) d.close(); }
+    function overlay() { return document.getElementById('suggestOverlay'); }
+    function isOpen() { var o = overlay(); return Boolean(o && !o.hidden); }
 
-    /* iPhone/Safari: tocar fora da folha (no fundo escurecido) fecha.
-       O <dialog> nativo não faz isso sozinho nas versões em uso, e a
-       folha longa prendia o cantor sem saída visível. */
-    var backdropWired = false;
-    function wireBackdropClose(d) {
-        if (backdropWired || !d) return;
-        backdropWired = true;
-        d.addEventListener('click', function (e) {
-            if (e.target !== d) return;
-            var r = d.getBoundingClientRect();
-            if (e.clientX < r.left || e.clientX > r.right ||
-                e.clientY < r.top || e.clientY > r.bottom) closeDialog();
+    var lastFocus = null;
+    var savedScrollY = 0;
+
+    function closeDialog() {
+        var o = overlay();
+        if (!o || o.hidden) return;
+        o.hidden = true;
+        document.body.classList.remove('suggest-open');
+        document.documentElement.style.removeProperty('overflow');
+        if (Math.abs(window.scrollY - savedScrollY) > 2) window.scrollTo(0, savedScrollY);
+        if (lastFocus && document.contains(lastFocus)) {
+            try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* foco é cortesia */ }
+        }
+        lastFocus = null;
+    }
+
+    /* Overlay fixo próprio em vez de <dialog> nativo: no Safari do iPhone
+       o dialog absoluto descolava do backdrop ao rolar a página atrás e
+       sobrepunha "como fantasma". Tocar no fundo fecha, Escape fecha, a
+       página atrás fica travada e volta a rolar/clicar ao fechar. */
+    var overlayWired = false;
+    function wireOverlay(o) {
+        if (overlayWired || !o) return;
+        overlayWired = true;
+        o.addEventListener('click', function (e) {
+            if (e.target === o) closeDialog();
+        });
+        o.addEventListener('touchmove', function (e) {
+            if (!e.target.closest('#suggestBody')) e.preventDefault();
+        }, { passive: false });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && isOpen()) closeDialog();
         });
     }
 
     function open() {
-        var d = dialog();
-        if (!d) return;
+        var o = overlay();
+        if (!o || isOpen()) return;
         var body = document.getElementById('suggestBody');
         body.replaceChildren();
         selection = { moods: [], eras: [], formats: [] };
@@ -664,11 +684,22 @@
             more.hidden = false;
             go.textContent = 'Atualizar sugestões';
             renderResults(results);
-            results.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            /* Rola só o corpo da folha: scrollIntoView rolava também a
+               página atrás do modal no Safari e deslocava a folha. */
+            body.scrollTo({ top: results.offsetTop - 8, behavior: 'smooth' });
         };
 
-        wireBackdropClose(d);
-        if (!d.open) d.showModal();
+        wireOverlay(o);
+        lastFocus = document.activeElement;
+        savedScrollY = window.scrollY;
+        body.scrollTop = 0;
+        o.hidden = false;
+        document.body.classList.add('suggest-open');
+        document.documentElement.style.overflow = 'hidden';
+        var closeButton = o.querySelector('.suggest-close');
+        if (closeButton) {
+            try { closeButton.focus({ preventScroll: true }); } catch (e) { /* sem foco forçado */ }
+        }
     }
 
     /* Abre uma vez por festa, depois do login e com o catálogo carregado.
@@ -685,10 +716,11 @@
                 var whatsapp = document.getElementById('whatsappOverlay');
                 if (whatsapp && whatsapp.style.display === 'flex') return;
                 if (document.querySelector('dialog[open]')) return;
+                if (document.querySelector('.driver-overlay, .kp-notice-layer, .mobile-install-card')) return;
                 open();
             }, 1200);
         } catch (e) { /* sessão sem storage: só pelo botão */ }
     }
 
-    window.KaraokeSuggest = { open: open, maybeAutoOpen: maybeAutoOpen };
+    window.KaraokeSuggest = { open: open, close: closeDialog, isOpen: isOpen, maybeAutoOpen: maybeAutoOpen };
 })();

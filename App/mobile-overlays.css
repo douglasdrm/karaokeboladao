@@ -239,6 +239,12 @@ body.mobile-body .queue-indicator {
 
 /* Pedidos de música e recados compartilham a mesma janela e os mesmos controles. */
 .singer-flow-dialog {
+    /* Fixo na viewport: absoluto, o Safari deslocava a folha ao rolar a
+       página atrás do modal e ela descolava do fundo escurecido. */
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    height: fit-content;
     box-sizing: border-box;
     width: min(480px, calc(100% - 28px));
     max-height: 86dvh;
@@ -252,8 +258,9 @@ body.mobile-body .queue-indicator {
     font: .9rem/1.45 var(--font-family-interface, 'Inter', sans-serif);
 }
 .singer-flow-dialog::backdrop {
-    background: var(--color-bg-scrim, rgba(6, 3, 10, .78));
-    backdrop-filter: blur(8px);
+    /* Sem blur: backdrop-filter no ::backdrop deixava resíduo de repaint
+       no Safari ao fechar/redimensionar. */
+    background: var(--color-bg-scrim, rgba(6, 3, 10, .82));
 }
 .singer-flow-dialog h2 { margin: 0; font-size: clamp(1.23rem, 4.8vw, 1.55rem); line-height: 1.2; }
 .singer-flow-dialog > p { margin: 8px 0 16px; color: var(--kp-text-soft, #ded5e7); }

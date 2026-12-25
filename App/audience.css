@@ -63,8 +63,19 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
     text-align: center;
     font: 650 clamp(12px, 1vw, 16px)/1.2 system-ui, sans-serif;
 }
-#audienceStage .audience-room-card[hidden],
-#audienceStage [data-room-qr-hidden] .audience-room-card { display: none; }
+#audienceStage .audience-room-card[hidden] { display: none; }
+/* Musica rolando: QR e codigo continuam legiveis, so compactos no canto.
+   Quem chega no meio da festa entra sem depender do celular de ninguem. */
+#audienceStage [data-room-qr-compact] .audience-room-card {
+    --audience-access-width: clamp(104px, 10vw, 140px);
+    gap: 4px;
+    padding: 7px;
+    border-radius: 12px;
+    font-size: clamp(10px, .8vw, 12px);
+}
+#audienceStage [data-room-qr-compact] .audience-room-code strong {
+    font-size: clamp(16px, 1.4vw, 22px);
+}
 .audience-room-card p { margin: 0; }
 .audience-qr-image {
     display: grid;
@@ -83,10 +94,13 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 
 /* Com o card de QR visivel, o aviso de voto anda para a esquerda dele em vez
    de nascer exatamente embaixo do card. */
-#audienceStage:has(#playerContainer:not([data-room-qr-hidden]) .audience-room-card:not([hidden])) #publicScoreDisplay {
+#audienceStage:has(#playerContainer:not([data-room-qr-compact]) .audience-room-card:not([hidden])) #publicScoreDisplay {
     right: calc(var(--audience-access-width) + var(--audience-safe-x) + var(--audience-access-gap)) !important;
 }
-#audienceStage #playerContainer:not([data-room-qr-hidden]):has(.audience-room-card:not([hidden])) .party-ranking-board {
+#audienceStage:has(#playerContainer[data-room-qr-compact] .audience-room-card:not([hidden])) #publicScoreDisplay {
+    right: calc(clamp(104px, 10vw, 140px) + var(--audience-safe-x) + var(--audience-access-gap)) !important;
+}
+#audienceStage #playerContainer:not([data-room-qr-compact]):has(.audience-room-card:not([hidden])) .party-ranking-board {
     padding-right: calc(var(--audience-access-width) + var(--audience-safe-x) + var(--audience-access-gap));
 }
 #audienceStage #player .party-ranking-highlights {
@@ -110,13 +124,13 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 
 /* QR visivel cobre o slogan do banner (mesmo canto): o slogan some enquanto
    o card esta na tela e volta quando a musica comeca. */
-#audienceStage:has(#playerContainer:not([data-room-qr-hidden]) .audience-room-card:not([hidden])) .banner-right {
+#audienceStage:has(#playerContainer:not([data-room-qr-compact]) .audience-room-card:not([hidden])) .banner-right {
     visibility: hidden;
 }
 /* Painel ambiente reserva o topo para o card de QR em telas largas; sem
    rolagem, o conteudo que nao couber e cortado em vez de vazar no ticker. */
 @media (min-width: 901px) {
-    #audienceStage:has(#playerContainer:not([data-room-qr-hidden]) .audience-room-card:not([hidden])) .ambient-ranking-panel {
+    #audienceStage:has(#playerContainer:not([data-room-qr-compact]) .audience-room-card:not([hidden])) .ambient-ranking-panel {
         top: calc(var(--audience-access-width) + var(--audience-safe-y) + var(--audience-access-gap) + 110px);
         overflow: hidden;
     }

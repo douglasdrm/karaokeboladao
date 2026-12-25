@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0E0A14">
     <title>Cabine no celular | Karaoke Party</title>
     <link rel="icon" type="image/png" href="../Assets/brand/favicon-64.png">
-    <link rel="stylesheet" href="cabine-entry.css?v=15">
+    <link rel="stylesheet" href="cabine-entry.css?v=16">
     <link rel="stylesheet" href="karaoke-theme.css?v=4">
     <link rel="stylesheet" href="playback-theme.css?v=5">
     <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
@@ -115,6 +115,30 @@
                 </div>
             </section>
 
+            <section class="mobile-access-card" aria-labelledby="mobileAccessTitle">
+                <div id="mobileDjGuestQr" class="mobile-guest-qr" aria-label="QR Code para convidados entrarem e cantarem"></div>
+                <div class="mobile-access-copy">
+                    <p class="eyebrow">CONVIDADOS</p>
+                    <h2 id="mobileAccessTitle">Entrar para cantar</h2>
+                    <p>Mostre este QR ou passe o código da sala: <strong id="mobileDjGuestCode">-----</strong></p>
+                    <div class="mobile-access-actions">
+                        <button type="button" data-copy-room-link="mobileDjSingerLink">Copiar convite</button>
+                        <a id="mobileDjGuestLink" href="mobile.html" target="_blank" rel="noopener">Abrir Área do Cantor</a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="mobileDjYoutubePending" class="mobile-youtube-pending-card" hidden aria-labelledby="mobileYoutubePendingTitle">
+                <div class="mobile-section-heading">
+                    <div>
+                        <p class="eyebrow">YOUTUBE</p>
+                        <h2 id="mobileYoutubePendingTitle">Pedidos aguardando aprovação</h2>
+                    </div>
+                    <span id="mobileDjYoutubePendingCount">0</span>
+                </div>
+                <div id="mobileDjYoutubePendingList"></div>
+            </section>
+
             <section class="mobile-catalog-card" aria-labelledby="mobileCatalogTitle">
                 <div class="mobile-section-heading">
                     <div>
@@ -135,7 +159,10 @@
                 </section>
                 <form id="mobileDjYoutubeForm" class="mobile-youtube-form">
                     <p class="eyebrow">YOUTUBE · SOMENTE O DJ</p>
-                    <label>Link do vídeo<input id="mobileDjYoutubeUrl" type="url" autocomplete="url" placeholder="https://youtu.be/..." required></label>
+                    <label>Procurar no YouTube<input id="mobileDjYoutubeSearch" type="search" autocomplete="off" placeholder="Nome da música ou artista"></label>
+                    <button id="mobileDjYoutubeSearchButton" type="button" class="mobile-youtube-search-button">Procurar no YouTube</button>
+                    <small class="mobile-mode-note">A busca abre em outra aba neste aparelho. A festa continua tocando na TV; copie o link do vídeo e cole aqui embaixo.</small>
+                    <label>Link do vídeo<input id="mobileDjYoutubeUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Cole o link do YouTube" required></label>
                     <label>Nome da música<input id="mobileDjYoutubeTitle" type="text" maxlength="120" placeholder="Opcional"></label>
                     <label>Quem vai cantar?<input id="mobileDjYoutubeSinger" type="text" maxlength="40" required></label>
                     <button type="submit" data-catalog-action>Adicionar à fila</button>
@@ -165,6 +192,14 @@
                     <button type="button" data-copy-room-link="mobileDjSingerLink">Copiar convite</button>
                 </div>
             </nav>
+
+            <section class="mobile-end-card" aria-labelledby="mobileEndTitle">
+                <div>
+                    <h2 id="mobileEndTitle">Encerrar a festa</h2>
+                    <p>Fecha a sala na tela de exibição e desconecta os convidados.</p>
+                </div>
+                <button id="mobileDjEndParty" type="button">Encerrar festa</button>
+            </section>
 
             <nav class="mobile-dj-dock" aria-label="Controles rápidos do DJ">
                 <div class="mobile-dj-dock-song">
@@ -204,7 +239,8 @@
         </section>
     </div>
 
-    <script src="room-access.js?v=3" defer></script>
-    <script src="cabine-mobile.js?v=14" defer></script>
+    <script src="qrcode.min.js" defer></script>
+    <script src="room-access.js?v=4" defer></script>
+    <script src="cabine-mobile.js?v=16" defer></script>
 </body>
 </html>

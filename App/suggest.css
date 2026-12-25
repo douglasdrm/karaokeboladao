@@ -61,18 +61,39 @@
 .suggest-foryou-sub { margin: 12px 0 0; font-size: .85rem; color: var(--kp-text-soft, #ded5e7); }
 .suggest-foryou-list { margin-top: 8px; }
 
-/* iPhone: a folha de sugestões é longa e o Fechar rolava para fora da
-   tela, prendendo o cantor. Cabeçalho fixo no topo da folha, com o
-   Fechar sempre visível e tocável, e rolagem contida na folha. */
-#suggestDialog {
-    padding: 0;
+/* Folha de sugestões sem <dialog> nativo: no Safari do iPhone o dialog
+   absoluto descolava do ::backdrop quando a página atrás rolava e
+   sobrepunha "como fantasma", com o Fechar fora da tela. Overlay fixo
+   próprio: fundo sem blur, cabeçalho fora da área rolável (Fechar sempre
+   visível por construção, sem sticky) e rolagem só no corpo da folha. */
+.suggest-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    background: rgba(6, 3, 10, .82);
     overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
+    touch-action: none;
+}
+.suggest-overlay[hidden] { display: none !important; }
+body.suggest-open { overflow: hidden !important; }
+#suggestDialog.suggest-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: min(560px, 100%);
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    margin: 0 auto;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 22px 22px 0 0;
+    touch-action: auto;
 }
 #suggestDialog .suggest-header {
-    position: sticky;
-    top: 0;
-    z-index: 2;
+    flex: none;
     padding: 16px clamp(18px, 5vw, 26px) 12px;
     background: linear-gradient(180deg, var(--mobile-sheet-raised, #21172B), var(--mobile-sheet, #17111F));
     border-bottom: 1px solid rgba(255,255,255,.08);
@@ -85,9 +106,17 @@
     touch-action: manipulation;
 }
 #suggestDialog #suggestBody {
-    padding: 4px clamp(18px, 5vw, 26px) 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding: 4px clamp(18px, 5vw, 26px) 16px;
 }
 #suggestDialog .suggest-extra-actions {
-    margin: 16px clamp(18px, 5vw, 26px) 0;
-    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    flex: none;
+    margin: 0;
+    padding: 14px clamp(18px, 5vw, 26px) max(20px, env(safe-area-inset-bottom));
+    background: var(--mobile-sheet, #17111F);
 }

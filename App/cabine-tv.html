@@ -7,7 +7,7 @@
     <title>Cabine na TV | Karaoke Party</title>
     <link rel="icon" type="image/png" href="../Assets/brand/favicon-64.png">
     <link rel="stylesheet" href="cabine-tv-base.css?v=6">
-    <link rel="stylesheet" href="cabine-tv.css?v=21">
+    <link rel="stylesheet" href="cabine-tv.css?v=22">
     <link rel="stylesheet" href="karaoke-theme.css?v=4">
     <link rel="stylesheet" href="playback-theme.css?v=12">
     <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
@@ -142,6 +142,12 @@
             <p><strong id="tvSinger">Cantor</strong><span id="tvSongArtist">Artista</span></p>
         </section>
 
+        <aside id="tvGuestAccess" class="tv-guest-access" aria-label="Entrar na festa pelo celular">
+            <div id="tvGuestQrCompact" class="tv-guest-qr-compact" aria-label="QR Code para entrar e cantar"></div>
+            <span>Entrar para cantar</span>
+            <strong id="tvGuestRoomCode">-----</strong>
+        </aside>
+
         <section id="tvSingerIntro" class="tv-show-overlay tv-singer-intro" hidden aria-live="polite">
             <div class="tv-show-glow" aria-hidden="true"></div>
             <span class="tv-show-badge">PRÓXIMO SHOW</span>
@@ -212,6 +218,6 @@
     <script src="qrcode.min.js"></script>
     <script src="plan-access.js?v=1"></script>
     <script src="score-core.js?v=2"></script>
-    <script src="cabine-tv.js?v=25" defer></script>
+    <script src="cabine-tv.js?v=27" defer></script>
 </body>
 </html>

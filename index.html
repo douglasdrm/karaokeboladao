@@ -88,14 +88,20 @@
   .btn-primary:hover{box-shadow:0 15px 40px rgba(255,79,216,.32);transform:translateY(-2px)}
   .btn-ghost{background:rgba(255,255,255,.05);border-color:var(--line2);color:var(--text)}
   .btn-ghost:hover{background:rgba(255,255,255,.1)}
+  /* convidado/cantor: caminho próprio, impossível de confundir com o
+     teste do anfitrião (rosa) nem com o assinante (contorno violeta) */
+  .btn-singer{background:var(--violet);color:#fff;font-family:"Montserrat",sans-serif;font-weight:800;box-shadow:0 10px 30px rgba(138,63,252,.30)}
+  .btn-singer:hover{box-shadow:0 15px 40px rgba(138,63,252,.40);transform:translateY(-2px)}
   .btn-nav{padding:11px 22px;min-height:44px;font-size:15.5px}
   /* caminho de quem já paga: visível, mas sem competir com o teste grátis (rosa) */
   .btn-nav-sub{margin-left:auto;background:rgba(138,63,252,.10);border-color:rgba(138,63,252,.65);color:var(--violet-light)}
   .btn-nav-sub:hover{background:rgba(138,63,252,.20)}
   @media(min-width:761px){.btn-nav-sub{margin-left:0}}
   @media(max-width:430px){.btn-nav{padding:10px 16px;font-size:14.5px}.logo{font-size:18px}}
-  /* no celular o teste grátis já fica fixo no rodapé; o topo guarda o assinante */
-  @media(max-width:640px){.btn-nav-primary{display:none}}
+  /* no celular o teste grátis já fica fixo no rodapé; o topo guarda o
+     caminho do convidado, que é quem chega pelo celular no meio da festa.
+     Assinante continua no hero, no fechamento e no rodapé. */
+  @media(max-width:640px){.btn-nav-primary,.btn-nav-sub{display:none}.btn-nav-singer{margin-left:auto}}
 
   /* ---------- hero ---------- */
   .hero{position:relative;z-index:2;display:grid;grid-template-columns:1.02fr .98fr;gap:52px;align-items:center;padding-top:44px;padding-bottom:74px}
@@ -233,10 +239,10 @@
   /* cta fixo no celular */
   .mobile-cta{display:none}
   @media(max-width:860px){
-    .mobile-cta{display:block;position:fixed;left:0;right:0;bottom:0;z-index:50;
-      padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));
+    .mobile-cta{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:50;
+      padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));
       background:linear-gradient(180deg,transparent,rgba(14,10,20,.94) 34%)}
-    .mobile-cta .btn{width:100%}
+    .mobile-cta .btn{flex:1 1 0;padding-left:10px;padding-right:10px;font-size:15px}
   }
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,summary .chev{transition:none}}
 </style>
@@ -258,6 +264,7 @@
         <a href="#planos">Planos</a>
         <a href="#perguntas">Perguntas</a>
       </nav>
+      <a class="btn btn-singer btn-nav btn-nav-singer" href="App/mobile.html" data-singer-entry>Entrar para cantar</a>
       <a class="btn btn-nav btn-nav-sub" href="App/cabine.html" aria-label="Já sou assinante: entrar na Cabine">Já sou assinante</a>
       <a class="btn btn-primary btn-nav btn-nav-primary" href="App/cabine.html">Testar grátis</a>
     </div>
@@ -273,9 +280,13 @@
           Testar grátis por 30 minutos
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
+        <a class="btn btn-singer" href="App/mobile.html" data-singer-entry>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>
+          Entrar para cantar
+        </a>
         <a class="btn btn-ghost" href="#como-funciona">Ver como funciona</a>
       </div>
-      <p class="hero-note">Sem instalar aplicativo e sem aparelho de karaokê. Só precisa de internet. Foi convidado para uma festa? <a href="App/mobile.html" style="color:var(--violet-light);font-weight:700">Entrar como convidado</a>. Já é assinante? <a href="App/cabine.html" style="color:var(--violet-light);font-weight:700">Entrar na Cabine</a>.</p>
+      <p class="hero-note">Foi convidado? Toque em <strong>Entrar para cantar</strong>, digite o código da sala ou leia o QR Code da TV. Conta gratuita: convidado não paga nada. Sem instalar aplicativo, só precisa de internet. Já é assinante? <a href="App/cabine.html" style="color:var(--violet-light);font-weight:700">Entrar na Cabine</a>.</p>
       <div class="hero-points">
         <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Convidado não paga nada</span>
         <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Mais de 19 mil músicas em Full HD</span>
@@ -527,7 +538,7 @@
         Testar grátis por 30 minutos
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
-      <p class="final-note">Já é assinante? <a href="App/cabine.html">Entrar na Cabine</a></p>
+      <p class="final-note">Foi convidado? <a href="App/mobile.html" data-singer-entry>Entrar para cantar</a> &nbsp;·&nbsp; Já é assinante? <a href="App/cabine.html">Entrar na Cabine</a></p>
     </div>
   </div>
 </section>
@@ -540,7 +551,7 @@
       <a href="#planos">Planos</a> &nbsp;·&nbsp;
       <a href="#perguntas">Perguntas</a> &nbsp;·&nbsp;
       <a href="App/cabine.html">Já sou assinante</a> &nbsp;·&nbsp;
-      <a href="App/mobile.html">Fui convidado</a> &nbsp;·&nbsp;
+      <a href="App/mobile.html" data-singer-entry>Entrar para cantar</a> &nbsp;·&nbsp;
       <a href="https://wa.me/5521967192554" target="_blank" rel="noopener">WhatsApp</a> &nbsp;·&nbsp;
       <a href="https://karaoke.unodev.com.br">karaoke.unodev.com.br</a>
     </span>
@@ -548,8 +559,21 @@
 </footer>
 
 <div class="mobile-cta">
-  <a class="btn btn-primary" href="App/cabine.html">Testar grátis por 30 minutos</a>
+  <a class="btn btn-singer" href="App/mobile.html" data-singer-entry>Entrar para cantar</a>
+  <a class="btn btn-primary" href="App/cabine.html">Testar grátis</a>
 </div>
+<script>
+  // Link de convite que cai na raiz com ?room= não perde a sala:
+  // os botões do cantor carregam o código para a Área do Cantor.
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var room = (params.get('room') || params.get('sala') || '').trim();
+    if (!/^[A-Za-z0-9]{5}$/.test(room)) return;
+    document.querySelectorAll('[data-singer-entry]').forEach(function (link) {
+      link.href = 'App/mobile.html?room=' + encodeURIComponent(room.toUpperCase());
+    });
+  })();
+</script>
 
 
 <!-- Firebase SDKs (checkout dos planos) -->

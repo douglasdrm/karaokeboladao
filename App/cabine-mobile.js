@@ -58,6 +58,15 @@
         singerName: document.getElementById('mobileDjSingerName'),
         addNext: document.getElementById('mobileDjAddNext'),
         singerLink: document.getElementById('mobileDjSingerLink'),
+        guestLink: document.getElementById('mobileDjGuestLink'),
+        guestQr: document.getElementById('mobileDjGuestQr'),
+        guestCode: document.getElementById('mobileDjGuestCode'),
+        youtubePending: document.getElementById('mobileDjYoutubePending'),
+        youtubePendingCount: document.getElementById('mobileDjYoutubePendingCount'),
+        youtubePendingList: document.getElementById('mobileDjYoutubePendingList'),
+        youtubeSearch: document.getElementById('mobileDjYoutubeSearch'),
+        youtubeSearchButton: document.getElementById('mobileDjYoutubeSearchButton'),
+        endParty: document.getElementById('mobileDjEndParty'),
         dockSingerLink: document.getElementById('mobileDjDockSingerLink'),
         dockTitle: document.getElementById('mobileDjDockTitle'),
         dockPlayIcon: document.getElementById('mobileDjDockPlayIcon'),
@@ -80,6 +89,7 @@
     let controllerConnectionRef = null;
     let controllerConnectionHandler = null;
     let searchRequests = {};
+    let youtubePending = {};
     const roomListeners = [];
 
     function showOnly(target) {
@@ -126,7 +136,9 @@
         currentNowPlaying = null;
         currentQueue = [];
         searchRequests = {};
+        youtubePending = {};
         renderSearchRequests();
+        renderYoutubePending();
         setHostConnected(false);
     }
 
@@ -218,13 +230,28 @@
     }
 
     function youtubeId(value) {
+        const raw = String(value || '').trim();
+        if (/^[\w-]{11}$/.test(raw)) return raw;
+        const candidate = /^(?:https?:)?\/\//i.test(raw)
+            ? raw
+            : /^(?:www\.|m\.|music\.)?(?:youtube(?:-nocookie)?\.com|youtu\.be)\//i.test(raw)
+                ? `https://${raw}`
+                : raw;
         try {
-            const url = new URL(String(value || '').trim());
-            if (url.hostname === 'youtu.be') return /^[\w-]{11}$/.test(url.pathname.slice(1)) ? url.pathname.slice(1) : '';
-            if (!/(^|\.)youtube\.com$/.test(url.hostname)) return '';
-            const id = url.searchParams.get('v') || (url.pathname.match(/^\/(?:embed|shorts)\/([\w-]{11})/) || [])[1] || '';
-            return /^[\w-]{11}$/.test(id) ? id : '';
-        } catch { return ''; }
+            const url = new URL(candidate);
+            const hostname = url.hostname.toLowerCase();
+            let id = '';
+            if (hostname === 'youtu.be') {
+                id = url.pathname.split('/').filter(Boolean)[0] || '';
+            } else if (/(^|\.)youtube(?:-nocookie)?\.com$/.test(hostname)) {
+                id = url.searchParams.get('v')
+                    || (url.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]{11})(?:[/?#]|$)/) || [])[1]
+                    || '';
+            }
+            if (/^[\w-]{11}$/.test(id)) return id;
+        } catch { /* Tenta o formato colado abaixo. */ }
+        const match = raw.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})(?:[/?&#]|$)/i);
+        return match ? match[1] : '';
     }
 
     function renderSearchRequests() {
@@ -434,6 +461,51 @@
         if (!hasSong || previousSong !== nextSong) elements.force100.classList.remove('is-armed');
     }
 
+    function renderYoutubePending() {
+        const items = Object.entries(youtubePending || {});
+        elements.youtubePending.hidden = items.length === 0;
+        elements.youtubePendingCount.textContent = String(items.length);
+        elements.youtubePendingList.replaceChildren();
+        items.forEach(([key, request]) => {
+            const item = document.createElement('article');
+            item.className = 'mobile-youtube-pending-item';
+            const title = document.createElement('strong');
+            title.textContent = request.title || 'Vídeo do YouTube';
+            const meta = document.createElement('small');
+            meta.textContent = `${request.singer || 'Convidado'} · ${request.artist || 'YouTube'}`;
+            const actions = document.createElement('div');
+            actions.className = 'mobile-youtube-pending-actions';
+            const approve = document.createElement('button');
+            approve.type = 'button';
+            approve.className = 'is-approve';
+            approve.textContent = 'Adicionar à fila';
+            approve.onclick = async () => {
+                approve.disabled = true;
+                const sent = await sendCommand('queue_add_youtube', {
+                    youtubeUrl: request.youtubeUrl || request.url || '',
+                    youtubeId: request.youtubeId || '',
+                    title: request.title || '',
+                    singer: request.singer || 'Convidado'
+                }, 'Pedido do YouTube enviado para a fila.');
+                if (sent && currentRoom) {
+                    await db.ref(`salas/${currentRoom}/youtube_pending/${key}`).remove().catch(console.warn);
+                } else {
+                    approve.disabled = false;
+                }
+            };
+            const reject = document.createElement('button');
+            reject.type = 'button';
+            reject.textContent = 'Recusar';
+            reject.onclick = async () => {
+                reject.disabled = true;
+                if (currentRoom) await db.ref(`salas/${currentRoom}/youtube_pending/${key}`).remove().catch(console.warn);
+            };
+            actions.append(approve, reject);
+            item.append(title, meta, actions);
+            elements.youtubePendingList.append(item);
+        });
+    }
+
     async function sendCommand(action, payload = {}, successMessage = 'Comando enviado para a Cabine.') {
         if (!currentRoom || !currentUser) return false;
         if (!hostConnected || !networkConnected) {
@@ -469,6 +541,13 @@
         const singerUrl = `mobile.html?room=${encodeURIComponent(code)}&from=dj`;
         elements.singerLink.href = singerUrl;
         elements.dockSingerLink.href = singerUrl;
+        elements.guestLink.href = singerUrl;
+        elements.guestCode.textContent = code;
+        elements.guestQr.replaceChildren();
+        if (typeof QRCode !== 'undefined') {
+            const guestUrl = new URL(singerUrl, window.location.href).href;
+            new QRCode(elements.guestQr, { text: guestUrl, width: 180, height: 180, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        }
 
         const base = db.ref(`salas/${code}`);
         listen(base.child('info'), 'value', (snapshot) => {
@@ -489,6 +568,7 @@
             elements.audienceCount.textContent = `${count} ${count === 1 ? 'pessoa' : 'pessoas'}`;
         });
         listen(base.child('pedidos'), 'value', snapshot => { searchRequests = snapshot.val() || {}; renderSearchRequests(); });
+        listen(base.child('youtube_pending'), 'value', snapshot => { youtubePending = snapshot.val() || {}; renderYoutubePending(); });
         showOnly(elements.dashboard);
     }
 
@@ -598,6 +678,36 @@
         });
     });
 
+    function openYoutubeSearch() {
+        const term = elements.youtubeSearch.value.trim();
+        if (!term) {
+            setFeedback('Digite a música ou o artista para procurar no YouTube.', true);
+            elements.youtubeSearch.focus();
+            return;
+        }
+        // Outra aba neste aparelho: a exibição na TV não para.
+        window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(term + ' karaoke')}`, '_blank', 'noopener');
+        setFeedback('Busca aberta em outra aba. Copie o link do vídeo e cole aqui.');
+    }
+    elements.youtubeSearchButton.addEventListener('click', openYoutubeSearch);
+    elements.youtubeSearch.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') { event.preventDefault(); openYoutubeSearch(); }
+    });
+
+    elements.endParty.addEventListener('click', async () => {
+        if (!currentRoom) return;
+        if (!window.confirm('Encerrar a festa agora? A sala fecha na tela de exibição e os convidados são desconectados.')) return;
+        elements.endParty.disabled = true;
+        const sent = await sendCommand('end_party', {}, 'Encerrando a festa na tela de exibição…');
+        elements.endParty.disabled = false;
+        if (sent) {
+            const previous = currentRoom;
+            detachRoom();
+            elements.roomInput.value = previous;
+            showOnly(elements.connect);
+        }
+    });
+
     let catalogSearchTimer = null;
     elements.songSearch.addEventListener('input', () => {
         clearTimeout(catalogSearchTimer);
@@ -635,10 +745,20 @@
             elements.songSearch.scrollIntoView({behavior:'smooth',block:'center'});
             elements.songSearch.focus();
         } else if (button.dataset.requestAction === 'youtube') {
-            elements.youtubeTitle.value = request.query || '';
+            // Cantor que cola o link no pedido de ajuda: o link vai para o
+            // campo do link, não para o nome da música.
+            const query = String(request.query || '').trim();
+            if (youtubeId(query)) {
+                elements.youtubeUrl.value = query;
+                elements.youtubeTitle.value = '';
+            } else {
+                elements.youtubeUrl.value = '';
+                elements.youtubeTitle.value = query;
+            }
             elements.youtubeSinger.value = request.singer || '';
             elements.youtubeForm.dataset.requestKey = card.dataset.requestKey;
-            elements.youtubeUrl.focus();
+            if (elements.youtubeUrl.value) elements.youtubeForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            else elements.youtubeUrl.focus();
         } else if (button.dataset.requestAction === 'dismiss') {
             await db.ref(`salas/${currentRoom}/pedidos/${card.dataset.requestKey}`).remove();
         }
@@ -646,17 +766,52 @@
 
     elements.youtubeForm.addEventListener('submit', async event => {
         event.preventDefault();
+        const submitButton = elements.youtubeForm.querySelector('[type="submit"]');
+        if (submitButton?.disabled) return;
         const id = youtubeId(elements.youtubeUrl.value);
-        const singer = elements.youtubeSinger.value.trim();
-        if (!id || !singer) { setFeedback('Informe um link válido e quem vai cantar.', true); return; }
-        const sent = await sendCommand('queue_add_youtube', {
-            youtubeId:id, youtubeUrl:`https://www.youtube.com/watch?v=${id}`,
-            title:elements.youtubeTitle.value.trim().slice(0,120), singer:singer.slice(0,40)
-        }, 'Vídeo do YouTube enviado para a fila.');
-        if (!sent) return;
-        const requestKey = elements.youtubeForm.dataset.requestKey;
-        if (requestKey) await db.ref(`salas/${currentRoom}/pedidos/${requestKey}`).remove();
-        elements.youtubeForm.reset(); delete elements.youtubeForm.dataset.requestKey;
+        const singer = elements.youtubeSinger.value.trim().slice(0, 40);
+        if (!id) {
+            setFeedback('Cole o link do vídeo do YouTube para adicionar.', true);
+            elements.youtubeUrl.focus();
+            return;
+        }
+        if (!singer) {
+            setFeedback('Informe quem vai cantar.', true);
+            elements.youtubeSinger.focus();
+            return;
+        }
+        const matchingInQueue = () => currentQueue.filter(item =>
+            String(item?.youtubeId || '') === id
+            && String(item?.singer || '').trim().toUpperCase() === singer.toUpperCase()
+        ).length;
+        const alreadyQueued = matchingInQueue();
+        if (submitButton) submitButton.disabled = true;
+        try {
+            const sent = await sendCommand('queue_add_youtube', {
+                youtubeId:id, youtubeUrl:`https://www.youtube.com/watch?v=${id}`,
+                title:elements.youtubeTitle.value.trim().slice(0,120), singer
+            }, 'Enviando para a Cabine...');
+            if (!sent) return;
+            // Só diz "na fila" quando a Cabine publica a música: comando
+            // gravado no Firebase ainda não é música na fila.
+            const deadline = Date.now() + 8000;
+            while (matchingInQueue() <= alreadyQueued && Date.now() < deadline) {
+                await new Promise(resolve => setTimeout(resolve, 250));
+            }
+            if (matchingInQueue() <= alreadyQueued) {
+                setFeedback('A Cabine ainda não confirmou a música na fila. Confira a fila antes de tentar de novo.', true);
+                return;
+            }
+            setFeedback('Vídeo do YouTube entrou na fila.');
+            const requestKey = elements.youtubeForm.dataset.requestKey;
+            if (requestKey) {
+                await db.ref(`salas/${currentRoom}/pedidos/${requestKey}`).remove()
+                    .catch(error => console.warn('Música na fila, mas o pedido de ajuda não saiu da lista:', error));
+            }
+            elements.youtubeForm.reset(); delete elements.youtubeForm.dataset.requestKey;
+        } finally {
+            if (submitButton) submitButton.disabled = !hostConnected;
+        }
     });
 
     document.querySelectorAll('[data-close-song-sheet]').forEach((button) => {
