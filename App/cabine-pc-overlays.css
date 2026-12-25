@@ -110,8 +110,39 @@
     border: 1px solid var(--pc-dialog-line); border-radius: 10px; color: var(--pc-dialog-text); background: #090c14;
 }
 .cabin-pc-page .host-action-details { scrollbar-width: thin; scrollbar-color: rgba(156,91,255,.35) transparent; }
-.cabin-pc-page .catalog-header-actions { display: flex; gap: 6px; }
-.cabin-pc-page #btnDjYoutube { color: #ff6b6b; }
+.cabin-pc-page .catalog-header { flex-wrap: wrap; gap: 8px; }
+.cabin-pc-page .catalog-header-actions { display: flex; gap: 6px; margin-left: auto; }
+.cabin-pc-page #btnDjYoutube { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 11px; border: 1px solid rgba(255,107,107,.42); border-radius: 10px; color: #ff8a8a; background: rgba(255,0,0,.08); font: 800 .68rem/1 'Inter', sans-serif; cursor: pointer; touch-action: manipulation; }
+.cabin-pc-page #btnDjYoutube:active { transform: scale(.98); }
+.cabin-pc-page .tablet-stage-actions { display: none; }
+@media (max-width: 880px) and (orientation: landscape), (max-width: 980px) and (orientation: landscape) and (pointer: coarse) {
+    .cabin-pc-page .tablet-stage-actions { display: flex; gap: 8px; position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); z-index: 72; transition: opacity .4s ease, visibility .4s ease; }
+    .cabin-pc-page .tablet-stage-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(138,63,252,.65); border-radius: 999px; color: #fff; background: rgba(10,6,18,.82); font: 800 .72rem/1 'Inter', sans-serif; cursor: pointer; touch-action: manipulation; }
+    .cabin-pc-page .tablet-stage-actions #btnDjYoutubeStage { border-color: rgba(255,107,107,.55); }
+    .cabin-pc-page .tablet-stage-actions button[aria-expanded="true"] { background: #8A3FFC; }
+    .cabin-pc-page .main-player:has(.compact-controls-wrapper.autohide) .tablet-stage-actions { opacity: 0; visibility: hidden; pointer-events: none; }
+    /* Gaveta do DJ sobre o vídeo: catálogo/fila acessíveis no tablet
+       deitado sem esconder nem parar a exibição. */
+    body.tablet-drawer-catalog .sidebar-search,
+    body.tablet-drawer-queue .sidebar-queue {
+        display: flex !important;
+        flex-direction: column;
+        position: fixed !important;
+        top: 0;
+        bottom: 0;
+        width: min(430px, 94vw);
+        height: 100dvh;
+        z-index: 70;
+        padding: calc(64px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+        box-sizing: border-box;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: rgba(14,10,20,.97);
+        box-shadow: 0 0 60px rgba(0,0,0,.55);
+    }
+    body.tablet-drawer-catalog .sidebar-search { left: 0; border-right: 1px solid rgba(138,63,252,.45); }
+    body.tablet-drawer-queue .sidebar-queue { right: 0; border-left: 1px solid rgba(138,63,252,.45); }
+}
 .cabin-pc-page .song-search-requests { margin: 9px 0; padding: 10px; border: 1px solid rgba(255,122,0,.25); border-radius: 12px; background: rgba(255,122,0,.035); }
 .cabin-pc-page .song-search-requests-heading { display: flex; justify-content: space-between; color: #f2f3f7; font-size: .68rem; }
 .cabin-pc-page .song-search-request { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--pc-dialog-line); }
@@ -123,7 +154,7 @@
 .cabin-pc-page .song-search-request-actions button:first-child { color: #15100b; border-color: var(--pc-dialog-yellow); background: var(--pc-dialog-yellow); }
 .cabin-pc-page .dj-youtube-form { display: grid; gap: 12px; margin-top: 18px; }
 .cabin-pc-page .dj-youtube-form label { display: grid; gap: 6px; color: #d8dbe5; font-size: .72rem; font-weight: 700; }
-.cabin-pc-page .dj-youtube-form input { min-height: 44px; }
+.cabin-pc-page .dj-youtube-form input { min-height: 44px; font-size: 16px; }
 .cabin-pc-page #djYoutubeError { min-height: 1.2em; margin: 0; }
 
 @media (max-width: 1180px), (max-height: 760px) {

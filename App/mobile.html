@@ -12,7 +12,7 @@
         gtag('config', 'G-9CFQJSJJDS');
     </script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Mobile dos Cantores | Karaoke Party</title>
 
     <!-- Prévia do convite compartilhado -->
@@ -74,8 +74,8 @@
     <script src="challenge-core.js?v=5"></script>
     <script src="challenges.js?v=13"></script>
     <link rel="stylesheet" href="party-social.css?v=18">
-    <link rel="stylesheet" href="mobile-overlays.css?v=8">
-    <link rel="stylesheet" href="suggest.css?v=4">
+    <link rel="stylesheet" href="mobile-overlays.css?v=9">
+    <link rel="stylesheet" href="suggest.css?v=5">
     <link rel="stylesheet" href="karaoke-theme.css?v=4">
     <link rel="stylesheet" href="playback-theme.css?v=7">
     <script src="mobile-ui.js?v=3" defer></script>
@@ -585,22 +585,27 @@
         </section>
     </div>
 
-        <dialog id="suggestDialog" class="singer-flow-dialog" aria-labelledby="suggestHeading">
-            <header class="singer-flow-header suggest-header">
-                <h2 id="suggestHeading">Me ajuda a escolher</h2>
-                <button class="singer-flow-button suggest-close" type="button" onclick="closeSuggestDialog()">Fechar</button>
-            </header>
-            <div id="suggestBody"></div>
-            <div class="suggest-extra-actions" aria-label="Outros jeitos de escolher">
-                <button class="singer-flow-button" id="btnMobileShuffle" type="button">
-                    <i class="fas fa-shuffle" aria-hidden="true"></i> Misturar o catálogo
-                </button>
-                <button class="singer-flow-button" id="btnMobileSurprise" type="button"
-                    onclick="closeSuggestDialog(); requestSurpriseSong()">
-                    <i class="fas fa-dice" aria-hidden="true"></i> Surpresa pra mim
-                </button>
-            </div>
-        </dialog>
+        <!-- Folha de sugestões: overlay fixo próprio, sem <dialog> nativo.
+             No Safari do iPhone o dialog absoluto descolava do backdrop ao
+             rolar a página atrás e sobrepunha "como fantasma". -->
+        <div id="suggestOverlay" class="suggest-overlay" hidden>
+            <section id="suggestDialog" class="singer-flow-dialog suggest-sheet" role="dialog" aria-modal="true" aria-labelledby="suggestHeading">
+                <header class="singer-flow-header suggest-header">
+                    <h2 id="suggestHeading">Me ajuda a escolher</h2>
+                    <button class="singer-flow-button suggest-close" type="button" onclick="closeSuggestDialog()">Fechar</button>
+                </header>
+                <div id="suggestBody"></div>
+                <div class="suggest-extra-actions" aria-label="Outros jeitos de escolher">
+                    <button class="singer-flow-button" id="btnMobileShuffle" type="button">
+                        <i class="fas fa-shuffle" aria-hidden="true"></i> Misturar o catálogo
+                    </button>
+                    <button class="singer-flow-button" id="btnMobileSurprise" type="button"
+                        onclick="closeSuggestDialog(); requestSurpriseSong()">
+                        <i class="fas fa-dice" aria-hidden="true"></i> Surpresa pra mim
+                    </button>
+                </div>
+            </section>
+        </div>
 
     <!-- ══════════════════════════════════
          BOTTOM NAVIGATION
@@ -1560,8 +1565,13 @@
         }
 
         function closeSuggestDialog() {
-            const dialog = document.getElementById('suggestDialog');
-            if (dialog && dialog.open) dialog.close();
+            if (window.KaraokeSuggest && window.KaraokeSuggest.close) {
+                window.KaraokeSuggest.close();
+                return;
+            }
+            const overlay = document.getElementById('suggestOverlay');
+            if (overlay) overlay.hidden = true;
+            document.body.classList.remove('suggest-open');
         }
 
         function openWhatsappEditor() {
@@ -3346,7 +3356,7 @@
 
     </script>
         <script src="push.js?v=4" defer></script>
-<script src="tour-mobile.js?v=2" defer></script>
+<script src="tour-mobile.js?v=3" defer></script>
 
     <script>
         // Registro do Service Worker sem abrir pedidos de permissão durante o
@@ -3393,7 +3403,7 @@
     <script>MobileTone.init({db, auth, getRoom: () => currentRoomCode});
     SocialMobile.init({db, user: () => currentUser, room: () => currentRoomCode, roomMode: () => currentRoomMode, audioMount: document.getElementById('singerAudioAction'), mount: () => document.getElementById('mainContent')});
     ChallengeMobile.init({db, user: () => currentUser, room: () => currentRoomCode, catalog: () => catalog, users: () => activeUsers, mount: () => document.getElementById('mainContent')});</script>
-    <script src="suggest.js?v=6"></script>
+    <script src="suggest.js?v=7"></script>
 </body>
 
 </html>

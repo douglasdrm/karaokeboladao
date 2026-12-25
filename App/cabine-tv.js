@@ -61,6 +61,7 @@
         controllerStatus: document.getElementById('tvControllerStatus'), showAccess: document.getElementById('tvShowAccess'),
         roomLabel: document.getElementById('tvRoomLabel'), idleRoom: document.getElementById('tvIdleRoom'),
         qrCode: document.getElementById('tvQrCode'), djQrCode: document.getElementById('tvDjQrCode'),
+        guestQrCompact: document.getElementById('tvGuestQrCompact'), guestRoomCode: document.getElementById('tvGuestRoomCode'),
         playbackLabel: document.getElementById('tvPlaybackLabel'), songTitle: document.getElementById('tvSongTitle'),
         singer: document.getElementById('tvSinger'), artist: document.getElementById('tvSongArtist'),
         singerIntro: document.getElementById('tvSingerIntro'), introLead: document.getElementById('tvIntroLead'),
@@ -96,6 +97,7 @@
     let requestRef = null;
     let requestHandler = null;
     let toolbarTimer = null;
+    let accessTimer = null;
     let playbackGeneration = 0;
     let videoRetryCount = 0;
     let videoWatchdog = null;
@@ -136,6 +138,11 @@
     let planGateHandler = null;
     let pendingPartyName = '';
     let roomGeneration = 0;
+    let serverTimeOffset = 0;
+    db.ref('.info/serverTimeOffset').on('value', snapshot => {
+        const offset = Number(snapshot.val());
+        if (Number.isFinite(offset)) serverTimeOffset = offset;
+    });
 
     window.onYouTubeIframeAPIReady = () => {
         youtubeApiReady = true;
@@ -143,13 +150,51 @@
     };
 
     function youtubeId(value) {
+        const raw = String(value || '').trim();
+        if (/^[\w-]{11}$/.test(raw)) return raw;
+        const candidate = /^(?:https?:)?\/\//i.test(raw)
+            ? raw
+            : /^(?:www\.|m\.|music\.)?(?:youtube(?:-nocookie)?\.com|youtu\.be)\//i.test(raw)
+                ? `https://${raw}`
+                : raw;
         try {
-            const url = new URL(String(value || '').trim());
-            if (url.hostname === 'youtu.be') return /^[\w-]{11}$/.test(url.pathname.slice(1)) ? url.pathname.slice(1) : '';
-            if (!/(^|\.)youtube\.com$/.test(url.hostname)) return '';
-            const id = url.searchParams.get('v') || (url.pathname.match(/^\/(?:embed|shorts)\/([\w-]{11})/) || [])[1] || '';
-            return /^[\w-]{11}$/.test(id) ? id : '';
-        } catch { return ''; }
+            const url = new URL(candidate);
+            const hostname = url.hostname.toLowerCase();
+            let id = '';
+            if (hostname === 'youtu.be') {
+                id = url.pathname.split('/').filter(Boolean)[0] || '';
+            } else if (/(^|\.)youtube(?:-nocookie)?\.com$/.test(hostname)) {
+                id = url.searchParams.get('v')
+                    || (url.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]{11})(?:[/?#]|$)/) || [])[1]
+                    || '';
+            }
+            if (/^[\w-]{11}$/.test(id)) return id;
+        } catch { /* Tenta o formato colado abaixo. */ }
+        const match = raw.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})(?:[/?&#]|$)/i);
+        return match ? match[1] : '';
+    }
+
+    async function fetchYoutubeMetadata(videoId, fallbackTitle = '') {
+        let title = String(fallbackTitle || '').trim().slice(0, 120);
+        let artist = 'YouTube';
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        const timeout = controller ? setTimeout(() => controller.abort(), 2500) : null;
+        try {
+            const response = await fetch(
+                `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`,
+                controller ? { signal: controller.signal } : undefined
+            );
+            if (response.ok) {
+                const metadata = await response.json();
+                title = String(metadata.title || title).slice(0, 120);
+                artist = String(metadata.author_name || artist).slice(0, 100);
+            }
+        } catch (error) {
+            console.info('Metadados do YouTube indisponíveis:', error);
+        } finally {
+            if (timeout) clearTimeout(timeout);
+        }
+        return { title: title || 'Pedido do YouTube', artist };
     }
 
     function isYoutube(item) { return item?.source === 'youtube' && /^[\w-]{11}$/.test(String(item.youtubeId || '')); }
@@ -650,6 +695,8 @@
     function renderQr() {
         drawQr(elements.qrCode, buildUrl('mobile.html', currentRoom), 300);
         drawQr(elements.djQrCode, buildUrl('cabine-mobile.html', currentRoom, '&from=tv-standalone'), 170);
+        drawQr(elements.guestQrCompact, buildUrl('mobile.html', currentRoom), 180);
+        elements.guestRoomCode.textContent = currentRoom || '-----';
     }
 
     function renderQueue() {
@@ -927,6 +974,7 @@
             return;
         }
         const current = queue[0];
+        if (elements.stage.classList.contains('show-access')) toggleAccess(false);
         if (intro) {
             await showSingerIntro(current);
             if (roomGen !== roomGeneration || !queue.length || queue[0] !== current || !roomRef) return;
@@ -1235,16 +1283,11 @@
                     break;
                 }
                 case 'queue_add_youtube': {
-                    const videoId = String(payload.youtubeId || '');
+                    const videoId = youtubeId(payload.youtubeUrl || payload.youtubeId || '');
                     const singer = String(payload.singer || '').trim().slice(0, 40);
-                    if (/^[\w-]{11}$/.test(videoId) && singer) {
-                        let title = String(payload.title || '').trim().slice(0, 120);
-                        let artist = 'YouTube';
-                        try {
-                            const response = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`);
-                            if (response.ok) { const metadata=await response.json();title=String(metadata.title||title).slice(0,120);artist=String(metadata.author_name||artist).slice(0,100); }
-                        } catch (error) { console.info('Metadados do YouTube indisponíveis:', error); }
-                        const song = { id:`YT:${videoId}`,source:'youtube',youtubeId:videoId,youtubeUrl:`https://www.youtube.com/watch?v=${videoId}`,title:title||'Pedido do YouTube',artist };
+                    if (videoId && singer) {
+                        const metadata = await fetchYoutubeMetadata(videoId, payload.title);
+                        const song = { id:`YT:${videoId}`,source:'youtube',youtubeId:videoId,youtubeUrl:`https://www.youtube.com/watch?v=${videoId}`,title:metadata.title,artist:metadata.artist };
                         await enqueue(song, singer, payload.playNext === true);
                     }
                     break;
@@ -1268,6 +1311,9 @@
                     if (index > 0) { queue.splice(index, 1); await publishQueue(); }
                     break;
                 }
+                case 'end_party':
+                    await endParty();
+                    break;
             }
         } catch (error) {
             console.error('Falha ao executar comando na TV:', error);
@@ -1370,12 +1416,15 @@
     function startRoomListeners() {
         const generation = roomGeneration;
         const ref = roomRef;
-        const startedAt = Date.now() - 5000;
+        // createdAt é relógio do servidor: comparar com o relógio local sem
+        // a correção descartava comandos de aparelho com hora adiantada.
+        const startedAt = Date.now() + serverTimeOffset - 5000;
         commandQuery = roomRef.child('host_commands').limitToLast(20);
         commandHandler = snapshot => {
             if (generation !== roomGeneration || roomRef !== ref) return;
             const value = snapshot.val() || {};
             if (Number(value.createdAt) >= startedAt) handleCommand(snapshot);
+            else snapshot.ref.remove().catch(console.warn);
         };
         commandQuery.on('child_added', commandHandler);
         requestRef = roomRef.child('pedidos');
@@ -1482,6 +1531,10 @@
         elements.stage.classList.toggle('show-access', show);
         elements.idle.hidden = show ? false : Boolean(currentSongId);
         elements.showAccessLabel.textContent = show ? 'Fechar QR Codes' : 'Mostrar QR Codes';
+        // QR grande manual não fica esquecido sobre a festa: fecha sozinho
+        // em 20s e playCurrent fecha ao começar a próxima música.
+        clearTimeout(accessTimer);
+        if (show) accessTimer = setTimeout(() => toggleAccess(false), 20000);
         showToolbar();
     }
 

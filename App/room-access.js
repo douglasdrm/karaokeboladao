@@ -2,15 +2,18 @@
     'use strict';
 
     function createQrVisibility(stage) {
+        // QR e código da sala nunca somem da tela de exibição: quem chega
+        // no meio da música precisa entrar sem pedir o celular de ninguém.
+        // Tocando, o cartão só compacta; mexer na tela expande por 6s.
         const revealDuration = 6000;
         let playing = false;
         let hideTimer;
 
         function reveal() {
             if (!playing) return;
-            stage.removeAttribute('data-room-qr-hidden');
+            stage.removeAttribute('data-room-qr-compact');
             clearTimeout(hideTimer);
-            hideTimer = setTimeout(() => stage.setAttribute('data-room-qr-hidden', ''), revealDuration);
+            hideTimer = setTimeout(() => stage.setAttribute('data-room-qr-compact', ''), revealDuration);
         }
 
         function revealOnTab(event) {
@@ -22,13 +25,13 @@
             const youtube = source?.querySelector('#queueYoutube');
             const songPlaying = Boolean(
                 (video && !video.paused && !video.ended) ||
-                youtube?.dataset.queueYoutubeState === '1'
+                ['1', '3'].includes(youtube?.dataset.queueYoutubeState)
             );
             if (songPlaying === playing) return;
 
             playing = songPlaying;
             clearTimeout(hideTimer);
-            stage.toggleAttribute('data-room-qr-hidden', playing);
+            stage.toggleAttribute('data-room-qr-compact', playing);
         }
 
         function destroy() {

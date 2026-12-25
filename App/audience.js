@@ -63,9 +63,12 @@
   const code = source.querySelector('#qrRoomCodeFs strong')?.textContent.trim() || '';
   const images = [...(source.querySelector('#qrcode-fs')?.children || [])]
    .filter(node => node.tagName === 'IMG' || node.tagName === 'CANVAS');
-  roomCard.hidden = !code || !images.length;
+  // Código sozinho já resolve a entrada: se a imagem do QR falhar ou
+  // atrasar, o cartão continua na tela com o código legível.
+  roomCard.hidden = !code;
   if (roomCard.hidden) return;
   if (roomCode.textContent !== code) roomCode.textContent = code;
+  roomQr.hidden = !images.length;
   reconcile(roomQr, images.map(node => mirror(node)).filter(Boolean));
  }
  function youtubeCommand(iframe,func,args=[]){

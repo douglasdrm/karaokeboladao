@@ -174,8 +174,17 @@ function startMobileTour(force = false) {
         if (catalogBtn && typeof switchTab === 'function') {
             switchTab('catalog', catalogBtn);
         }
-        // Pequena espera para a aba assentar antes do tour
-        setTimeout(() => mobileTour.drive(), 450);
+        // Pequena espera para a aba assentar antes do tour. Se a folha de
+        // sugestões (ou outro modal) abriu nesse meio-tempo, o tour espera
+        // ela fechar em vez de rolar a página por baixo do modal.
+        const driveWhenFree = () => {
+            if (window.KaraokeSuggest?.isOpen() || document.querySelector('dialog[open]')) {
+                setTimeout(driveWhenFree, 800);
+                return;
+            }
+            mobileTour.drive();
+        };
+        setTimeout(driveWhenFree, 450);
     }
 }
 
