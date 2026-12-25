@@ -466,30 +466,9 @@
 
         if (btnPlay) btnPlay.onclick = () => togglePlay();
 
-        // Clique no centro do palco pausa/retoma (delegação, registrada uma vez).
-        // Fora: fallback de autoplay, barra de progresso, links, botões e
-        // overlays de nota/chamada/divulgação. Sem vídeo da fila, não faz nada
-        // (ambiente/ranking não são pausados por aqui; no iframe do YouTube o
-        // clique nem chega ao pai e vale o controle nativo).
-
-        if (playerArea) {
-
-            playerArea.addEventListener('click', (e) => {
-
-                if (!(e.target instanceof Element)) return;
-
-                if (e.target.closest('#autoplayFallback, .progress-container, a, button, .score-suspense-overlay, .score-final-overlay, .coming-next-overlay, .interaction-ad-overlay')) return;
-
-                const hasQueueVideo = document.getElementById('mainVideo')
-                    || (ytQueuePlayer && document.getElementById('queueYoutube'));
-
-                if (!hasQueueVideo) return;
-
-                togglePlay();
-
-            });
-
-        }
+        // Sem pause ao clicar no centro (Douglas, 2026-12-25: ficou ruim).
+        // Pausar/retomar é só pelos controles do player, que somem com a
+        // música rolando e voltam quando o DJ mexe na tela.
 
         // Monitoramento de Inatividade e Comandos
         const resetAllTimers = () => { resetIdleTimer(); showControlsUI(); };
@@ -1994,22 +1973,37 @@
         idleTimeout = setTimeout(startScreensaver, settings.screensaverTimeout);
     }
 
-    // NOVA FUNÇÃO: Reseta temporizador de controles (Visibilidade)
+    // A música está rolando de verdade? (isPlaying marca a apresentação
+    // ativa, inclusive pausada; aqui vale o estado real do vídeo/YouTube.)
+    function isPlaybackRunning() {
+        const v = document.getElementById('mainVideo');
+        if (v) return !v.paused && !v.ended;
+        if (ytQueuePlayer && document.getElementById('queueYoutube')) {
+            try {
+                const state = ytQueuePlayer.getPlayerState();
+                return state === 1 || state === 3;
+            } catch (e) { }
+        }
+        return false;
+    }
+
+    // Player só na Cabine do DJ: com a música rolando, os controles somem
+    // sozinhos; o DJ mexe na tela (mouse, toque ou tecla) e eles voltam
+    // para pausar. Pausado, ficam visíveis. Vale em qualquer largura,
+    // tablet incluído.
     function showControlsUI() {
         const wrapper = document.querySelector('.compact-controls-wrapper');
-        if (wrapper) {
-            wrapper.classList.remove('autohide');
-            // Reinicia o autohide se estiver tocando (Apenas PC)
-            if (isPlaying && window.innerWidth > 900) {
-                if (window.controlsTimeout) clearTimeout(window.controlsTimeout);
-                window.controlsTimeout = setTimeout(() => {
-                    if (isPlaying) {
-                        const w = document.querySelector('.compact-controls-wrapper');
-                        if (w) w.classList.add('autohide');
-                    }
-                }, 3000);
-            }
-        }
+        if (!wrapper) return;
+        wrapper.classList.remove('autohide');
+        if (controlsTimeout) clearTimeout(controlsTimeout);
+        if (!isPlaying) return;
+        controlsTimeout = setTimeout(() => {
+            if (!isPlaybackRunning()) return;
+            const isInputActive = document.activeElement && (document.activeElement.tagName === 'INPUT');
+            const isModalOpen = modal && modal.style.display === 'flex';
+            if (isInputActive || isModalOpen) return;
+            document.querySelector('.compact-controls-wrapper')?.classList.add('autohide');
+        }, 3000);
     }
 
 
@@ -3216,6 +3210,7 @@
             if (!topInfoBox) topInfoBox = document.getElementById('topInfoBox');
 
             isPlaying = true;
+            showControlsUI(); // controles somem sozinhos com a música rolando
             performanceScoreSettings = {
                 ...ScoreCore.normalizeSettings(settings),
                 enableScore: settings.enableScore !== false,
@@ -3299,12 +3294,13 @@
                     updatePlayButton();
                 });
 
-                video.onpause = () => { stopMic('song'); updatePlayButton(); };
+                video.onpause = () => { stopMic('song'); updatePlayButton(); showControlsUI(); };
                 video.onplaying = () => {
                     if (scoreSettingsNeedMic(performanceScoreSettings)) startMic('song');
                     if (fallback) fallback.style.display = 'none';
                     updateDebugInfo(`TOCANDO: ${videoId}.mp4`);
                     updatePlayButton();
+                    showControlsUI();
                 };
 
                 video.onerror = () => {
@@ -3358,6 +3354,7 @@
                     onStateChange: event => {
                         publishYoutubeQueueState(current.youtubeId);
                         updatePlayButton();
+                        showControlsUI();
                         if (event.data === YT.PlayerState.PLAYING) {
                             saveYoutubeToCatalog(current);
                             if (scoreSettingsNeedMic(performanceScoreSettings)) startMic('song');
@@ -4463,6 +4460,7 @@
         }
 
         updatePlayButton();
+        showControlsUI();
 
     }
 
@@ -4585,37 +4583,12 @@
 
         if (idleTimeout) clearTimeout(idleTimeout);
 
-        // If playing, set timeout to hide controls (desktop OR landscape mobile)
+        // Tocando: agenda o sumiço dos controles (qualquer largura, tablet
+        // incluído). Mexer na tela mostra de novo; pausado, ficam visíveis.
 
-        const isMobile = window.innerWidth <= 900;
-        const isLandscape = isMobile && window.matchMedia('(orientation: landscape)').matches;
-        const shouldAutohide = !isMobile || (isMobile && isLandscape);
+        if (isPlaying) {
 
-        if (isPlaying && shouldAutohide) {
-
-            controlsTimeout = setTimeout(() => {
-
-                if (isPlaying) {
-
-                    const isInputActive = document.activeElement && (document.activeElement.tagName === 'INPUT');
-
-                    const isModalOpen = modal && modal.style.display === 'flex';
-
-                    if (!isInputActive && !isModalOpen) {
-
-                        wrapper.classList.add('autohide');
-
-                    }
-
-                }
-
-            }, 3000);
-
-        } else if (isPlaying && !shouldAutohide) {
-
-            // Portrait mobile: mantém controles sempre visíveis
-
-            wrapper.classList.remove('autohide');
+            showControlsUI();
 
         } else {
 
