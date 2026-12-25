@@ -594,6 +594,21 @@
     function dialog() { return document.getElementById('suggestDialog'); }
     function closeDialog() { var d = dialog(); if (d && d.open) d.close(); }
 
+    /* iPhone/Safari: tocar fora da folha (no fundo escurecido) fecha.
+       O <dialog> nativo não faz isso sozinho nas versões em uso, e a
+       folha longa prendia o cantor sem saída visível. */
+    var backdropWired = false;
+    function wireBackdropClose(d) {
+        if (backdropWired || !d) return;
+        backdropWired = true;
+        d.addEventListener('click', function (e) {
+            if (e.target !== d) return;
+            var r = d.getBoundingClientRect();
+            if (e.clientX < r.left || e.clientX > r.right ||
+                e.clientY < r.top || e.clientY > r.bottom) closeDialog();
+        });
+    }
+
     function open() {
         var d = dialog();
         if (!d) return;
@@ -652,6 +667,7 @@
             results.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         };
 
+        wireBackdropClose(d);
         if (!d.open) d.showModal();
     }
 

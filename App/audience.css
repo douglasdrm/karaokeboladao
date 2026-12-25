@@ -152,3 +152,7 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
     overflow: visible;
     text-overflow: clip;
 }
+
+/* Segunda tela sem player: progresso e relogio sao so da Cabine do DJ.
+   O espelho (audience.js) nem traz esses nos; isto e a garantia visual. */
+#audienceStage .progress-container,#audienceStage .progress-time-display,#audienceStage #autoplayFallback,#audienceStage #micBadge{display:none!important}

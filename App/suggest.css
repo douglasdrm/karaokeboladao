@@ -60,3 +60,34 @@
 .suggest-foryou h3 { margin: 16px 0 4px; font-size: .95rem; }
 .suggest-foryou-sub { margin: 12px 0 0; font-size: .85rem; color: var(--kp-text-soft, #ded5e7); }
 .suggest-foryou-list { margin-top: 8px; }
+
+/* iPhone: a folha de sugestões é longa e o Fechar rolava para fora da
+   tela, prendendo o cantor. Cabeçalho fixo no topo da folha, com o
+   Fechar sempre visível e tocável, e rolagem contida na folha. */
+#suggestDialog {
+    padding: 0;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+#suggestDialog .suggest-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 16px clamp(18px, 5vw, 26px) 12px;
+    background: linear-gradient(180deg, var(--mobile-sheet-raised, #21172B), var(--mobile-sheet, #17111F));
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    border-radius: 22px 22px 0 0;
+}
+#suggestDialog .suggest-close {
+    flex-shrink: 0;
+    min-width: 88px;
+    min-height: 48px;
+    touch-action: manipulation;
+}
+#suggestDialog #suggestBody {
+    padding: 4px clamp(18px, 5vw, 26px) 0;
+}
+#suggestDialog .suggest-extra-actions {
+    margin: 16px clamp(18px, 5vw, 26px) 0;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+}

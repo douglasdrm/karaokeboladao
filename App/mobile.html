@@ -75,7 +75,7 @@
     <script src="challenges.js?v=13"></script>
     <link rel="stylesheet" href="party-social.css?v=18">
     <link rel="stylesheet" href="mobile-overlays.css?v=8">
-    <link rel="stylesheet" href="suggest.css?v=3">
+    <link rel="stylesheet" href="suggest.css?v=4">
     <link rel="stylesheet" href="karaoke-theme.css?v=4">
     <link rel="stylesheet" href="playback-theme.css?v=7">
     <script src="mobile-ui.js?v=3" defer></script>
@@ -586,11 +586,9 @@
     </div>
 
         <dialog id="suggestDialog" class="singer-flow-dialog" aria-labelledby="suggestHeading">
-            <header class="singer-flow-header">
+            <header class="singer-flow-header suggest-header">
                 <h2 id="suggestHeading">Me ajuda a escolher</h2>
-                <form method="dialog">
-                    <button class="singer-flow-button" type="submit">Fechar</button>
-                </form>
+                <button class="singer-flow-button suggest-close" type="button" onclick="closeSuggestDialog()">Fechar</button>
             </header>
             <div id="suggestBody"></div>
             <div class="suggest-extra-actions" aria-label="Outros jeitos de escolher">
@@ -3395,7 +3393,7 @@
     <script>MobileTone.init({db, auth, getRoom: () => currentRoomCode});
     SocialMobile.init({db, user: () => currentUser, room: () => currentRoomCode, roomMode: () => currentRoomMode, audioMount: document.getElementById('singerAudioAction'), mount: () => document.getElementById('mainContent')});
     ChallengeMobile.init({db, user: () => currentUser, room: () => currentRoomCode, catalog: () => catalog, users: () => activeUsers, mount: () => document.getElementById('mainContent')});</script>
-    <script src="suggest.js?v=5"></script>
+    <script src="suggest.js?v=6"></script>
 </body>
 
 </html>

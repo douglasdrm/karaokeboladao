@@ -37,6 +37,9 @@
   if(original.nodeType!==1)return null;
   const tag=original.tagName;
   if(['SCRIPT','STYLE','LINK','META','OBJECT','EMBED','AUDIO','INPUT','SELECT','TEXTAREA'].includes(tag)||(!root&&tag==='BUTTON'))return null;
+  // Segunda tela nao tem player: barra de progresso, relogio, fallback de
+  // autoplay e selo do microfone sao da Cabine do DJ e nao sao espelhados.
+  if(original.classList?.contains('progress-container')||original.classList?.contains('progress-time-display')||original.id==='autoplayFallback'||original.id==='micBadge')return null;
   let copy=mirrors.get(original);
   if(!copy){
    copy=document.importNode(original,false);
