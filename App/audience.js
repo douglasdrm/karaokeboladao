@@ -16,7 +16,7 @@
  function syncFullscreenButton(){const active=Boolean(document.fullscreenElement),label=active?'Voltar':'Tela cheia';fullscreenButton.querySelector('span').textContent=label;fullscreenButton.querySelector('i').className=active?'fas fa-arrow-left':'fas fa-expand';fullscreenButton.title=active?'Voltar à janela da segunda tela':'Entrar em tela cheia';fullscreenButton.setAttribute('aria-label',fullscreenButton.title);}
  fullscreenButton.onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch{alert('Use a opção de tela cheia do navegador nesta janela.');}};
  document.addEventListener('fullscreenchange',syncFullscreenButton);syncFullscreenButton();
- const roomAccess = RoomAccess.createQrVisibility(frame);
+ const roomAccess = RoomAccess.createQrVisibility(frame,false);
  function disconnected(message){roomAccess.sync(null);roomCard.hidden=true;stage.querySelectorAll('video').forEach(v=>v.pause());status.textContent=message;status.hidden=false;}
 
  function reconcile(parent,nodes){

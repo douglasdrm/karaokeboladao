@@ -6,7 +6,8 @@
         // no meio da música precisa entrar sem pedir o celular de ninguém.
         // Com música no palco (tocando ou pausada), o cartão só compacta para
         // não cobrir a letra; mexer na tela expande por 6s. Com revealArea,
-        // só conta o movimento dentro dela (a Cabine usa o palco).
+        // só conta o movimento dentro dela (a Cabine usa o palco). Com false,
+        // nunca expande (segunda tela: o público lê, ninguém usa o mouse).
         const revealDuration = 6000;
         let playing = false;
         let hideTimer;
@@ -44,9 +45,11 @@
             document.removeEventListener('keydown', revealOnTab);
         }
 
-        document.addEventListener('pointermove', reveal, { passive: true });
-        document.addEventListener('pointerdown', reveal, { passive: true });
-        document.addEventListener('keydown', revealOnTab);
+        if (revealArea !== false) {
+            document.addEventListener('pointermove', reveal, { passive: true });
+            document.addEventListener('pointerdown', reveal, { passive: true });
+            document.addEventListener('keydown', revealOnTab);
+        }
         return { sync, destroy };
     }
 

@@ -39,7 +39,7 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 /* Acesso à festa na tela pública */
 #audienceStage {
     --audience-access-gap: clamp(12px, 1.4vw, 26px);
-    --audience-access-width: clamp(132px, 16vw, 242px);
+    --audience-access-width: clamp(120px, 11vw, 190px);
     /* Safe-area de overscan (~3%): a UI entra, o video continua full-bleed. */
     --audience-safe-x: clamp(16px, 3vw, 64px);
     --audience-safe-y: clamp(12px, 3vh, 40px);
@@ -67,7 +67,7 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 /* Musica rolando: QR e codigo continuam legiveis, so compactos no canto.
    Quem chega no meio da festa entra sem depender do celular de ninguem. */
 #audienceStage [data-room-qr-compact] .audience-room-card {
-    --audience-access-width: clamp(104px, 10vw, 140px);
+    --audience-access-width: clamp(100px, 7.6vw, 146px);
     gap: 4px;
     padding: 7px;
     border-radius: 12px;
@@ -98,7 +98,7 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
     right: calc(var(--audience-access-width) + var(--audience-safe-x) + var(--audience-access-gap)) !important;
 }
 #audienceStage:has(#playerContainer[data-room-qr-compact] .audience-room-card:not([hidden])) #publicScoreDisplay {
-    right: calc(clamp(104px, 10vw, 140px) + var(--audience-safe-x) + var(--audience-access-gap)) !important;
+    right: calc(clamp(100px, 7.6vw, 146px) + var(--audience-safe-x) + var(--audience-access-gap)) !important;
 }
 #audienceStage #playerContainer:not([data-room-qr-compact]):has(.audience-room-card:not([hidden])) .party-ranking-board {
     padding-right: calc(var(--audience-access-width) + var(--audience-safe-x) + var(--audience-access-gap));
@@ -150,9 +150,10 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
    overlays de intervalo (nota, divulgacao, ranking) acompanham porque
    vivem dentro dele. Progresso/relogio ja ficam acima do letreiro
    (playback-theme.css). */
-#audienceStage #player {
-    bottom: calc(var(--public-footer-height, 56px) + var(--audience-safe-y, 12px));
-    height: auto;
+#audienceStage #playerContainer #player {
+    /* cabine.css e cabin-layout.css forcam 100vh em tela cheia com
+       !important: sem isto o video passa por tras do letreiro. */
+    height: calc(100% - var(--public-footer-height, 48px)) !important;
 }
 /* Sem fade de borda nem reticencias cortando o nome no letreiro:
    party-social.css poe mask no viewport e max-width/ellipsis no nome;
@@ -177,3 +178,6 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 #audienceStage :is(.vibe-label, .vibe-value) { white-space: nowrap; }
 #audienceStage .ranking-ticker-card-title i { font-family: 'Font Awesome 6 Free' !important; }
 @media (max-width: 1200px) { #audienceStage #playerContainer :is(.cn-badge, .sf-badge) { font-size: 12px !important; } }
+/* Nome do DJ legivel e alinhado com a logo. */
+#audienceStage #playerContainer .dj-footer-badge { font-size: clamp(12px, .85vw, 16px); letter-spacing: .3px; }
+#audienceStage #playerContainer .dj-footer-badge i { margin-right: 6px; }
