@@ -764,7 +764,7 @@
                         const text = modal.querySelector('p');
                         const btnCancel = document.getElementById('modalCancel');
                         if (title) title.innerText = "PLANO EXPIRADO";
-                        if (text) text.innerHTML = `Seu plano <strong>${sub.plan}</strong> chegou ao fim. <br>Para continuar usando a Cabine do DJ sem interrupções, renove seu acesso agora.`;
+                        if (text) text.innerHTML = `Seu plano <strong>${safeEscape(sub.plan)}</strong> chegou ao fim. <br>Para continuar usando a Cabine do DJ sem interrupções, renove seu acesso agora.`;
                         if (btnCancel) btnCancel.style.display = 'none';
                     }
                     return;
@@ -803,7 +803,7 @@
             <div style="margin-bottom:8px; text-align:left; font-size:0.9rem;">
                 <i class="fab fa-youtube" style="color:#ff0000; margin-right:6px;"></i> Música Ambiente da Tela de Descanso:
             </div>
-            <input type="text" id="newRoomAmbientUrl" placeholder="Ex: https://www.youtube.com/watch?v=..." value="${currentAmbient}" style="width:100%; padding:12px 15px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); color:white; font-size:0.85rem; margin-bottom:6px;">
+            <input type="text" id="newRoomAmbientUrl" placeholder="Ex: https://www.youtube.com/watch?v=..." value="${safeEscape(currentAmbient)}" style="width:100%; padding:12px 15px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); color:white; font-size:0.85rem; margin-bottom:6px;">
             <p style="font-size:0.7rem; opacity:0.6; text-align:left; margin-bottom:20px;">Link do YouTube para a tela de descanso. Deixe em branco para o padrão.</p>
         `;
 
@@ -982,7 +982,7 @@
             }
             content.innerHTML = `
                 <div style="color:#ffd700; margin-bottom:15px;"><i class="fas fa-crown" style="font-size:3rem; filter:drop-shadow(0 0 10px rgba(255,215,0,0.5));"></i></div>
-                <h3 style="margin-bottom:5px; color:#ffd700;">PLANO ${subscriptionData.plan.toUpperCase()}</h3>
+                <h3 style="margin-bottom:5px; color:#ffd700;">PLANO ${safeEscape(subscriptionData.plan.toUpperCase())}</h3>
                 <p style="font-size:1.1rem; font-weight:700; margin-bottom:15px;">ATIVO</p>
                 <div style="text-align:left; background:rgba(255,255,255,0.05); padding:15px; border-radius:10px; margin-bottom:10px;">
                     <div style="font-size:0.8rem; opacity:0.6;">Expira em:</div>
@@ -2381,9 +2381,9 @@
 
             <div class="song-info">
 
-                <strong>${song.artist}</strong>
+                <strong>${safeEscape(song.artist)}</strong>
 
-                <span>${song.title}</span>${song.lyrics ? ` <span class="lyrics-preview">${song.lyrics}</span>` : ''}
+                <span>${safeEscape(song.title)}</span>${song.lyrics ? ` <span class="lyrics-preview">${safeEscape(song.lyrics)}</span>` : ''}
 
                 <small class="song-code">CÓDIGO ${String(song.id || '').padStart(5, '0')}</small>
 
@@ -2443,9 +2443,9 @@
 
             <div class="info">
 
-                <div class="name">${item.singer}</div>
+                <div class="name">${safeEscape(item.singer)}</div>
 
-                <div class="song">${item.title}</div>
+                <div class="song">${safeEscape(item.title)}</div>
 
             </div>
 
@@ -2589,7 +2589,7 @@
 
             showModal(`CANTOR PARA: ${song.title}`, `
 
-            <div class="modal-artist">${song.artist}</div>
+            <div class="modal-artist">${safeEscape(song.artist)}</div>
 
             <div class="user-chips-container" id="modalChips"></div>
 
@@ -2656,7 +2656,7 @@
 
         <div class="csf-inner">
 
-            <span class="csf-label">PARA: <strong>${song.title}</strong></span>
+            <span class="csf-label">PARA: <strong>${safeEscape(song.title)}</strong></span>
 
             <input type="text" id="compactSingerName" class="csf-input" placeholder="Nome..." autofocus autocomplete="off">
 
@@ -2684,7 +2684,7 @@
 
                 el.className = `user-chip mini ${c.type}`;
 
-                el.innerHTML = `${c.name}`;
+                el.textContent = c.name;
 
                 el.onclick = () => { document.getElementById('compactSingerName').value = c.name; document.getElementById('compactSingerName').focus(); };
 
@@ -3344,7 +3344,7 @@
 
             playerArea.innerHTML = `
                 <div class="video-overlay-banner">
-                    <div class="banner-left"><img src="../Assets/brand/logo-horizontal.png" alt="Karaoke Party"></div>
+                    <div class="banner-left"><img src="../Assets/brand/logo-horizontal.webp" alt="Karaoke Party"></div>
                     <div class="banner-right"><span>A MELHOR<br>EXPERIÊNCIA<br>DE KARAOKÊ</span></div>
                 </div>
                 <div id="micBadge" class="mic-active-badge">MIC ATIVO</div>
@@ -3420,7 +3420,7 @@
 
     function startYoutubeQueueVideo(current) {
         if (!playerArea) return;
-        playerArea.innerHTML = `<div class="video-overlay-banner"><div class="banner-left"><img src="../Assets/brand/logo-horizontal.png" alt="Karaoke Party"></div><div class="banner-right"><span>PEDIDO<br>DO<br>YOUTUBE</span></div></div><div id="queueYoutube" style="width:100%;height:100%;background:#000"></div><div class="progress-time-display" id="progressTime">00:00 / 00:00</div><div class="progress-container" id="progressContainer"><div class="progress-bar-inner" id="progressBar"></div></div>`;
+        playerArea.innerHTML = `<div class="video-overlay-banner"><div class="banner-left"><img src="../Assets/brand/logo-horizontal.webp" alt="Karaoke Party"></div><div class="banner-right"><span>PEDIDO<br>DO<br>YOUTUBE</span></div></div><div id="queueYoutube" style="width:100%;height:100%;background:#000"></div><div class="progress-time-display" id="progressTime">00:00 / 00:00</div><div class="progress-container" id="progressContainer"><div class="progress-bar-inner" id="progressBar"></div></div>`;
         const startupDeadline = Date.now() + 10000;
         const start = () => {
             if (!isPlaying || queue[0] !== current || scoreFlowActive) return;
@@ -4837,9 +4837,9 @@
 
                 el.innerHTML = `
 
-                ${c.photo ? `<img src="${c.photo}">` : (c.type === 'active' ? '<i class="fas fa-user"></i>' : '<i class="fas fa-history"></i>')}
+                ${c.photo ? `<img src="${safeEscape(c.photo)}">` : (c.type === 'active' ? '<i class="fas fa-user"></i>' : '<i class="fas fa-history"></i>')}
 
-                <span>${c.name}</span>
+                <span>${safeEscape(c.name)}</span>
 
             `;
 
@@ -4959,8 +4959,8 @@
                 <div class="fs-col-pc current">
                     <div class="fs-rank-pc">AGORA</div>
                     <div class="fs-info-pc">
-                        <div class="fs-name-pc">${current.singer}</div>
-                        <div class="fs-song-pc">${current.title} ${isLandscape ? '' : `- ${current.artist}`}</div>
+                        <div class="fs-name-pc">${safeEscape(current.singer)}</div>
+                        <div class="fs-song-pc">${safeEscape(current.title)} ${isLandscape ? '' : `- ${safeEscape(current.artist)}`}</div>
                     </div>
                 </div>
             `;
@@ -4973,8 +4973,8 @@
                         <div class="fs-col-pc">
                             <div class="fs-rank-pc">${i + 2}º</div>
                             <div class="fs-info-pc">
-                                <div class="fs-name-pc">${item.singer}</div>
-                                ${isLandscape ? '' : `<div class="fs-song-pc">${item.title}</div>`}
+                                <div class="fs-name-pc">${safeEscape(item.singer)}</div>
+                                ${isLandscape ? '' : `<div class="fs-song-pc">${safeEscape(item.title)}</div>`}
                             </div>
                         </div>
                     `;
@@ -4988,11 +4988,11 @@
                 <div class="fs-col fs-col-current">
                     <div class="fs-col-label">CANTANDO AGORA</div>
                     <div class="fs-col-main">
-                        <span class="fs-col-title">${current.title}</span>
+                        <span class="fs-col-title">${safeEscape(current.title)}</span>
                         <span class="fs-col-sep">  · </span>
-                        <span class="fs-col-artist">${current.artist}</span>
+                        <span class="fs-col-artist">${safeEscape(current.artist)}</span>
                     </div>
-                    <div class="fs-col-singer"><i class="fas fa-microphone" aria-hidden="true"></i> ${current.singer}</div>
+                    <div class="fs-col-singer"><i class="fas fa-microphone" aria-hidden="true"></i> ${safeEscape(current.singer)}</div>
                 </div>
             `;
             if (nexts.length > 0) {
@@ -5002,9 +5002,9 @@
                         <div class="fs-col fs-col-next">
                             <div class="fs-col-label">#${i + 2}</div>
                             <div class="fs-col-main">
-                                <span class="fs-col-title">${item.title}</span>
+                                <span class="fs-col-title">${safeEscape(item.title)}</span>
                             </div>
-                            <div class="fs-col-singer">${item.singer}</div>
+                            <div class="fs-col-singer">${safeEscape(item.singer)}</div>
                         </div>
                     `;
                 });
@@ -5142,7 +5142,7 @@
 
         toast.style.cssText = `position:fixed;bottom:30px;right:30px;background:var(--effect-brand-gradient);color:var(--color-text-primary);padding:15px 25px;border-radius:12px;font-weight:700;font-size:0.95rem;box-shadow:var(--effect-shadow-md);z-index:${document.fullscreenElement ? 54 : 72};max-width:min(420px,calc(100vw - 60px));overflow-wrap:anywhere;pointer-events:none;transition:all 0.5s;opacity:0;transform:translateX(100px);`;
 
-        toast.innerHTML = `<i class="fas fa-mobile-alt" style="margin-right:10px;"></i> ${msg}`;
+        toast.innerHTML = `<i class="fas fa-mobile-alt" style="margin-right:10px;"></i> ${safeEscape(msg)}`;
 
         (document.fullscreenElement || document.body).appendChild(toast);
 
@@ -5286,13 +5286,13 @@
 
         // Se houver foto, cria img, senão iniciais estilizadas
         const imgHtml = photo
-            ? `<img src="${photo}" class="msg-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">`
-            : `<div class="msg-avatar-initials">${(sender || 'C')[0].toUpperCase()}</div>`;
+            ? `<img src="${safeEscape(photo)}" class="msg-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">`
+            : `<div class="msg-avatar-initials">${safeEscape(String(sender || 'C')[0].toUpperCase())}</div>`;
 
         el.innerHTML = `
             ${imgHtml}
             <div class="msg-body">
-                <span class="msg-sender">${sender}</span>
+                <span class="msg-sender">${safeEscape(sender)}</span>
                 <p class="msg-text"></p>
             </div>
         `;
@@ -5302,7 +5302,7 @@
             const fallback = document.createElement("div");
             fallback.className = "msg-avatar-initials";
             fallback.style.display = "none";
-            fallback.innerText = (sender || 'C')[0].toUpperCase();
+            fallback.innerText = String(sender || 'C')[0].toUpperCase();
             el.insertBefore(fallback, el.firstChild.nextSibling);
         }
 
@@ -5387,8 +5387,8 @@
             itemsHtml += `
                 <div class="ranking-item">
                     <div class="rank-pos">${i + 1}º</div>
-                    <div class="rank-singer">${item.singer}</div>
-                    <div class="rank-score">${item.score}</div>
+                    <div class="rank-singer">${safeEscape(item.singer)}</div>
+                    <div class="rank-score">${safeEscape(item.score)}</div>
                 </div>
             `;
         });
