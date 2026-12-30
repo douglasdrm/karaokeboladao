@@ -6,8 +6,6 @@
  const roomQr = document.getElementById('audienceRoomQr');
  const roomCode = document.getElementById('audienceRoomCode');
  const mirrors=new WeakMap(),videoSources=new WeakMap();
- let ambientMirror={iframe:null,ready:false,state:null,time:0,stamp:0,rate:1,retryUntil:0,lastCommand:0,video:'',revision:-1,loadedVideo:''};
- let queueYoutubeMirror={iframe:null,ready:false,state:null,time:0,stamp:0,rate:1,lastCommand:0,video:''};
  const allowed=['#player','#fsQueueOverlay','#rankingTicker','#topInfoBox','#djFooter','#screensaver','#publicScoreDisplay','#reactionContainer','.applause-overlay','.voice-playback-overlay'];
  const frame=document.createElement('div');frame.id='playerContainer';frame.className='is-native-fullscreen';stage.prepend(frame);frame.append(roomCard);
  function showToolbar(){document.body.classList.remove('toolbar-hidden');clearTimeout(hideTimer);hideTimer=setTimeout(()=>document.body.classList.add('toolbar-hidden'),2200);}
@@ -37,9 +35,9 @@
   if(original.nodeType!==1)return null;
   const tag=original.tagName;
   if(['SCRIPT','STYLE','LINK','META','OBJECT','EMBED','AUDIO','INPUT','SELECT','TEXTAREA'].includes(tag)||(!root&&tag==='BUTTON'))return null;
-  // Segunda tela nao tem player: barra de progresso, relogio, fallback de
+  // A barra de duracao aparece na segunda tela; relogio, fallback de
   // autoplay e selo do microfone sao da Cabine do DJ e nao sao espelhados.
-  if(original.classList?.contains('progress-container')||original.classList?.contains('progress-time-display')||original.id==='autoplayFallback'||original.id==='micBadge')return null;
+  if(original.classList?.contains('progress-time-display')||original.id==='autoplayFallback'||original.id==='micBadge')return null;
   let copy=mirrors.get(original);
   if(!copy){
    copy=document.importNode(original,false);
@@ -81,90 +79,126 @@
    return match?.[1]||'';
   }catch{return '';}
  }
+ // Segue o YouTube da cabine medindo a posição REAL do vídeo desta tela. Antes
+ // a posição era só suposta depois de cada comando, e o tempo de carregamento
+ // virava atraso permanente. Diferença pequena se corrige acelerando ou
+ // freando o vídeo (sem som aqui); diferença grande, com um salto adiantado
+ // pelo tempo que os saltos anteriores levaram para carregar.
+ function createYoutubeFollower(){
+  let iframe=null,info={},heard=0,born=0,ready=false,loaded='',mismatchSince=0,lead=.3;
+  let seekAt=0,learn=false,loadAt=0,commandAt=0,listenAt=0,pauseSince=0,bufferSince=0,nudge=0,sentRate=1,lastState=null;
+  window.addEventListener('message',event=>{
+   if(!iframe||event.source!==iframe.contentWindow||!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(event.origin))return;
+   try{
+    const data=typeof event.data==='string'?JSON.parse(event.data):event.data;
+    if(data?.info&&typeof data.info==='object'&&/^(initial|info)Delivery$/.test(data.event)){
+     Object.assign(info,data.info);
+     if('currentTime' in data.info){heard=performance.now();if(!('currentTimeLastUpdated_' in data.info))info.currentTimeLastUpdated_=Date.now()/1000;}
+    }
+   }catch{}
+  });
+  const send=(func,args)=>youtubeCommand(iframe,func,args);
+  function position(){
+   const base=Number(info.currentTime)||0;
+   return info.playerState===1?base+Math.max(0,Date.now()/1000-info.currentTimeLastUpdated_)*(Number(info.playbackRate)||1):base;
+  }
+  function setRate(rate){
+   if(rate===sentRate)return;
+   sentRate=rate;send('setPlaybackRate',[rate]);
+  }
+  function seek(time,now){
+   setRate(1);nudge=0;send('seekTo',[Math.max(0,time),true]);seekAt=now;learn=true;
+  }
+  function reset(){iframe=null;}
+  function follow(target,host){
+   const now=performance.now();
+   if(iframe!==target){
+    iframe=target;info={};heard=0;born=now;ready=false;loaded=youtubeIdFromIframe(target);mismatchSince=0;
+    seekAt=loadAt=commandAt=listenAt=pauseSince=bufferSince=0;learn=false;nudge=0;sentRate=1;lastState=null;
+    target.addEventListener('load',()=>{if(iframe===target)ready=true;},{once:true});
+   }
+   if(!heard&&now-listenAt>250){
+    listenAt=now;
+    try{iframe.contentWindow?.postMessage(JSON.stringify({event:'listening',id:'segunda-tela',channel:'widget'}),'*');}catch{}
+   }
+   if(!heard&&!ready&&now-born<8000)return;
+   const playing=host.state===1;
+   const wanted=host.time+(playing?Math.max(0,Date.now()-host.stamp)/1000*host.rate:0);
+   if(host.state!==lastState){
+    lastState=host.state;commandAt=0;
+    send('mute');send('setVolume',[0]);
+    if(host.hideCaptions)send('setOption',['captions','track',{}]);
+   }
+   const current=info.videoData?.video_id||loaded;
+   if(host.video&&current!==host.video){
+    mismatchSince||=now;
+    if(now-mismatchSince>400&&now-loadAt>4000){
+     setRate(1);nudge=0;send('loadVideoById',[host.video,wanted+(playing?lead:0)]);
+     loaded=host.video;loadAt=seekAt=now;learn=false;
+     if(!heard)info={};
+    }
+    if(heard)return;
+   }else mismatchSince=0;
+   if(!playing){
+    setRate(host.rate);nudge=0;
+    // Cabine carregando por um instante: pausar aqui só criaria outro atraso.
+    pauseSince||=now;
+    if(host.state===-1||(host.state===3&&now-pauseSince<600))return;
+    if(info.playerState!==2&&info.playerState!==0&&info.playerState!==5&&now-commandAt>700){commandAt=now;send('pauseVideo');}
+    else if((host.state===2||host.state===3)&&info.playerState===2&&Math.abs(wanted-position())>.15&&now-seekAt>1200){send('seekTo',[wanted,true]);seekAt=now;learn=false;}
+    return;
+   }
+   pauseSince=0;
+   if(!heard){
+    // Player sem resposta: sem medição, só resta reenviar a posição.
+    if(now-commandAt>5000){commandAt=now;send('seekTo',[wanted+lead,true]);send('playVideo');}
+    return;
+   }
+   if(info.playerState===3){
+    bufferSince||=now;
+    if(now-bufferSince>8000){bufferSince=now;seek(wanted+lead,now);send('playVideo');}
+    return;
+   }
+   bufferSince=0;
+   if(info.playerState!==1){
+    if(now-commandAt>700){commandAt=now;send('playVideo');}
+    return;
+   }
+   if(now-seekAt<900)return;
+   const late=wanted-position();
+   if(learn){learn=false;if(Math.abs(late)<4)lead=Math.min(3,Math.max(0,lead+late*.7));}
+   if(Math.abs(late)>(host.rate===1?1.5:.35)){
+    if(now-seekAt>3000)seek(wanted+lead,now);
+    return;
+   }
+   if(host.rate!==1){setRate(host.rate);return;}
+   const side=Math.sign(late);
+   if(nudge?side!==nudge||Math.abs(late)<.03:Math.abs(late)>.07)nudge=nudge?0:side;
+   setRate(nudge>0?(late>.5?1.5:1.25):nudge<0?.75:1);
+  }
+  return{follow,reset};
+ }
+ const ambientFollower=createYoutubeFollower(),queueFollower=createYoutubeFollower();
+ let ambientVideo='',ambientRevision=-1;
+ const validVideo=value=>/^[\w-]{11}$/.test(value||'')?value:'';
  function syncAmbientPlayback(sourceContainer){
   const source=sourceContainer.querySelector('#ambientContainer');
-  const target=frame.querySelector('#ambientContainer');
-  const iframe=target?.querySelector('iframe');
-  if(!source||!iframe){ambientMirror={iframe:null,ready:false,state:null,time:0,stamp:0,rate:1,retryUntil:0,lastCommand:0,video:'',revision:-1,loadedVideo:''};return;}
-  const state=Number(source.dataset.ambientState);
-  const time=Number(source.dataset.ambientTime);
-  const rate=Number(source.dataset.ambientRate)||1;
-  const receivedVideo=source.dataset.ambientVideo||'';
-  const video=/^[\w-]{11}$/.test(receivedVideo)?receivedVideo:'';
-  const receivedRevision=Number(source.dataset.ambientRevision);
-  const revision=Number.isSafeInteger(receivedRevision)&&receivedRevision>=0?receivedRevision:0;
-  if(!Number.isFinite(state)||!Number.isFinite(time))return;
-  const now=performance.now();
-  const fresh=ambientMirror.iframe!==iframe;
-  if(fresh){
-   ambientMirror={iframe,ready:false,state:null,time,stamp:now,rate,retryUntil:now+5000,lastCommand:0,video:'',revision:-1,loadedVideo:youtubeIdFromIframe(iframe)};
-   iframe.addEventListener('load',()=>{
-    if(ambientMirror.iframe!==iframe)return;
-    ambientMirror.ready=true;
-    ambientMirror.state=null;
-    ambientMirror.lastCommand=0;
-    tick();
-   },{once:true});
-  }
-  const currentVideo=revision<ambientMirror.revision?'':video;
-  const videoChanged=Boolean(currentVideo)&&currentVideo!==ambientMirror.loadedVideo;
-  const shouldLoadVideo=videoChanged&&ambientMirror.ready;
-  if(shouldLoadVideo){
-   youtubeCommand(iframe,'loadVideoById',[currentVideo,time]);
-   ambientMirror.loadedVideo=currentVideo;
-   ambientMirror.video=currentVideo;
-   ambientMirror.revision=revision;
-   ambientMirror.retryUntil=now+5000;
-   ambientMirror.lastCommand=now;
-  }else if(currentVideo&&revision>=ambientMirror.revision){
-   ambientMirror.video=currentVideo;
-   ambientMirror.revision=revision;
-  }
-  const estimated=ambientMirror.time+(ambientMirror.state===1?(now-ambientMirror.stamp)/1000*ambientMirror.rate:0);
-  const drift=Math.abs(time-estimated);
-  const stateChanged=ambientMirror.state!==state;
-  const retry=now<ambientMirror.retryUntil&&now-ambientMirror.lastCommand>500;
-  if(fresh||shouldLoadVideo||stateChanged)youtubeCommand(iframe,'setOption',['captions','track',{}]);
-  if((ambientMirror.ready||!videoChanged)&&(fresh||shouldLoadVideo||retry||stateChanged||drift>.65)){
-   youtubeCommand(iframe,'mute');youtubeCommand(iframe,'setVolume',[0]);youtubeCommand(iframe,'setPlaybackRate',[rate]);youtubeCommand(iframe,'seekTo',[time,true]);
-   if(state===1)youtubeCommand(iframe,'playVideo');
-   else if([0,2,5].includes(state))youtubeCommand(iframe,'pauseVideo');
-   ambientMirror.time=time;ambientMirror.stamp=now;ambientMirror.rate=rate;ambientMirror.state=state;ambientMirror.lastCommand=now;
-  }
+  const iframe=frame.querySelector('#ambientContainer iframe');
+  if(!source||!iframe){ambientFollower.reset();ambientVideo='';ambientRevision=-1;return;}
+  const data=source.dataset,state=Number(data.ambientState),time=Number(data.ambientTime);
+  if(data.ambientState===undefined||!Number.isFinite(state)||!Number.isFinite(time))return;
+  // A revisão só cresce: publicação antiga não traz o vídeo anterior de volta.
+  const revision=Number(data.ambientRevision)||0,video=validVideo(data.ambientVideo);
+  if(video&&revision>=ambientRevision){ambientVideo=video;ambientRevision=revision;}
+  ambientFollower.follow(iframe,{state,time,stamp:Number(data.ambientStamp)||Date.now(),rate:Number(data.ambientRate)||1,video:ambientVideo,hideCaptions:true});
  }
  function syncQueueYoutubePlayback(sourceContainer){
   const source=sourceContainer.querySelector('#queueYoutube');
   const target=frame.querySelector('#queueYoutube');
-  if(!source||!target||target.tagName!=='IFRAME'){
-   queueYoutubeMirror={iframe:null,ready:false,state:null,time:0,stamp:0,rate:1,lastCommand:0,video:''};
-   return;
-  }
-  const state=Number(source.dataset.queueYoutubeState);
-  const time=Number(source.dataset.queueYoutubeTime);
-  const rate=Number(source.dataset.queueYoutubeRate)||1;
-  const video=/^[\w-]{11}$/.test(source.dataset.queueYoutubeVideo||'')?source.dataset.queueYoutubeVideo:'';
-  if(!Number.isFinite(state)||!Number.isFinite(time))return;
-  const now=performance.now();
-  const fresh=queueYoutubeMirror.iframe!==target;
-  if(fresh){
-   queueYoutubeMirror={iframe:target,ready:false,state:null,time,stamp:now,rate,lastCommand:0,video};
-   target.addEventListener('load',()=>{
-    if(queueYoutubeMirror.iframe!==target)return;
-    queueYoutubeMirror.ready=true;queueYoutubeMirror.state=null;queueYoutubeMirror.lastCommand=0;tick();
-   },{once:true});
-  }
-  const estimated=queueYoutubeMirror.time+(queueYoutubeMirror.state===1?(now-queueYoutubeMirror.stamp)/1000*queueYoutubeMirror.rate:0);
-  const drift=Math.abs(time-estimated);
-  const stateChanged=queueYoutubeMirror.state!==state;
-  const videoChanged=Boolean(video)&&queueYoutubeMirror.video!==video;
-  const retry=!queueYoutubeMirror.ready&&now-queueYoutubeMirror.lastCommand>500;
-  if(fresh||videoChanged){youtubeCommand(target,'loadVideoById',[video,time]);queueYoutubeMirror.video=video;}
-  if(fresh||stateChanged||videoChanged||retry||drift>.35){
-   youtubeCommand(target,'mute');youtubeCommand(target,'setVolume',[0]);youtubeCommand(target,'setPlaybackRate',[rate]);youtubeCommand(target,'seekTo',[time,true]);
-   if(state===1)youtubeCommand(target,'playVideo');
-   else if([0,2,3,5].includes(state))youtubeCommand(target,'pauseVideo');
-   queueYoutubeMirror.time=time;queueYoutubeMirror.stamp=now;queueYoutubeMirror.rate=rate;queueYoutubeMirror.state=state;queueYoutubeMirror.lastCommand=now;
-  }
+  if(!source||target?.tagName!=='IFRAME'){queueFollower.reset();return;}
+  const data=source.dataset,state=Number(data.queueYoutubeState),time=Number(data.queueYoutubeTime);
+  if(data.queueYoutubeState===undefined||!Number.isFinite(state)||!Number.isFinite(time))return;
+  queueFollower.follow(target,{state,time,stamp:Number(data.queueYoutubeStamp)||Date.now(),rate:Number(data.queueYoutubeRate)||1,video:validVideo(data.queueYoutubeVideo)});
  }
  function tick(){
   try{

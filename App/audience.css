@@ -168,9 +168,9 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
     text-overflow: clip;
 }
 
-/* Segunda tela sem player: progresso e relogio sao so da Cabine do DJ.
+/* Segunda tela sem player: o relogio e so da Cabine do DJ.
    O espelho (audience.js) nem traz esses nos; isto e a garantia visual. */
-#audienceStage .progress-container,#audienceStage .progress-time-display,#audienceStage #autoplayFallback,#audienceStage #micBadge{display:none!important}
+#audienceStage .progress-time-display,#audienceStage #autoplayFallback,#audienceStage #micBadge{display:none!important}
 
 /* "Vibe da galera": rotulo e votos em uma linha so. */
 #audienceStage #publicScoreDisplay { box-sizing: border-box; width: max-content; min-width: 240px; }
@@ -181,3 +181,12 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 /* Nome do DJ legivel e alinhado com a logo. */
 #audienceStage #playerContainer .dj-footer-badge { font-size: clamp(12px, .85vw, 16px); letter-spacing: .3px; }
 #audienceStage #playerContainer .dj-footer-badge i { margin-right: 6px; }
+/* Barra de duracao da musica: linha fina no fim do video, logo acima do
+   letreiro. So mostra; ninguem mexe nela por aqui. */
+#audienceStage #playerContainer #player .progress-container {
+    bottom: 0 !important;
+    height: clamp(6px, .5vw, 10px) !important;
+    background: rgba(255, 255, 255, .2);
+    cursor: default;
+}
+#audienceStage #playerContainer #player .progress-bar-inner { background: var(--brand-orange, #FF7A00); }
