@@ -18,7 +18,22 @@
     },
     "feedback": {
       ".read": "auth != null && auth.token.email === 'douglasdrm@gmail.com'",
-      ".write": "auth != null"
+      "suggestions": {
+        "$feedback_id": {
+          ".write": "auth != null && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['msg','user_uid','timestamp']) && newData.child('user_uid').val() === auth.uid && newData.child('timestamp').isNumber() && (!newData.child('msg').exists() || (newData.child('msg').isString() && newData.child('msg').val().length <= 5000)) && (!newData.child('room').exists() || (newData.child('room').isString() && newData.child('room').val().length <= 40)) && (!newData.child('user_name').exists() || (newData.child('user_name').isString() && newData.child('user_name').val().length <= 300)) && (!newData.child('user_email').exists() || (newData.child('user_email').isString() && newData.child('user_email').val().length <= 320))"
+        }
+      },
+      "reports": {
+        "$feedback_id": {
+          ".write": "auth != null && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['song','user_uid','timestamp']) && newData.child('user_uid').val() === auth.uid && newData.child('timestamp').isNumber() && (!newData.child('song').exists() || (newData.child('song').isString() && newData.child('song').val().length <= 500)) && (!newData.child('issue').exists() || (newData.child('issue').isString() && newData.child('issue').val().length <= 100)) && (!newData.child('details').exists() || (newData.child('details').isString() && newData.child('details').val().length <= 5000)) && (!newData.child('room').exists() || (newData.child('room').isString() && newData.child('room').val().length <= 40)) && (!newData.child('user_name').exists() || (newData.child('user_name').isString() && newData.child('user_name').val().length <= 300))"
+        }
+      }
+    },
+    "room_index": {
+      ".read": "auth != null",
+      ".write": "false"
     },
     "salas": {
       ".read": "false",

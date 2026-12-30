@@ -124,7 +124,7 @@
     <div id="authOverlay">
         <div class="auth-content-scroll"
             style="display: flex; flex-direction: column; align-items: center; width: 100%;">
-            <img src="../Assets/brand/logo-vertical.png" alt="Karaoke Party" class="auth-logo">
+            <img src="../Assets/brand/logo-vertical.webp" alt="Karaoke Party" class="auth-logo">
             <h2>KARAOKE PARTY</h2>
             <p>Escolha como deseja entrar para pedir<br>suas músicas e curtir a festa!</p>
 
@@ -542,7 +542,7 @@
                     <h3 class="feedback-card-title"><i class="fas fa-lightbulb"></i> Sugestões e Melhorias</h3>
                     <p class="feedback-card-desc">Quer uma música que não está no app? Tem uma ideia legal? Mande pra
                         gente!</p>
-                    <textarea id="suggestText" class="feedback-textarea"
+                    <textarea id="suggestText" maxlength="5000" class="feedback-textarea"
                         placeholder="Escreva sua sugestão ou pedido de música aqui..."></textarea>
                     <button class="btn-feedback-submit" onclick="sendSuggestion()">ENVIAR SUGESTÃO</button>
                 </div>
@@ -562,7 +562,7 @@
                     <p class="feedback-card-desc">A música está com som ruim, sem voz guia ou com a legenda fora do
                         tempo?</p>
 
-                    <input type="text" id="reportSongName" class="feedback-input" placeholder="Nome ou Código da Música"
+                    <input type="text" id="reportSongName" maxlength="500" class="feedback-input" placeholder="Nome ou Código da Música"
                         autocomplete="off">
 
                     <select id="reportIssueType" class="feedback-select">
@@ -574,7 +574,7 @@
                         <option value="Outro problema">Outro problema (descreva abaixo)</option>
                     </select>
 
-                    <textarea id="reportDetails" class="feedback-textarea-small"
+                    <textarea id="reportDetails" maxlength="5000" class="feedback-textarea-small"
                         placeholder="Detalhes adicionais (opcional)..."></textarea>
 
                     <button class="btn-feedback-report" onclick="sendReport()">ENVIAR AVISO</button>
@@ -949,7 +949,7 @@
             finder.id = 'roomFinder';
             finder.style.cssText = 'position:fixed;inset:0;background:#0E0A14;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;overflow-y:auto;text-align:center;';
             finder.innerHTML = `
-                <img src="../Assets/brand/logo-vertical.png" style="width:90px;margin-bottom:18px;" alt="Karaoke Party">
+                <img src="../Assets/brand/logo-vertical.webp" style="width:90px;margin-bottom:18px;" alt="Karaoke Party">
                 <h2 style="font-family:'Montserrat',sans-serif;font-size:1.4rem;font-weight:900;letter-spacing:3px;
                            background:linear-gradient(90deg,#8A3FFC,#FF4FD8);-webkit-background-clip:text;
                            background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;" id="roomFinderTitle">ENTRAR NA SALA</h2>
@@ -1013,47 +1013,76 @@
             searchInput.addEventListener('focus', () => searchInput.style.borderColor = 'var(--color-focus)');
             searchInput.addEventListener('blur', () => searchInput.style.borderColor = 'var(--color-border-default)');
 
-            searchInput.addEventListener('input', () => {
-                const term = searchInput.value.trim().toUpperCase();
-                results.innerHTML = '';
-                if (term.length < 2) return;
+            const showMessage = text => {
+                const message = document.createElement('div');
+                message.style.cssText = 'opacity:0.65;font-size:0.78rem;padding:10px;';
+                message.textContent = text;
+                results.replaceChildren(message);
+            };
+            const roomItem = (code, room) => {
+                const item = document.createElement('div');
+                item.style.cssText = 'background:rgba(255,255,255,0.05);border:1px solid rgba(255, 79, 216,0.2);border-radius:12px;padding:11px 14px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left;transition:background 0.2s;';
+                const avatar = document.createElement(room.hostPhoto ? 'img' : 'div');
+                if (room.hostPhoto) {
+                    avatar.src = room.hostPhoto;
+                    avatar.alt = '';
+                    avatar.style.cssText = 'width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #FF4FD8;flex-shrink:0;';
+                    avatar.onerror = () => { avatar.style.display = 'none'; };
+                } else {
+                    avatar.textContent = '🎛️';
+                    avatar.style.cssText = 'width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#FF4FD8,#8A3FFC);display:flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0;';
+                }
+                const info = document.createElement('div');
+                info.style.minWidth = '0';
+                const title = document.createElement('div');
+                title.style.cssText = 'font-weight:700;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+                title.textContent = room.name || 'Festa';
+                const host = document.createElement('div');
+                host.style.cssText = 'font-size:0.7rem;opacity:0.65;margin-top:2px;';
+                const codeText = document.createElement('b');
+                codeText.textContent = code;
+                host.append(`DJ: ${room.hostName || '—'} · `, codeText);
+                info.append(title, host);
+                item.append(avatar, info);
+                item.onclick = () => {
+                    searchInput.value = code;
+                    results.replaceChildren();
+                };
+                item.onmouseover = () => item.style.background = 'rgba(255, 79, 216,0.1)';
+                item.onmouseout = () => item.style.background = 'rgba(255,255,255,0.05)';
+                return item;
+            };
 
-                db.ref('salas').once('value', snap => {
-                    const salas = snap.val() || {};
-                    let found = 0;
-                    Object.entries(salas).forEach(([code, sala]) => {
-                        if (!sala.info) return;
-                        const nameMatch = (sala.info.name || '').toUpperCase().includes(term);
-                        const codeMatch = code.includes(term);
-                        if (!nameMatch && !codeMatch) return;
-                        found++;
+            // room_index traz só as festas online (nome, DJ e código),
+            // mantido pela function syncRoomIndex. Uma leitura vale 15s.
+            let roomsRequest = null;
+            let roomsRequestedAt = 0;
+            const loadRooms = () => {
+                if (!roomsRequest || Date.now() - roomsRequestedAt > 15000) {
+                    roomsRequestedAt = Date.now();
+                    roomsRequest = db.ref('room_index').once('value').then(snap => snap.val() || {});
+                    roomsRequest.catch(() => { roomsRequest = null; });
+                }
+                return roomsRequest;
+            };
 
-                        const item = document.createElement('div');
-                        item.style.cssText = 'background:rgba(255,255,255,0.05);border:1px solid rgba(255, 79, 216,0.2);border-radius:12px;padding:11px 14px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left;transition:background 0.2s;';
-                        item.innerHTML = `
-                            ${sala.info.hostPhoto
-                                ? `<img src="${sala.info.hostPhoto}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #FF4FD8;flex-shrink:0;" onerror="this.style.display='none'">`
-                                : `<div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#FF4FD8,#8A3FFC);display:flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0;"><i class="fas fa-sliders" aria-hidden="true"></i></div>`}
-                            <div style="min-width:0;">
-                                <div style="font-weight:700;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sala.info.name || 'Festa'}</div>
-                                <div style="font-size:0.7rem;opacity:0.45;margin-top:2px;">DJ: ${sala.info.hostName || '—'} &nbsp;·&nbsp; <b>${code}</b></div>
-                            </div>`;
-                        item.onclick = () => {
-                            searchInput.value = code;
-                            results.innerHTML = '';
-                        };
-                        item.onmouseover = () => item.style.background = 'rgba(255, 79, 216,0.1)';
-                        item.onmouseout = () => item.style.background = 'rgba(255,255,255,0.05)';
-                        results.appendChild(item);
-                    });
-
-                    if (found === 0) {
-                        results.innerHTML = '<div style="opacity:0.35;font-size:0.78rem;padding:10px;">Nenhuma sala ativa encontrada.</div>';
-                    }
-                }).catch(e => {
-                    console.error("Erro ao buscar lista de salas:", e);
-                    if (results) results.innerHTML = `<div style="color:var(--color-state-danger); font-size:0.8rem; padding:10px;">Erro de acesso ao banco. Tente novamente.</div>`;
-                });
+            searchInput.addEventListener('input', async () => {
+                const typed = searchInput.value.trim();
+                results.replaceChildren();
+                if (typed.length < 2) return;
+                if (!auth.currentUser) { showMessage('Entre na sua conta para buscar pelo nome ou digite o código da festa.'); return; }
+                try {
+                    const rooms = await loadRooms();
+                    if (searchInput.value.trim() !== typed) return; // já digitou outra coisa
+                    const term = normalizeStr(typed);
+                    const found = Object.entries(rooms).filter(([code, room]) =>
+                        normalizeStr(room.name).includes(term) || code.toLowerCase().includes(term));
+                    if (found.length) results.replaceChildren(...found.slice(0, 20).map(([code, room]) => roomItem(code, room)));
+                    else showMessage('Nenhuma festa online encontrada.');
+                } catch (error) {
+                    console.error('Erro ao buscar festas:', error);
+                    if (searchInput.value.trim() === typed) showMessage('Não foi possível buscar agora. Tente novamente ou digite o código da festa.');
+                }
             });
         }
 
@@ -2900,9 +2929,9 @@
                 if (currentBgMode === 'custom' && customBgDataUrl) {
                     bgImgUrl = customBgDataUrl;
                 } else if (currentBgMode === 'female') {
-                    bgImgUrl = 'concert_bg_female.png';
+                    bgImgUrl = 'concert_bg_female.webp';
                 } else {
-                    bgImgUrl = 'concert_bg_male.png';
+                    bgImgUrl = 'concert_bg_male.webp';
                 }
 
                 const bgImg = await loadImageCors(bgImgUrl);

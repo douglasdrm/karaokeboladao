@@ -474,3 +474,21 @@ exports.notifyChallenge = onValueWritten(
         }
     }
 );
+
+// Lista publica e minima das festas online, usada na busca por nome do
+// celular. A leitura de `salas` inteira continua bloqueada: la ficam fila,
+// participantes e recados. Le o estado atual (e nao o do evento) porque
+// eventos de presenca podem chegar fora de ordem.
+exports.syncRoomIndex = onValueWritten('salas/{room}/info', async (event) => {
+    const { room } = event.params;
+    const info = (await admin.database().ref(`salas/${room}/info`).once('value')).val();
+    const entry = admin.database().ref(`room_index/${room}`);
+    if (!info || !info.hostId || info.status !== 'online') return entry.remove();
+    const photo = typeof info.hostPhoto === 'string' && /^https:\/\//.test(info.hostPhoto) && info.hostPhoto.length <= 1000
+        ? info.hostPhoto : null;
+    return entry.set({
+        name: String(info.name || 'Festa').slice(0, 80),
+        hostName: String(info.hostName || 'DJ').slice(0, 80),
+        hostPhoto: photo
+    });
+});
