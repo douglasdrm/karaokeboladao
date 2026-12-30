@@ -1311,8 +1311,6 @@
 
         const mobileLink = document.getElementById("qrMobileLink");
         if (mobileLink) mobileLink.href = mobileUrl;
-        const djControlLink = document.getElementById("qrDjControlLink");
-        if (djControlLink) djControlLink.href = window.location.origin + pathStr + 'cabine-mobile.html?room=' + currentRoomCode;
         console.log("URL Mobile:", mobileUrl);
 
         // QR Code de tela cheia (canto inferior direito)
