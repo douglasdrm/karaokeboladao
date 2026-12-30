@@ -3469,7 +3469,8 @@
             const currentUrl = ytQueuePlayer.getVideoUrl?.() || '';
             const videoId = extractYoutubeInfo(currentUrl).videoId || fallbackVideoId;
             iframe.dataset.queueYoutubeState = state;
-            iframe.dataset.queueYoutubeTime = timeValue.toFixed(2);
+            iframe.dataset.queueYoutubeTime = timeValue.toFixed(3);
+            iframe.dataset.queueYoutubeStamp = String(Date.now());
             iframe.dataset.queueYoutubeDuration = duration.toFixed(2);
             iframe.dataset.queueYoutubeRate = rate;
             if (/^[\w-]{11}$/.test(String(videoId || ''))) iframe.dataset.queueYoutubeVideo = videoId;
@@ -4087,13 +4088,14 @@
         if (!container || !ytAmbientPlayer) return;
         try {
             const state = String(ytAmbientPlayer.getPlayerState());
-            const time = (ytAmbientPlayer.getCurrentTime() || 0).toFixed(2);
+            const time = (ytAmbientPlayer.getCurrentTime() || 0).toFixed(3);
             const rate = String(ytAmbientPlayer.getPlaybackRate?.() || 1);
             const currentUrl = ytAmbientPlayer.getVideoUrl?.() || '';
             const videoId = extractYoutubeInfo(currentUrl).videoId || '';
 
             if (container.dataset.ambientState !== state) container.dataset.ambientState = state;
-            if (container.dataset.ambientTime !== time) container.dataset.ambientTime = time;
+            container.dataset.ambientTime = time;
+            container.dataset.ambientStamp = String(Date.now());
             if (container.dataset.ambientRate !== rate) container.dataset.ambientRate = rate;
 
             // Preserva o último ID válido durante os estados transitórios do player.
