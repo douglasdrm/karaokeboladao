@@ -798,7 +798,7 @@
         let modalHTML = `
             ${subText}
             <div style="margin-bottom:15px; text-align:left;">Dê um nome para a sua sala de hoje:</div>
-            <input type="text" id="newRoomName" placeholder="Ex: Aniversário do Douglas" autofocus style="width:100%; padding:15px; border-radius:15px; background:rgba(255,255,255,0.05); border:1px solid var(--accent-primary); color:white; text-align:center; margin-bottom:20px;">
+            <input type="text" id="newRoomName" placeholder="Ex: Aniversário da Ana" autofocus style="width:100%; padding:15px; border-radius:15px; background:rgba(255,255,255,0.05); border:1px solid var(--accent-primary); color:white; text-align:center; margin-bottom:20px;">
 
             <div style="margin-bottom:8px; text-align:left; font-size:0.9rem;">
                 <i class="fab fa-youtube" style="color:#ff0000; margin-right:6px;"></i> Música Ambiente da Tela de Descanso:
