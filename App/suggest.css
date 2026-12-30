@@ -68,8 +68,13 @@
    visível por construção, sem sticky) e rolagem só no corpo da folha. */
 .suggest-overlay {
     position: fixed;
-    inset: 0;
-    z-index: 3000;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    /* Acima do cabeçalho (10000) e do menu (10001), que cobriam o botão
+       Fechar; abaixo do cadastro de WhatsApp e do alerta de vez (11000). */
+    z-index: 10100;
     background: rgba(6, 3, 10, .82);
     overscroll-behavior: contain;
     touch-action: none;
@@ -83,7 +88,8 @@ body.suggest-open { overflow: hidden !important; }
     bottom: 0;
     width: min(560px, 100%);
     max-width: none;
-    max-height: calc(100dvh - 24px);
+    /* % do overlay fixo = área visível, sem depender de dvh (iOS antigo) */
+    max-height: calc(100% - 24px - env(safe-area-inset-top, 0px));
     margin: 0 auto;
     padding: 0;
     display: flex;
