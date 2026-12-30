@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0E0A14">
     <title>Cabine no celular | Karaoke Party</title>
     <link rel="icon" type="image/png" href="../Assets/brand/favicon-64.png">
-    <link rel="stylesheet" href="cabine-entry.css?v=17">
+    <link rel="stylesheet" href="cabine-entry.css?v=18">
     <link rel="stylesheet" href="karaoke-theme.css?v=4">
     <link rel="stylesheet" href="playback-theme.css?v=6">
     <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
@@ -115,19 +115,6 @@
                 </div>
             </section>
 
-            <section class="mobile-access-card" aria-labelledby="mobileAccessTitle">
-                <div id="mobileDjGuestQr" class="mobile-guest-qr" aria-label="QR Code para convidados entrarem e cantarem"></div>
-                <div class="mobile-access-copy">
-                    <p class="eyebrow">CONVIDADOS</p>
-                    <h2 id="mobileAccessTitle">Entrar para cantar</h2>
-                    <p>Mostre este QR ou passe o código da sala: <strong id="mobileDjGuestCode">-----</strong></p>
-                    <div class="mobile-access-actions">
-                        <button type="button" data-copy-room-link="mobileDjSingerLink">Copiar convite</button>
-                        <a id="mobileDjGuestLink" href="mobile.html" target="_blank" rel="noopener">Abrir Área do Cantor</a>
-                    </div>
-                </div>
-            </section>
-
             <section id="mobileDjYoutubePending" class="mobile-youtube-pending-card" hidden aria-labelledby="mobileYoutubePendingTitle">
                 <div class="mobile-section-heading">
                     <div>
@@ -142,23 +129,28 @@
             <section class="mobile-catalog-card" aria-labelledby="mobileCatalogTitle">
                 <div class="mobile-section-heading">
                     <div>
-                        <p class="eyebrow">CATÁLOGO DO DJ</p>
+                        <p class="eyebrow">CATÁLOGO OU YOUTUBE</p>
                         <h2 id="mobileCatalogTitle">Adicionar música</h2>
                     </div>
                     <span id="mobileDjCatalogCount">Carregando…</span>
                 </div>
+                <div class="mobile-source-tabs" role="tablist" aria-label="De onde vem a música">
+                    <button id="mobileDjTabCatalog" type="button" role="tab" aria-selected="true" aria-controls="mobileDjCatalogPanel" data-source-tab="catalog">Catálogo</button>
+                    <button id="mobileDjTabYoutube" type="button" role="tab" aria-selected="false" aria-controls="mobileDjYoutubeForm" data-source-tab="youtube" tabindex="-1">YouTube</button>
+                </div>
+                <div id="mobileDjCatalogPanel" role="tabpanel" aria-labelledby="mobileDjTabCatalog">
                 <label class="mobile-catalog-search" for="mobileDjSongSearch">
                     <span aria-hidden="true">⌕</span>
                     <input id="mobileDjSongSearch" type="search" autocomplete="off" placeholder="Música, artista ou código">
                 </label>
                 <div id="mobileDjCatalogStatus" class="mobile-catalog-status" role="status">Sincronizando o catálogo da festa…</div>
                 <ul id="mobileDjSongResults" class="mobile-song-results" aria-label="Resultados do catálogo"></ul>
+                </div>
                 <section id="mobileDjSearchRequests" class="mobile-search-requests" hidden>
                     <div class="mobile-search-requests-heading"><strong>Pedidos para procurar</strong><span id="mobileDjSearchRequestCount">0</span></div>
                     <div id="mobileDjSearchRequestList"></div>
                 </section>
-                <form id="mobileDjYoutubeForm" class="mobile-youtube-form">
-                    <p class="eyebrow">YOUTUBE · SOMENTE O DJ</p>
+                <form id="mobileDjYoutubeForm" class="mobile-youtube-form" role="tabpanel" aria-labelledby="mobileDjTabYoutube" hidden>
                     <label>Procurar no YouTube<input id="mobileDjYoutubeSearch" type="search" autocomplete="off" placeholder="Nome da música ou artista"></label>
                     <button id="mobileDjYoutubeSearchButton" type="button" class="mobile-youtube-search-button">Procurar no YouTube</button>
                     <small class="mobile-mode-note">A busca abre em outra aba neste aparelho. A festa continua tocando na TV; copie o link do vídeo e cole aqui embaixo.</small>
@@ -167,6 +159,19 @@
                     <label>Quem vai cantar?<input id="mobileDjYoutubeSinger" type="text" maxlength="40" required></label>
                     <button type="submit" data-catalog-action>Adicionar à fila</button>
                 </form>
+            </section>
+
+            <section class="mobile-access-card" aria-labelledby="mobileAccessTitle">
+                <div id="mobileDjGuestQr" class="mobile-guest-qr" aria-label="QR Code para convidados entrarem e cantarem"></div>
+                <div class="mobile-access-copy">
+                    <p class="eyebrow">CONVIDADOS</p>
+                    <h2 id="mobileAccessTitle">Entrar para cantar</h2>
+                    <p>Mostre este QR ou passe o código da sala: <strong id="mobileDjGuestCode">-----</strong></p>
+                    <div class="mobile-access-actions">
+                        <button type="button" data-copy-room-link="mobileDjSingerLink">Copiar convite</button>
+                        <a id="mobileDjGuestLink" href="mobile.html">Abrir Área do Cantor</a>
+                    </div>
+                </div>
             </section>
 
             <section class="mobile-queue-card" aria-labelledby="mobileQueueTitle">
@@ -185,10 +190,10 @@
             <nav class="mobile-role-switch" aria-label="Alternar função">
                 <div>
                     <span>Também vai cantar?</span>
-                    <strong>A Área do Cantor abre separada e mantém este controle ativo.</strong>
+                    <strong>Na Área do Cantor, toque em “Modo DJ” para voltar a este controle.</strong>
                 </div>
                 <div class="mobile-role-actions">
-                    <a id="mobileDjSingerLink" href="mobile.html" target="_blank" rel="noopener">Abrir Área do Cantor ↗</a>
+                    <a id="mobileDjSingerLink" href="mobile.html">Abrir Área do Cantor</a>
                     <button type="button" data-copy-room-link="mobileDjSingerLink">Copiar convite</button>
                 </div>
             </nav>
@@ -210,7 +215,7 @@
                     <span id="mobileDjDockPlayIcon" aria-hidden="true">▶</span>
                 </button>
                 <button type="button" data-host-command="skip" aria-label="Pular música"><span aria-hidden="true">≫</span></button>
-                <a id="mobileDjDockSingerLink" href="mobile.html" target="_blank" rel="noopener" aria-label="Abrir Área do Cantor em outra aba"><small>Cantar</small></a>
+                <a id="mobileDjDockSingerLink" href="mobile.html" aria-label="Abrir Área do Cantor"><small>Cantar</small></a>
             </nav>
 
             <p id="mobileDjFeedback" class="mobile-command-feedback" role="status" aria-live="polite"></p>
@@ -241,6 +246,6 @@
 
     <script src="qrcode.min.js" defer></script>
     <script src="room-access.js?v=6" defer></script>
-    <script src="cabine-mobile.js?v=16" defer></script>
+    <script src="cabine-mobile.js?v=17" defer></script>
 </body>
 </html>

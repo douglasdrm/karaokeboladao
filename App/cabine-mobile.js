@@ -538,7 +538,9 @@
         history.replaceState(null, '', `${nextUrl.pathname}${nextUrl.search}`);
 
         elements.roomLabel.textContent = `Sala ${code}`;
-        const singerUrl = `mobile.html?room=${encodeURIComponent(code)}&from=dj`;
+        // Mesmo link para o DJ e para os convidados: a Área do Cantor mostra
+        // "Modo DJ" só para a conta que abriu a festa.
+        const singerUrl = `mobile.html?room=${encodeURIComponent(code)}`;
         elements.singerLink.href = singerUrl;
         elements.dockSingerLink.href = singerUrl;
         elements.guestLink.href = singerUrl;
@@ -678,6 +680,25 @@
         });
     });
 
+    const sourceTabs = [...document.querySelectorAll('[data-source-tab]')];
+    function showSource(source) {
+        sourceTabs.forEach((tab) => {
+            const selected = tab.dataset.sourceTab === source;
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+            document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+        });
+    }
+    sourceTabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => showSource(tab.dataset.sourceTab));
+        tab.addEventListener('keydown', (event) => {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            const next = sourceTabs[(index + 1) % sourceTabs.length];
+            showSource(next.dataset.sourceTab);
+            next.focus();
+        });
+    });
+
     function openYoutubeSearch() {
         const term = elements.youtubeSearch.value.trim();
         if (!term) {
@@ -740,11 +761,13 @@
         if (!button || !card) return;
         const request = searchRequests[card.dataset.requestKey]; if (!request) return;
         if (button.dataset.requestAction === 'catalog') {
+            showSource('catalog');
             elements.songSearch.value = request.query || '';
             elements.songSearch.dispatchEvent(new Event('input'));
             elements.songSearch.scrollIntoView({behavior:'smooth',block:'center'});
             elements.songSearch.focus();
         } else if (button.dataset.requestAction === 'youtube') {
+            showSource('youtube');
             // Cantor que cola o link no pedido de ajuda: o link vai para o
             // campo do link, não para o nome da música.
             const query = String(request.query || '').trim();

@@ -784,7 +784,7 @@ body.has-mobile-sheet { overflow: hidden; }
     .mobile-access-card,
     .mobile-youtube-pending-card,
     .mobile-queue-card { grid-column: 1; }
-    .mobile-catalog-card { grid-column: 2; grid-row: span 4; }
+    .mobile-catalog-card { grid-column: 2; grid-row: 2 / span 4; }
 }
 
 /* Alvos de toque do controle do DJ: links e botoes pequenos com area maior. */
@@ -799,3 +799,12 @@ body.has-mobile-sheet { overflow: hidden; }
 @media (max-width: 390px) {
     .mobile-queue-actions { grid-template-columns: minmax(66px, 1fr) repeat(3, 40px); }
 }
+
+/* Adicionar musica: catalogo da festa ou YouTube, lado a lado e a vista. */
+.mobile-source-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 16px 0; padding: 5px; border: 1px solid var(--entry-border); border-radius: 14px; background: var(--color-bg-deep, #09060D); }
+.mobile-source-tabs button { min-height: 44px; border: 0; border-radius: 10px; color: #c9ccd7; background: transparent; font: 800 .86rem/1 'Inter', sans-serif; cursor: pointer; }
+.mobile-source-tabs button[aria-selected="true"] { color: #fff; background: var(--color-navigation, #8A3FFC); }
+.mobile-youtube-form[hidden] { display: none; }
+.mobile-source-tabs + div .mobile-catalog-search { margin-top: 0; }
+.mobile-source-tabs ~ .mobile-youtube-form { margin-top: 0; padding-top: 0; border-top: 0; }
+.mobile-youtube-form :is(input, button) { font-family: 'Inter', sans-serif; }
