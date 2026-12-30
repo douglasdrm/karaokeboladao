@@ -4118,21 +4118,22 @@ body:not(.landing-page-root) {
 :is(#playerContainer:fullscreen,#playerContainer.is-native-fullscreen) #mainVideo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important}
 
 /* Música rolando: QR e código compactam, mas nunca somem da exibição.
-   Nome da festa, link e botão de copiar saem; QR, rótulo e código ficam. */
-#playerContainer[data-room-qr-compact] .qr-fullscreen-box:not(:hover):not(:focus-within) {
+   Nome da festa, link e botão de copiar saem; QR, rótulo e código ficam.
+   Na chamada e na nota vale o mesmo: o cartão grande cobria o nome do cantor. */
+#playerContainer:is([data-room-qr-compact], :has(> #player > :is(.coming-next-overlay, .score-suspense-overlay, .score-final-overlay))) .qr-fullscreen-box:not(:hover):not(:focus-within) {
     width: 112px !important;
     padding: 7px !important;
     gap: 4px !important;
 }
-#playerContainer[data-room-qr-compact] .qr-fullscreen-box:not(:hover):not(:focus-within) :is(.qr-party-name, .qr-mobile-link, button[data-copy-room-link]) {
+#playerContainer:is([data-room-qr-compact], :has(> #player > :is(.coming-next-overlay, .score-suspense-overlay, .score-final-overlay))) .qr-fullscreen-box:not(:hover):not(:focus-within) :is(.qr-party-name, .qr-mobile-link, button[data-copy-room-link]) {
     display: none !important;
 }
-#playerContainer[data-room-qr-compact] .qr-fullscreen-box:not(:hover):not(:focus-within) #qrcode-fs {
+#playerContainer:is([data-room-qr-compact], :has(> #player > :is(.coming-next-overlay, .score-suspense-overlay, .score-final-overlay))) .qr-fullscreen-box:not(:hover):not(:focus-within) #qrcode-fs {
     width: 92px !important;
     height: 92px !important;
     padding: 4px !important;
 }
-#playerContainer[data-room-qr-compact] .qr-fullscreen-box:not(:hover):not(:focus-within) #qrcode-fs :is(img, canvas) {
+#playerContainer:is([data-room-qr-compact], :has(> #player > :is(.coming-next-overlay, .score-suspense-overlay, .score-final-overlay))) .qr-fullscreen-box:not(:hover):not(:focus-within) #qrcode-fs :is(img, canvas) {
     width: 84px !important;
     height: 84px !important;
 }

@@ -71,7 +71,7 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
     gap: 4px;
     padding: 7px;
     border-radius: 12px;
-    font-size: clamp(10px, .8vw, 12px);
+    font-size: clamp(12px, .8vw, 15px);
 }
 #audienceStage [data-room-qr-compact] .audience-room-code strong {
     font-size: clamp(16px, 1.4vw, 22px);
@@ -89,7 +89,7 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 }
 .audience-qr-image :is(img, canvas) { grid-area: 1 / 1; width: 100%; height: auto; }
 .audience-room-code { display: grid; gap: 3px; }
-.audience-room-code span { color: var(--kp-text-soft, #ded5e7); font-size: .85em; }
+.audience-room-code span { color: var(--kp-text-soft, #ded5e7); font-size: max(12px, .85em); }
 .audience-room-code strong { font-size: clamp(19px, 1.8vw, 30px); letter-spacing: .14em; }
 
 /* Com o card de QR visivel, o aviso de voto anda para a esquerda dele em vez
@@ -123,8 +123,8 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 }
 
 /* QR visivel cobre o slogan do banner (mesmo canto): o slogan some enquanto
-   o card esta na tela e volta quando a musica comeca. */
-#audienceStage:has(#playerContainer:not([data-room-qr-compact]) .audience-room-card:not([hidden])) .banner-right {
+   o card esta na tela, grande ou compacto. */
+#audienceStage:has(.audience-room-card:not([hidden])) .banner-right {
     visibility: hidden;
 }
 /* Painel ambiente reserva o topo para o card de QR em telas largas; sem
@@ -170,3 +170,10 @@ body.toolbar-hidden #audienceToolbar{opacity:0;pointer-events:none}
 /* Segunda tela sem player: progresso e relogio sao so da Cabine do DJ.
    O espelho (audience.js) nem traz esses nos; isto e a garantia visual. */
 #audienceStage .progress-container,#audienceStage .progress-time-display,#audienceStage #autoplayFallback,#audienceStage #micBadge{display:none!important}
+
+/* "Vibe da galera": rotulo e votos em uma linha so. */
+#audienceStage #publicScoreDisplay { box-sizing: border-box; width: max-content; min-width: 240px; }
+#audienceStage .vibe-header { gap: 14px; }
+#audienceStage :is(.vibe-label, .vibe-value) { white-space: nowrap; }
+#audienceStage .ranking-ticker-card-title i { font-family: 'Font Awesome 6 Free' !important; }
+@media (max-width: 1200px) { #audienceStage #playerContainer :is(.cn-badge, .sf-badge) { font-size: 12px !important; } }

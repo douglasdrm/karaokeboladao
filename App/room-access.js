@@ -1,31 +1,34 @@
 (() => {
     'use strict';
 
-    function createQrVisibility(stage) {
+    function createQrVisibility(stage, revealArea = null) {
         // QR e código da sala nunca somem da tela de exibição: quem chega
         // no meio da música precisa entrar sem pedir o celular de ninguém.
-        // Tocando, o cartão só compacta; mexer na tela expande por 6s.
+        // Com música no palco (tocando ou pausada), o cartão só compacta para
+        // não cobrir a letra; mexer na tela expande por 6s. Com revealArea,
+        // só conta o movimento dentro dela (a Cabine usa o palco).
         const revealDuration = 6000;
         let playing = false;
         let hideTimer;
 
-        function reveal() {
+        function reveal(event) {
             if (!playing) return;
+            if (revealArea && event?.type?.startsWith('pointer') && !revealArea.contains(event.target)) return;
             stage.removeAttribute('data-room-qr-compact');
             clearTimeout(hideTimer);
             hideTimer = setTimeout(() => stage.setAttribute('data-room-qr-compact', ''), revealDuration);
         }
 
         function revealOnTab(event) {
-            if (event.key === 'Tab') reveal();
+            if (event.key === 'Tab') reveal(event);
         }
 
         function sync(source) {
             const video = source?.querySelector('#mainVideo');
             const youtube = source?.querySelector('#queueYoutube');
             const songPlaying = Boolean(
-                (video && !video.paused && !video.ended) ||
-                ['1', '3'].includes(youtube?.dataset.queueYoutubeState)
+                (video && !video.ended && (!video.paused || video.currentTime > 0)) ||
+                ['1', '2', '3'].includes(youtube?.dataset.queueYoutubeState)
             );
             if (songPlaying === playing) return;
 
@@ -52,7 +55,7 @@
     const stage = document.getElementById('playerContainer');
     const player = stage?.querySelector('#player');
     if (player) {
-        const qr = createQrVisibility(stage);
+        const qr = createQrVisibility(stage, stage);
         const sync = () => qr.sync(stage);
         for (const event of ['play', 'pause', 'ended', 'emptied']) {
             player.addEventListener(event, sync, true);

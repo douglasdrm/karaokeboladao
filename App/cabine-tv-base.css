@@ -37,7 +37,7 @@ button { cursor: pointer; }
 .tv-setup-header button { justify-self: end; padding: 9px 12px; border: 1px solid var(--tv-border); border-radius: 10px; background: rgba(255,255,255,.04); }
 .tv-setup-card { width: min(520px, 100%); margin: min(8vh, 72px) auto 0; padding: 30px; border: 1px solid var(--tv-border); border-radius: 28px; background: linear-gradient(150deg, rgba(33, 23, 43, .97), rgba(14, 10, 20, .98)); box-shadow: 0 30px 90px rgba(0, 0, 0, .4); }
 .tv-setup-card h1 { margin: 12px 0; font: 800 clamp(2rem, 6vw, 3rem)/1.06 'Montserrat', sans-serif; letter-spacing: -.04em; }
-.tv-eyebrow { margin: 0; color: var(--kp-lilac, #8A3FFC); font: 800 .7rem/1 'Montserrat', sans-serif; letter-spacing: .14em; }
+.tv-eyebrow { margin: 0; color: var(--kp-lilac, #8A3FFC); font: 800 .75rem/1 'Montserrat', sans-serif; letter-spacing: .14em; }
 .tv-description { margin: 0 0 28px; color: var(--tv-muted); line-height: 1.65; }
 #tvLoading { text-align: center; color: var(--tv-muted); }
 .tv-loader { display: block; width: 36px; height: 36px; margin: 0 auto 16px; border: 3px solid rgba(255,255,255,.12); border-top-color: var(--tv-yellow); border-radius: 50%; animation: tv-spin .8s linear infinite; }
@@ -46,7 +46,7 @@ button { cursor: pointer; }
 .tv-google-button { display: flex; align-items: center; justify-content: center; gap: 10px; color: #151722; background: #f7f8fb; }
 .tv-google-button img { width: 22px; height: 22px; }
 .tv-primary-button { color: #080a10; background: var(--tv-yellow); }
-.tv-divider { margin: 20px 0; display: flex; align-items: center; gap: 12px; color: #6f7485; font-size: .72rem; }
+.tv-divider { margin: 20px 0; display: flex; align-items: center; gap: 12px; color: #6f7485; font-size: .75rem; }
 .tv-divider::before, .tv-divider::after { content: ''; flex: 1; height: 1px; background: var(--tv-border); }
 .tv-form { display: grid; gap: 15px; }
 .tv-form label { display: grid; gap: 7px; color: #c8cbd7; font-size: .77rem; font-weight: 600; }
@@ -66,36 +66,36 @@ button { cursor: pointer; }
 .tv-stage-header img { width: clamp(110px, 10vw, 165px); }
 .tv-party-copy { min-width: 0; display: flex; flex-direction: column; }
 .tv-party-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 clamp(.95rem, 1.7vw, 1.45rem)/1.2 'Montserrat', sans-serif; }
-.tv-connection { color: var(--tv-green); font: 800 .6rem/1 'Montserrat', sans-serif; letter-spacing: .12em; }
+.tv-connection { color: var(--tv-green); font: 800 .75rem/1 'Montserrat', sans-serif; letter-spacing: .12em; }
 .tv-connection.is-offline { color: var(--tv-danger); }
-.tv-room-label { padding: 8px 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: rgba(0,0,0,.35); font: 800 clamp(.65rem, 1vw, .8rem)/1 'Montserrat', sans-serif; letter-spacing: .08em; }
+.tv-room-label { padding: 8px 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: rgba(0,0,0,.35); font: 800 clamp(.75rem, 1vw, .8rem)/1 'Montserrat', sans-serif; letter-spacing: .08em; }
 .tv-idle { position: absolute; inset: 0; z-index: 2; padding: max(8vh, calc(100px + var(--tv-safe-y))) 8vw 8vh; display: flex; align-items: center; justify-content: center; gap: clamp(35px, 6vw, 90px); }
 .tv-idle h1 { margin: 14px 0 12px; overflow-wrap: anywhere; font: 900 clamp(3rem, 6.6vw, 7rem)/.96 'Montserrat', sans-serif; letter-spacing: -.055em; }
 .tv-idle p:not(.tv-eyebrow) { max-width: 680px; margin: 0 0 22px; color: #bdc1cf; font-size: clamp(1rem, 1.8vw, 1.6rem); }
 .tv-idle > div:last-child > strong { color: var(--tv-yellow); font: 800 clamp(1rem, 1.5vw, 1.4rem)/1 'Montserrat', sans-serif; letter-spacing: .12em; }
 .tv-access-cards { flex: 0 0 auto; display: flex; align-items: flex-end; gap: clamp(12px, 1.8vw, 24px); }
 .tv-access-card { margin: 0; display: grid; justify-items: center; }
-.tv-access-card > span { margin-top: 11px; color: var(--tv-yellow); font: 800 clamp(.52rem, .7vw, .68rem)/1 'Montserrat', sans-serif; letter-spacing: .14em; }
-.tv-access-card > strong { margin-top: 5px; color: #eef0f6; font: 700 clamp(.62rem, .85vw, .8rem)/1.2 'Inter', sans-serif; letter-spacing: 0; white-space: nowrap; }
+.tv-access-card > span { margin-top: 11px; color: var(--tv-yellow); font: 800 clamp(.75rem, .7vw, .68rem)/1 'Montserrat', sans-serif; letter-spacing: .14em; }
+.tv-access-card > strong { margin-top: 5px; color: #eef0f6; font: 700 clamp(.75rem, .85vw, .8rem)/1.2 'Inter', sans-serif; letter-spacing: 0; white-space: nowrap; }
 .tv-access-dj > span { color: var(--color-navigation-hover, #9C5BFF); }
 .tv-qr { flex: 0 0 auto; width: min(24vw, 300px); aspect-ratio: 1; padding: 14px; border: 6px solid var(--brand-orange, #FF7A00); border-radius: 22px; background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.4); }
 .tv-dj-qr { width: min(13.5vw, 170px); padding: 8px; border-width: 4px; border-color: var(--brand-purple, #8A3FFC); border-radius: 16px; }
 .tv-qr img, .tv-qr canvas { width: 100% !important; height: 100% !important; display: block; }
 .tv-now-playing { position: absolute; z-index: 6; top: 15px; left: 50%; width: min(56vw, 760px); padding: 9px 22px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 0 0 16px 16px; text-align: center; background: rgba(4,6,12,.8); backdrop-filter: blur(16px); transform: translateX(-50%); }
-.tv-now-playing > span { color: var(--brand-orange, #FF7A00); font: 800 .58rem/1 'Montserrat', sans-serif; letter-spacing: .14em; }
+.tv-now-playing > span { color: var(--brand-orange, #FF7A00); font: 800 .75rem/1 'Montserrat', sans-serif; letter-spacing: .14em; }
 .tv-now-playing h1 { margin: 4px 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 clamp(.9rem, 1.5vw, 1.3rem)/1.1 'Montserrat', sans-serif; }
-.tv-now-playing p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b8bcc9; font-size: clamp(.58rem, .9vw, .75rem); }
+.tv-now-playing p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b8bcc9; font-size: clamp(.75rem, .9vw, .75rem); }
 .tv-now-playing p strong::after { content: ' · '; color: #717687; }
 .tv-queue-panel { position: absolute; z-index: 5; left: 50%; bottom: calc(46px + var(--tv-safe-y)); width: min(84vw, 1120px); padding: 12px 18px 15px; border: 1px solid rgba(255,255,255,.13); border-radius: 18px; background: rgba(5,7,13,.84); backdrop-filter: blur(18px); transform: translateX(-50%); }
-.tv-queue-panel > p { margin: 0 0 8px; color: var(--brand-orange, #FF7A00); text-align: center; font: 800 .58rem/1 'Montserrat', sans-serif; letter-spacing: .16em; }
+.tv-queue-panel > p { margin: 0 0 8px; color: var(--brand-orange, #FF7A00); text-align: center; font: 800 .75rem/1 'Montserrat', sans-serif; letter-spacing: .16em; }
 .tv-queue-panel ol { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); list-style: none; }
 .tv-queue-panel li { min-width: 0; padding: 3px 16px; border-left: 1px solid rgba(255,255,255,.1); }
 .tv-queue-panel li:first-child { border-left: 0; }
 .tv-queue-panel span, .tv-queue-panel strong, .tv-queue-panel small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tv-queue-panel span { color: #7f8494; font: 800 .55rem/1 'Montserrat', sans-serif; }
+.tv-queue-panel span { color: #7f8494; font: 800 .75rem/1 'Montserrat', sans-serif; }
 .tv-queue-panel li:first-child span { color: var(--brand-orange, #FF7A00); }
-.tv-queue-panel strong { margin-top: 5px; font: 800 clamp(.7rem, 1.15vw, 1rem)/1.1 'Montserrat', sans-serif; }
-.tv-queue-panel small { margin-top: 3px; color: #9a9eac; font-size: clamp(.55rem, .85vw, .7rem); }
+.tv-queue-panel strong { margin-top: 5px; font: 800 clamp(.75rem, 1.15vw, 1rem)/1.1 'Montserrat', sans-serif; }
+.tv-queue-panel small { margin-top: 3px; color: #9a9eac; font-size: clamp(.75rem, .85vw, .7rem); }
 .tv-score { position: absolute; inset: 0; z-index: 15; display: grid; place-content: center; text-align: center; background: radial-gradient(circle, rgba(138, 63, 252,.62), rgba(3,4,10,.97) 58%); }
 .tv-score span { color: var(--tv-yellow); font: 900 clamp(1rem, 2vw, 2rem)/1 'Montserrat', sans-serif; letter-spacing: .22em; }
 .tv-score strong { margin: 10px 0; font: 900 clamp(8rem, 26vw, 25rem)/.8 'Montserrat', sans-serif; text-shadow: 0 0 70px rgba(255, 122, 0,.3); }
@@ -121,7 +121,7 @@ button { cursor: pointer; }
     .tv-qr { width: min(25vw, 190px); padding: 8px; border-width: 4px; border-radius: 14px; }
     .tv-dj-qr { width: min(14vw, 110px); padding: 5px; border-width: 3px; border-radius: 10px; }
     .tv-access-card > span { margin-top: 7px; }
-    .tv-access-card > strong { font-size: .52rem; }
+    .tv-access-card > strong { font-size: .75rem; }
     .tv-queue-panel { bottom: calc(46px + var(--tv-safe-y)); width: 94vw; }
     .tv-queue-panel ol { grid-template-columns: repeat(3, minmax(0,1fr)); }
     .tv-queue-panel li:nth-child(n+4) { display: none; }

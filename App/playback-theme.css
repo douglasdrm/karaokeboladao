@@ -504,7 +504,7 @@ body.cabin-pc-page .vu-meter-bar {
     body.cabin-pc-page #playerContainer.is-native-fullscreen,
     #audienceStage #playerContainer
 ) .fs-rank-pc {
-    font-size: clamp(10px, .68vw, 13px) !important;
+    font-size: clamp(12px, .72vw, 14px) !important;
 }
 :is(
     body.cabin-pc-page #playerContainer:fullscreen,

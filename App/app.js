@@ -3958,7 +3958,7 @@
 
         // Atualiza Texto: Média + Contagem de Votos
 
-        val.innerHTML = `${avg.toFixed(1)} <span style="font-size:0.6rem; opacity:0.6; font-weight:400; margin-left:5px;">(${count} ${count === 1 ? 'voto' : 'votos'})</span>`;
+        val.innerHTML = `${avg.toFixed(1)} <span style="font-size:12px; opacity:0.75; font-weight:400; margin-left:5px;">(${count} ${count === 1 ? 'voto' : 'votos'})</span>`;
 
         bar.style.width = percent + '%';
 
@@ -5136,15 +5136,39 @@
 
     // ─── Toast ────────────────────────────────────────────────────────────────────
 
+    // O aviso mais novo fica embaixo e empurra os anteriores para cima; no
+    // máximo 4 ao mesmo tempo, para uma rajada de pedidos não tomar a tela.
+    function stackToasts() {
+
+        const toasts = [...document.querySelectorAll('.kp-toast')].reverse();
+
+        let bottom = 30;
+
+        toasts.forEach((toast, index) => {
+
+            if (index >= 4) { toast.remove(); return; }
+
+            toast.style.bottom = `${bottom}px`;
+
+            bottom += toast.offsetHeight + 10;
+
+        });
+
+    }
+
     function showToast(msg) {
 
         const toast = document.createElement('div');
+
+        toast.className = 'kp-toast';
 
         toast.style.cssText = `position:fixed;bottom:30px;right:30px;background:var(--effect-brand-gradient);color:var(--color-text-primary);padding:15px 25px;border-radius:12px;font-weight:700;font-size:0.95rem;box-shadow:var(--effect-shadow-md);z-index:${document.fullscreenElement ? 54 : 72};max-width:min(420px,calc(100vw - 60px));overflow-wrap:anywhere;pointer-events:none;transition:all 0.5s;opacity:0;transform:translateX(100px);`;
 
         toast.innerHTML = `<i class="fas fa-mobile-alt" style="margin-right:10px;"></i> ${safeEscape(msg)}`;
 
         (document.fullscreenElement || document.body).appendChild(toast);
+
+        stackToasts();
 
         setTimeout(() => { toast.style.opacity = '1'; toast.style.transform = 'translateX(0)'; }, 50);
 

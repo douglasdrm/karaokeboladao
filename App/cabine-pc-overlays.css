@@ -166,3 +166,247 @@
 @media (prefers-reduced-motion: reduce) {
     .cabin-pc-page .modal-content { animation: none !important; }
 }
+
+/* ════════════════════════════════
+   LEITURA E TOQUE NA CABINE
+   Texto funcional a partir de 12px, nomes sem cortar e alvos de toque
+   maiores no tablet. Fica por ultimo para valer sobre as camadas acima.
+════════════════════════════════ */
+body.cabin-pc-page :is(.dashboard-eyebrow, .panel-eyebrow, .pc-modal-eyebrow) { font-size: 12px; letter-spacing: .08em; }
+body.cabin-pc-page :is(#hostConnectionLabel, .status-indicator) { font-size: 12px; letter-spacing: .04em; }
+body.cabin-pc-page #djStatsCard { flex: 0 0 auto; }
+body.cabin-pc-page #djStatsCard .stat-bubble,
+body.cabin-pc-page #djStatsCard .stat-bubble :is(span, strong) { font-size: 12px !important; }
+body.cabin-pc-page :is(#btnDjYoutube, .btn-modal) { font-size: 12px; }
+body.cabin-pc-page :is(#queueWaitTime, .queue-count-badge, .interaction-count, .song-code) { font-size: 12px; letter-spacing: 0; }
+body.cabin-pc-page #queueWaitTime { line-height: 1.35; }
+body.cabin-pc-page .song-item .song-code { color: #8b91a3; }
+body.cabin-pc-page #tab-queue :is(h4, small, .interaction-chip-label, .queue-empty-state span) { font-size: 12px !important; }
+body.cabin-pc-page #tab-queue small { line-height: 1.35; }
+body.cabin-pc-page :is(#modalBody, #modalBody p, #modalBody div, .dj-youtube-form label) { font-size: 13px !important; }
+body.cabin-pc-page :is(.setting-help, .setting-item label, .setting-item small, .setting-subtitle, .photo-input-btn, .score-weights-grid label, .score-weight-total, .interaction-ad-details > label) { font-size: 12px !important; }
+body.cabin-pc-page :is(.song-search-requests-heading, .song-search-request strong, .song-search-request small, .song-search-request-actions button) { font-size: 12px; }
+body.cabin-pc-page #premiumTimerBanner span { font-size: 12px !important; }
+body.cabin-pc-page #playerContainer :is(.qr-mobile-link, .qr-fs-label, .qr-fs-room-code span) { font-size: 12px !important; }
+body.cabin-pc-page #playerContainer .placeholder-msg { font-size: 12px; }
+
+/* Icones do letreiro: a fonte do titulo nao tem os simbolos. */
+body.cabin-pc-page #playerContainer .ranking-ticker-card-title i { font-family: 'Font Awesome 6 Free' !important; }
+body.cabin-pc-page #playerContainer :is(.ranking-ticker-card-title, .ranking-ticker-card-title i, .ranking-ticker-value) { font-size: 12px; }
+
+body.cabin-pc-page .dj-youtube-form input {
+    box-sizing: border-box; width: 100%; padding: 9px 12px;
+    border: 1px solid var(--pc-dialog-line); border-radius: 10px;
+    color: var(--pc-dialog-text); background: #090c14;
+}
+body.cabin-pc-page .dj-youtube-form input::placeholder { color: #7d8496; font-size: 14px; }
+
+/* "Vibe da galera": rotulo e votos em uma linha so. */
+body.cabin-pc-page #publicScoreDisplay { box-sizing: border-box; width: max-content; min-width: 240px; }
+body.cabin-pc-page .vibe-header { gap: 14px; }
+body.cabin-pc-page :is(.vibe-label, .vibe-value) { white-space: nowrap; }
+
+/* Cabecalho do catalogo: quebra em duas linhas sem invadir o cartao abaixo. */
+body.cabin-pc-page .catalog-header { flex: 0 0 auto; height: auto; }
+
+/* Cartoes de interacao: o rotulo quebra em vez de empurrar a seta para fora. */
+body.cabin-pc-page #tab-queue .host-action-card .interaction-chip-label { flex: 1 1 auto; min-width: 0; white-space: normal; text-align: left; }
+
+@media (min-width: 981px), (min-width: 881px) and (max-width: 980px) and (pointer: fine) {
+    /* Nome na largura toda; a segunda linha divide espaco com os botoes. */
+    body.cabin-pc-page .song-item {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center; gap: 2px 8px; min-height: 0; padding: 10px 11px !important;
+    }
+    body.cabin-pc-page .song-item > .song-info { display: contents; }
+    body.cabin-pc-page .song-item .song-info > strong { grid-column: 1 / -1; grid-row: 1; font-size: 14px !important; line-height: 1.3; }
+    body.cabin-pc-page .song-item .song-info > span:not(.lyrics-preview) { grid-column: 1; grid-row: 2; margin: 0; font-size: 12.5px; line-height: 1.3; }
+    body.cabin-pc-page .song-item .song-info > .song-code { grid-column: 1; grid-row: 3; margin: 0; }
+    body.cabin-pc-page .song-item > .song-actions { grid-column: 2; grid-row: 2 / span 2; }
+    body.cabin-pc-page .song-item .song-info > :is(strong, span:not(.lyrics-preview)) {
+        display: -webkit-box; overflow: hidden; white-space: normal; overflow-wrap: break-word;
+        -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    }
+
+    body.cabin-pc-page .queue-item {
+        display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center; gap: 2px 9px; padding: 9px !important;
+    }
+    body.cabin-pc-page .queue-item > .info { display: contents; }
+    body.cabin-pc-page .queue-item > .rank { grid-column: 1; grid-row: 1 / span 2; width: 32px; font-size: 13px; }
+    body.cabin-pc-page .queue-item.is-current > .rank { width: 52px; font-size: 12px; letter-spacing: 0; }
+    body.cabin-pc-page .queue-item .name { grid-column: 2 / -1; grid-row: 1; font-size: 13px; line-height: 1.3; }
+    body.cabin-pc-page .queue-item .song { grid-column: 2; grid-row: 2; margin: 0; font-size: 12px; line-height: 1.3; }
+    body.cabin-pc-page .queue-item.is-current .song { grid-column: 2 / -1; }
+    body.cabin-pc-page .queue-item > .queue-actions { grid-column: 3; grid-row: 2; }
+    body.cabin-pc-page .queue-item .queue-actions i { width: 28px; height: 28px; font-size: 12px; }
+    body.cabin-pc-page .queue-item :is(.name, .song) {
+        display: -webkit-box; overflow: hidden; white-space: normal; overflow-wrap: break-word;
+        -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    }
+
+    body.cabin-pc-page .hotkey-bar,
+    body.cabin-pc-page .hotkey-bar kbd { font-size: 12px !important; }
+    body.cabin-pc-page .header-action { font-size: 12px !important; }
+    body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) :is(.cn-badge, .sf-badge) { font-size: 12px !important; }
+    body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) :is(.party-ranking-board-heading span, .party-ranking-highlight > span, .party-ranking-highlight > small) { font-size: 12px; }
+
+    /* Chamada e nota reservam a coluna do QR compacto (112px): o nome do
+       cantor nunca passa por baixo dele, em qualquer largura do palco. */
+    body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen):has(.qr-fullscreen-box:not([hidden])) :is(.coming-next-overlay, .score-suspense-overlay, .score-final-overlay) {
+        padding-inline: 138px !important;
+    }
+    @container pc-stage (max-width: 700px) {
+        body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen):has(.qr-fullscreen-box:not([hidden])) :is(.coming-next-overlay, .score-suspense-overlay, .score-final-overlay) {
+            padding-left: 16px !important;
+        }
+    }
+    body.cabin-pc-page #main_wrapper.dashboard #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .cn-singer-name {
+        font-size: clamp(1.9rem, 7.6cqw, 4.5rem) !important;
+        overflow-wrap: anywhere;
+    }
+
+    /* Palco estreito: o cartao compacto fica mais baixo para livrar a letra. */
+    @container pc-stage (max-width: 580px) {
+        body.cabin-pc-page #playerContainer[data-room-qr-compact]:not(:fullscreen):not(.is-native-fullscreen) .qr-fullscreen-box:not(:hover):not(:focus-within) .qr-fs-label { display: none; }
+    }
+
+    /* "Cantando agora" cabe entre o logotipo e o slogan da faixa. */
+    body.cabin-pc-page #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .floating-info-box {
+        box-sizing: border-box; min-width: 0; width: max-content; max-width: 46cqw; padding: 5px 14px;
+    }
+    body.cabin-pc-page #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .floating-info-box .info-label { font-size: 12px; letter-spacing: .04em; }
+    body.cabin-pc-page #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .floating-info-box p { font-size: 12px; letter-spacing: 0; }
+    body.cabin-pc-page #playerContainer:not(:fullscreen):not(.is-native-fullscreen) #publicScoreDisplay { top: calc(clamp(76px, 10.5%, 120px) + 8px) !important; }
+    body.cabin-pc-page #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .video-overlay-banner { box-sizing: border-box; padding-inline: 2.5cqw; }
+    body.cabin-pc-page #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .banner-left img { width: auto; max-width: 22cqw; height: auto; max-height: 84%; object-fit: contain; }
+    body.cabin-pc-page #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .banner-right { max-width: 21cqw; }
+    body.cabin-pc-page #playerContainer:not(:fullscreen):not(.is-native-fullscreen) .banner-right span { font-size: clamp(8px, 1.75cqw, 18px); letter-spacing: .02em; }
+}
+
+/* Colunas medias: a fila ganha largura e a descricao do cartao fica em uma
+   linha, para sobrar altura para os proximos cantores. */
+@media (min-width: 981px) and (max-width: 1400px), (min-width: 881px) and (max-width: 980px) and (pointer: fine) {
+    body.cabin-pc-page .dashboard { grid-template-columns: minmax(225px, 18vw) minmax(0, 1fr) minmax(258px, 20.5vw); }
+    body.cabin-pc-page #tab-queue .host-interaction-panel { padding: 6px; }
+    body.cabin-pc-page #tab-queue .host-action-card { gap: 7px; padding-inline: 8px !important; }
+    body.cabin-pc-page #tab-queue .interaction-chip-label { letter-spacing: -.015em; }
+    body.cabin-pc-page #tab-queue .challenge-launch small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+}
+
+/* Tablet deitado: botoes que o dedo acerta. As teclas de atalho saem, porque
+   a ajuda delas so serve com teclado. */
+@media (min-width: 981px) and (pointer: coarse) {
+    /* Com botoes grandes, titulo e musica usam a largura toda. */
+    body.cabin-pc-page .song-item .song-info > span:not(.lyrics-preview) { grid-column: 1 / -1; }
+    body.cabin-pc-page .song-item > .song-actions { grid-row: 3; }
+    body.cabin-pc-page .song-item .song-info > .song-code { white-space: normal; line-height: 1.25; }
+    body.cabin-pc-page .queue-item .song { grid-column: 2 / -1; }
+    body.cabin-pc-page .queue-item > .queue-actions { grid-column: 2 / -1; grid-row: 3; justify-content: flex-start; margin-top: 4px; }
+    body.cabin-pc-page .queue-item .queue-actions { gap: 5px; }
+    body.cabin-pc-page .queue-item .queue-actions i { width: 38px; height: 38px; }
+    body.cabin-pc-page .song-item .song-actions button { width: 40px !important; height: 40px !important; }
+    body.cabin-pc-page .btn-icon.header-action,
+    body.cabin-pc-page #btnShuffle { min-width: 44px; height: 44px; }
+    body.cabin-pc-page #mainControls { padding-inline: 8px; gap: 5px; }
+    body.cabin-pc-page #mainControls :is(.divider, #btnHelp) { display: none; }
+    body.cabin-pc-page #mainControls .control-section { gap: 5px; }
+    body.cabin-pc-page #mainControls :is(.tone-control, .volume-control) { padding: 2px; gap: 3px; }
+    body.cabin-pc-page #mainControls .control-label { min-width: 34px; font-size: 12px !important; text-align: center; white-space: nowrap; }
+    body.cabin-pc-page #mainControls .btn-main { flex: 0 0 auto; width: 48px !important; height: 48px !important; font-size: 1rem !important; }
+    body.cabin-pc-page #mainControls :is(.btn-control, .btn-mini) { flex: 0 0 auto; width: 36px !important; height: 40px !important; border-radius: 10px; font-size: .8rem !important; }
+    body.cabin-pc-page #playerContainer .qr-mobile-link { padding-block: 9px; }
+}
+@media (min-width: 981px) and (max-width: 1199px) and (pointer: coarse) {
+    body.cabin-pc-page #mainControls,
+    body.cabin-pc-page #mainControls .control-section { gap: 3px; }
+    body.cabin-pc-page #volumeIcon { display: none; }
+    body.cabin-pc-page #mainControls { padding-inline: 5px; }
+    body.cabin-pc-page #mainControls :is(.btn-control, .btn-mini) { width: 34px !important; }
+    body.cabin-pc-page #mainControls .control-label { min-width: 42px; }
+}
+@media (min-width: 1200px) and (pointer: coarse) {
+    body.cabin-pc-page #mainControls .btn-main { width: 54px !important; height: 54px !important; }
+    body.cabin-pc-page #mainControls :is(.btn-control, .btn-mini) { width: 44px !important; height: 44px !important; }
+}
+
+/* ─── Celular e tablet em pe ─── */
+@media (max-width: 880px) and (orientation: portrait), (max-width: 980px) and (orientation: portrait) and (pointer: coarse) {
+    body.cabin-pc-page .header.panel { height: 56px !important; padding: 0 10px; gap: 10px; }
+    body.cabin-pc-page .header-left { flex: 0 0 auto; }
+    body.cabin-pc-page .main-logo { width: auto; height: 26px !important; }
+    body.cabin-pc-page .header-center { flex: 1 1 auto; min-width: 0; display: grid; gap: 3px; justify-items: start; text-align: left; }
+    body.cabin-pc-page .header-center .dashboard-eyebrow { display: none; }
+    body.cabin-pc-page .header-center .brand-title {
+        max-width: 100%; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        font-size: 14px !important; line-height: 1.2; letter-spacing: 0;
+    }
+    body.cabin-pc-page .status-indicator { display: flex; align-items: center; gap: 5px; margin: 0; line-height: 1.2; }
+    body.cabin-pc-page .header-right { flex: 0 0 auto; display: flex; gap: 6px; }
+    body.cabin-pc-page .btn-icon.header-action {
+        display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
+        border: 1px solid var(--pc-dialog-line); border-radius: 11px; font-size: 15px; text-decoration: none;
+    }
+    body.cabin-pc-page .btn-icon.header-action[hidden],
+    body.cabin-pc-page .btn-icon.header-action span { display: none; }
+
+    /* "Gerenciar festa" so faz sentido com o palco expandido. */
+    body.cabin-pc-page .main-player.panel:not(.expanded) .btn-minimize-player { display: none !important; }
+    body.cabin-pc-page .main-player.panel.expanded .btn-minimize-player {
+        top: auto; right: auto; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom));
+        min-height: 46px; padding: 0 20px; border-radius: 999px; font-size: 13px; white-space: nowrap; transform: translateX(-50%);
+    }
+    body.cabin-pc-page .floating-info-box { box-sizing: border-box; min-width: 0; width: max-content; max-width: 52% !important; padding: 5px 12px !important; }
+    body.cabin-pc-page .floating-info-box .info-label { font-size: 12px !important; letter-spacing: 0 !important; }
+    body.cabin-pc-page .floating-info-box h1 { font-size: 13px !important; }
+    body.cabin-pc-page .floating-info-box p { font-size: 12px !important; letter-spacing: 0; }
+    body.cabin-pc-page #player .cn-badge { font-size: 12px !important; }
+
+    body.cabin-pc-page #mainControls { height: 56px !important; gap: 6px !important; max-width: none !important; transform: none !important; }
+    body.cabin-pc-page #playerContainer .video-overlay-banner .banner-right span { font-size: 9px !important; letter-spacing: 0 !important; }
+    body.cabin-pc-page .queue-count-badge { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-left: 6px; border-radius: 999px; }
+    body.cabin-pc-page #mainControls :is(.divider, #btnHelp) { display: none; }
+    body.cabin-pc-page #mainControls .control-section { gap: 6px !important; }
+    body.cabin-pc-page #mainControls :is(.btn-control, .btn-mini) { flex: 0 0 auto; width: 40px !important; height: 40px !important; font-size: 14px !important; }
+    body.cabin-pc-page #mainControls .btn-main { flex: 0 0 auto; width: 46px !important; height: 46px !important; font-size: 16px !important; }
+    body.cabin-pc-page #mainControls .control-label { min-width: 40px !important; font-size: 12px !important; text-align: center; }
+
+    body.cabin-pc-page .tab-btn span { font-size: 12px; }
+    body.cabin-pc-page .search-box { position: relative; margin-top: 10px; }
+    body.cabin-pc-page .search-box > i { position: absolute; z-index: 1; top: 50%; left: 14px; color: #8b91a3; font-size: 14px; transform: translateY(-50%); pointer-events: none; }
+    body.cabin-pc-page .search-box input { box-sizing: border-box; min-height: 46px; padding-left: 40px; font-size: 16px; }
+
+    body.cabin-pc-page .song-item .song-info { min-width: 0; }
+    body.cabin-pc-page .song-item .song-info > * { display: block; }
+    body.cabin-pc-page .song-item .song-info > strong { font-size: 14px !important; }
+    body.cabin-pc-page .song-item .song-info > span { margin-top: 2px; font-size: 13px !important; color: #a3a8b7 !important; }
+    body.cabin-pc-page .song-item .song-info > .lyrics-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px !important; }
+    body.cabin-pc-page .song-item .song-info > .song-code { margin-top: 3px; }
+    body.cabin-pc-page .song-item .song-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+    body.cabin-pc-page .song-item .song-actions button { width: 44px !important; height: 44px !important; }
+
+    body.cabin-pc-page .queue-item > .rank { flex: 0 0 auto; box-sizing: border-box; width: auto; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 10px; font-size: 13px; }
+    body.cabin-pc-page .queue-item.is-current > .rank { font-size: 12px; }
+    body.cabin-pc-page .queue-item > .info { min-width: 0; flex: 1 1 auto; }
+    body.cabin-pc-page .queue-item :is(.name, .song) { overflow: hidden; text-overflow: ellipsis; }
+    body.cabin-pc-page .queue-item .name { font-size: 14px; }
+    body.cabin-pc-page .queue-item .song { font-size: 12.5px; }
+    body.cabin-pc-page .queue-item > .queue-actions { flex: 0 0 auto; display: flex; gap: 5px; }
+    body.cabin-pc-page .queue-item .queue-actions i { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--pc-dialog-line); border-radius: 10px; font-size: 14px; }
+    body.cabin-pc-page #tab-queue .host-action-card { box-sizing: border-box; width: 100%; min-height: 46px; }
+
+    /* O QR volta em 700px+ inteiro e acima da barra de controles. */
+    body.cabin-pc-page .qr-fullscreen-box { right: 14px; bottom: 106px; transform: none; }
+    body.cabin-pc-page .qr-fs-room-code strong { font-size: 18px; letter-spacing: 1px; }
+    body.cabin-pc-page #playerContainer[data-room-qr-compact] .qr-fullscreen-box:not(:hover):not(:focus-within) .qr-fs-label { display: none; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+    body.cabin-pc-page #playerContainer .video-overlay-banner .banner-left img { height: 22px !important; }
+    body.cabin-pc-page .floating-info-box { max-width: 46% !important; }
+    /* Duas linhas: palco em cima, tom e volume embaixo. */
+    body.cabin-pc-page #mainControls { height: auto !important; flex-wrap: wrap; padding: 6px 4px !important; }
+    body.cabin-pc-page #mainControls .control-section.center { order: -1; flex: 1 0 100%; justify-content: center; gap: 14px !important; }
+    body.cabin-pc-page #mainControls .control-section:is(.left, .right) { flex: 0 1 auto; }
+    body.cabin-pc-page #mainControls :is(.tone-control, .volume-control) { padding: 0 2px !important; gap: 2px !important; }
+    body.cabin-pc-page #mainControls :is(.left, .right) :is(.btn-control, .btn-mini) { width: 36px !important; }
+}

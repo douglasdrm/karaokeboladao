@@ -232,8 +232,6 @@ body.mobile-body .queue-indicator {
 @media (max-width: 380px) {
     body.mobile-body .modal-buttons { grid-template-columns: 1fr; }
     body.mobile-body .modal-buttons > * { grid-column: 1; }
-    body.mobile-body #nowPlayingBar .message-row { flex-direction: column; }
-    body.mobile-body #btnSendMobileMsg { width: 100%; }
 }
 
 
@@ -349,4 +347,43 @@ body.mobile-body .singer-flow-dialog .singer-flow-extra {
         padding-bottom: max(20px, env(safe-area-inset-bottom));
         border-radius: 22px 22px 0 0;
     }
+}
+
+/* ════════════════════════════════
+   LEITURA E TOQUE NO CELULAR
+   Nenhum texto funcional abaixo de 12px, alvos de toque maiores e a
+   mesma fonte nos botoes que nao declaram familia.
+════════════════════════════════ */
+:where(body.mobile-body) button { font-family: var(--font-family-interface, 'Inter', sans-serif); }
+body.mobile-body .bottom-nav .nav-item span { font-size: 12px; letter-spacing: 0; }
+body.mobile-body .bottom-nav .nav-badge { font-size: 12px; }
+body.mobile-body .song-card .info :is(.lyrics-preview, .song-id) { font-size: 12px; }
+body.mobile-body .song-card .info .song-id { color: #8f97ab; }
+body.mobile-body #nowPlayingBar :is(.np-singer, .audience-rating-label, .reaction-panel-label) { font-size: 12px; }
+body.mobile-body :is(#singerQueueSummary, #statusRoomText, #surpriseSongSource) { font-size: 12px; }
+body.mobile-body :is(.mobile-modal-eyebrow, .score-card-header small) { font-size: 12px; letter-spacing: .08em; }
+body.mobile-body #photoEditModal p { font-size: 12px !important; }
+body.mobile-body #userProfile img#headerUserPic {
+    width: 40px !important; height: 40px !important; min-width: 40px !important; max-width: 40px !important;
+}
+body.mobile-body #headerUserName { padding-block: 3px; }
+body.mobile-body .auth-forgot { width: auto; margin: 0 0 6px auto; padding: 12px 0 12px 16px; font-size: .82rem; }
+body.mobile-body .auth-switch { margin-top: 10px; }
+body.mobile-body .auth-switch span { display: inline-block; padding: 12px 4px; }
+body.mobile-body .btn-page { min-height: 44px; }
+body.mobile-body .mobile-modal .mobile-input { padding: 0 14px; font-size: 16px; text-align: center; }
+/* Sem isto o reset global (margin: 0) prende a janela no canto da tela. */
+body.mobile-body .singer-queue { margin: auto; }
+/* "Fechar" flutua a direita: o titulo nao encosta nele. */
+body.mobile-body .social-dialog > button { margin-left: 14px; }
+/* A paginacao fica logo apos a lista e acima do menu fixo. */
+body.mobile-body #areaMusicas { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+body.mobile-body #areaMusicas #mobileList { padding-bottom: 14px; }
+/* Conta suspensa: o script so troca o display; sem opacidade a tela travava sem aviso. */
+body.mobile-body #bannedOverlay { opacity: 1; }
+body.mobile-body :is(.interaction-section > h2, .challenge-launch, .challenge-btn, .interaction-chip, .singer-action) { font-family: var(--font-family-interface, 'Inter', sans-serif) !important; }
+/* Celular deitado: a busca rola junto com a lista; presa no topo ela cobria
+   quase toda a tela, inclusive os botoes de pagina. */
+@media (max-height: 480px) {
+    body.mobile-body .search-container { position: relative; top: 0; }
 }
