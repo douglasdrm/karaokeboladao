@@ -78,7 +78,7 @@
   .nav-links{display:flex;gap:26px;margin-left:auto}
   .nav-links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:15.5px;padding:8px 2px}
   .nav-links a:hover{color:var(--text)}
-  @media(max-width:760px){.nav-links{display:none}.nav{gap:14px}}
+  @media(max-width:1180px){.nav-links{display:none}.nav{gap:14px}}
 
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;
     font-weight:700;font-size:16.5px;border-radius:999px;padding:15px 28px;min-height:52px;
@@ -96,7 +96,9 @@
   /* caminho de quem já paga: visível, mas sem competir com o teste grátis (rosa) */
   .btn-nav-sub{margin-left:auto;background:rgba(138,63,252,.10);border-color:rgba(138,63,252,.65);color:var(--violet-light)}
   .btn-nav-sub:hover{background:rgba(138,63,252,.20)}
-  @media(min-width:761px){.btn-nav-sub{margin-left:0}}
+  .btn-nav{white-space:nowrap}
+  @media(min-width:1181px){.btn-nav-sub{margin-left:0}.nav{gap:16px}.nav-links{gap:18px}.btn-nav{padding-inline:16px}}
+  @media(min-width:641px) and (max-width:1180px){.btn-nav-singer{margin-left:auto}.btn-nav-sub{margin-left:0}}
   @media(max-width:430px){.btn-nav{padding:10px 16px;font-size:14.5px}.logo{font-size:18px}}
   /* no celular o teste grátis já fica fixo no rodapé; o topo guarda o
      caminho do convidado, que é quem chega pelo celular no meio da festa.
@@ -242,7 +244,7 @@
     .mobile-cta{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:50;
       padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));
       background:linear-gradient(180deg,transparent,rgba(14,10,20,.94) 34%)}
-    .mobile-cta .btn{flex:1 1 0;padding-left:10px;padding-right:10px;font-size:15px}
+    .mobile-cta .btn{flex:1 1 0;text-align:center;line-height:1.2;padding-left:10px;padding-right:10px;font-size:15px}
   }
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,summary .chev{transition:none}}
 </style>

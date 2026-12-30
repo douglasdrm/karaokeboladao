@@ -4,15 +4,15 @@
 #tvConnect .tv-form input { font-size: 1rem; }
 .tv-stage .tv-connection { color: var(--kp-lilac, #8A3FFC); }
 .tv-stage .tv-room-label { border-color: var(--kp-blue-line, rgba(138, 63, 252,.38)); background: var(--kp-blue-soft, rgba(138, 63, 252,.12)); }
-.tv-stage.is-offline::after { content: 'SEM INTERNET · TENTANDO RECONECTAR'; position: absolute; z-index: 40; left: 50%; top: calc(72px + var(--tv-safe-y)); padding: 9px 14px; border: 1px solid rgba(255,137,150,.42); border-radius: 999px; color: #ffd2d7; background: rgba(45,8,14,.9); font: 800 .62rem/1 'Montserrat', sans-serif; letter-spacing: .1em; transform: translateX(-50%); }
+.tv-stage.is-offline::after { content: 'SEM INTERNET · TENTANDO RECONECTAR'; position: absolute; z-index: 40; left: 50%; top: calc(72px + var(--tv-safe-y)); padding: 9px 14px; border: 1px solid rgba(255,137,150,.42); border-radius: 999px; color: #ffd2d7; background: rgba(45,8,14,.9); font: 800 .75rem/1 'Montserrat', sans-serif; letter-spacing: .1em; transform: translateX(-50%); }
 .tv-pairing-box { margin-top: 16px; padding: 14px; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; border: 1px solid rgba(255, 122, 0,.3); border-radius: 18px; background: rgba(255, 122, 0,.06); }
 .tv-pairing-box[hidden] { display: none; }
 .tv-pairing-qr { width: 132px; height: 132px; padding: 7px; border-radius: 12px; background: #fff; }
 .tv-pairing-qr img, .tv-pairing-qr canvas { width: 100% !important; height: 100% !important; display: block; }
 .tv-pairing-box span, .tv-pairing-box strong, .tv-pairing-box small { display: block; }
-.tv-pairing-box span { color: var(--tv-yellow); font: 800 .58rem/1.2 'Montserrat', sans-serif; letter-spacing: .1em; }
+.tv-pairing-box span { color: var(--tv-yellow); font: 800 .75rem/1.2 'Montserrat', sans-serif; letter-spacing: .1em; }
 .tv-pairing-box strong { margin-top: 8px; font: 800 .9rem/1.3 'Montserrat', sans-serif; }
-.tv-pairing-box small { margin-top: 7px; color: var(--tv-muted); font-size: .68rem; line-height: 1.4; }
+.tv-pairing-box small { margin-top: 7px; color: var(--tv-muted); font-size: .75rem; line-height: 1.4; }
 
 /* Acima da nota (15) e das telas de show (16): o aplauso disparado depois
    da nota subia invisivel atras dela. Abaixo de pedidos YT (20)/toolbar (30). */
@@ -31,7 +31,7 @@
 .tv-show-overlay { position: absolute; inset: 0; z-index: 16; display: grid; place-content: center; justify-items: center; padding: 5vw; overflow: hidden; text-align: center; background: radial-gradient(circle at 50% 46%, rgba(138,63,252,.45), rgba(9,6,13,.98) 64%); }
 .tv-show-overlay[hidden] { display: none; }
 .tv-show-glow { position: absolute; width: min(72vw,1000px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle,rgba(138, 63, 252,.24),transparent 66%); animation: tv-glow-pulse 2.2s ease-in-out infinite; }
-.tv-show-badge { z-index: 1; padding: 10px 17px; border: 1px solid var(--kp-lilac-line, rgba(138, 63, 252,.38)); border-radius: 999px; color: var(--kp-lilac, #8A3FFC); background: var(--kp-lilac-soft, rgba(138, 63, 252,.12)); font: 900 clamp(.65rem,1vw,1rem)/1 'Montserrat',sans-serif; letter-spacing: .14em; }
+.tv-show-badge { z-index: 1; padding: 10px 17px; border: 1px solid var(--kp-lilac-line, rgba(138, 63, 252,.38)); border-radius: 999px; color: var(--kp-lilac, #8A3FFC); background: var(--kp-lilac-soft, rgba(138, 63, 252,.12)); font: 900 clamp(.75rem,1vw,1rem)/1 'Montserrat',sans-serif; letter-spacing: .14em; }
 .tv-singer-intro p { z-index: 1; max-width: 900px; margin: clamp(18px,3vh,34px) 0 0; color: #d8dbe5; font: 700 clamp(1.3rem,3.1vw,3.2rem)/1.15 'Montserrat',sans-serif; }
 .tv-singer-intro strong { z-index: 1; display: block; max-width: 92vw; overflow-wrap: anywhere; margin: 12px 0 0; color: #fff; font: 900 clamp(4rem,12vw,11rem)/.88 'Montserrat',sans-serif; letter-spacing: -.06em; text-transform: uppercase; text-shadow: 0 0 55px rgba(138, 63, 252,.4); animation: tv-name-arrive .7s cubic-bezier(.2,.8,.2,1) both; }
 .tv-singer-intro #tvIntroTrail:empty { display: none; }
@@ -57,8 +57,8 @@
 .tv-ranking li span { color: #D8D2E2; font: 900 clamp(1rem,1.8vw,1.7rem)/1 'Montserrat',sans-serif; }
 .tv-ranking-ticker { position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; height: calc(38px + var(--tv-safe-y)); padding: 0 max(3vw, var(--tv-safe-x)) var(--tv-safe-y); box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 12px; border-top: 1px solid rgba(255, 122, 0,.24); background: rgba(6,8,15,.86); backdrop-filter: blur(12px); }
 .tv-ranking-ticker[hidden] { display: none; }
-.tv-ranking-ticker span { color: var(--kp-lilac, #8A3FFC); font: 900 clamp(.55rem,.8vw,.8rem)/1 'Montserrat',sans-serif; letter-spacing: .12em; }
-.tv-ranking-ticker strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 clamp(.72rem,1vw,1rem)/1 'Montserrat',sans-serif; }
+.tv-ranking-ticker span { color: var(--kp-lilac, #8A3FFC); font: 900 clamp(.75rem,.8vw,.8rem)/1 'Montserrat',sans-serif; letter-spacing: .12em; }
+.tv-ranking-ticker strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 clamp(.75rem,1vw,1rem)/1 'Montserrat',sans-serif; }
 .tv-ranking-ticker small { color: #D8D2E2; font-weight: 800; }
 
 @keyframes tv-glow-pulse { 50% { transform: scale(1.1); opacity: .72; } }
@@ -68,7 +68,7 @@
 @keyframes tv-score-reveal { from { opacity: 0; transform: scale(1.65) rotate(-4deg); } }
 @keyframes tv-rank-arrive { from { opacity: 0; transform: translateX(40px); } }
 .tv-status-line { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; }
-.tv-controller-status { color: var(--tv-muted); font: 800 .56rem/1 'Montserrat', sans-serif; letter-spacing: .1em; }
+.tv-controller-status { color: var(--tv-muted); font: 800 .75rem/1 'Montserrat', sans-serif; letter-spacing: .1em; }
 .tv-controller-status::before { content: ''; width: 7px; height: 7px; margin-right: 6px; display: inline-block; border-radius: 50%; background: #7d8291; }
 .tv-controller-status.is-connected { color: var(--tv-green); }
 .tv-controller-status.is-connected::before { background: var(--tv-green); box-shadow: 0 0 12px rgba(77,216,153,.7); }
@@ -97,7 +97,7 @@
     background: rgba(14,10,20,.92);
     color: #F5F4FA;
     text-align: center;
-    font: 700 clamp(.58rem,.75vw,.72rem)/1.2 'Inter', sans-serif;
+    font: 700 clamp(.75rem,.75vw,.72rem)/1.2 'Inter', sans-serif;
 }
 .tv-guest-qr-compact { width: 100%; aspect-ratio: 1; padding: 5px; box-sizing: border-box; border-radius: 8px; background: #fff; }
 .tv-guest-qr-compact img, .tv-guest-qr-compact canvas { width: 100% !important; height: 100% !important; display: block; }
@@ -110,12 +110,12 @@
 .tv-resume-card { margin: 0 0 20px; padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; border: 1px solid rgba(77, 216, 153, .3); border-radius: 15px; background: rgba(77, 216, 153, .07); }
 .tv-resume-card[hidden] { display: none; }
 .tv-resume-card div { min-width: 0; display: flex; flex-direction: column; }
-.tv-resume-card span { color: var(--tv-green); font: 800 .56rem/1 'Montserrat', sans-serif; letter-spacing: .1em; }
+.tv-resume-card span { color: var(--tv-green); font: 800 .75rem/1 'Montserrat', sans-serif; letter-spacing: .1em; }
 .tv-resume-card strong { margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 .9rem/1.2 'Montserrat', sans-serif; }
-.tv-resume-card small { margin-top: 3px; color: var(--tv-muted); font-size: .65rem; }
-.tv-resume-card button { min-height: 38px; padding: 0 12px; border: 1px solid rgba(77, 216, 153, .34); border-radius: 10px; color: #d5f9e5; background: rgba(77, 216, 153, .1); font-size: .7rem; font-weight: 700; }
+.tv-resume-card small { margin-top: 3px; color: var(--tv-muted); font-size: .75rem; }
+.tv-resume-card button { min-height: 38px; padding: 0 12px; border: 1px solid rgba(77, 216, 153, .34); border-radius: 10px; color: #d5f9e5; background: rgba(77, 216, 153, .1); font-size: .75rem; font-weight: 700; }
 #tvForgetParty { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; color: var(--color-text-secondary, #D8D2E2); border-color: var(--tv-border); background: rgba(255,255,255,.03); font-size: 1rem; }
-.tv-new-party-divider { margin: 0 0 17px; display: flex; align-items: center; gap: 10px; color: #6f7485; font-size: .65rem; }
+.tv-new-party-divider { margin: 0 0 17px; display: flex; align-items: center; gap: 10px; color: #6f7485; font-size: .75rem; }
 .tv-new-party-divider[hidden] { display: none; }
 .tv-new-party-divider::before, .tv-new-party-divider::after { content: ''; flex: 1; height: 1px; background: var(--tv-border); }
 
@@ -145,13 +145,13 @@
 }
 .tv-party-copy strong { font-size: clamp(.9rem, 1.4vw, 1.25rem); }
 .tv-status-line { flex-wrap: nowrap; min-width: 0; }
-.tv-connection { flex: 0 0 auto; font-size: .55rem; }
+.tv-connection { flex: 0 0 auto; font-size: .75rem; }
 .tv-controller-status {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: .52rem;
+    font-size: .75rem;
 }
 .tv-now-playing {
     top: calc(6px + var(--tv-safe-y));
@@ -163,9 +163,9 @@
     background: var(--color-bg-surface, #17111F);
     backdrop-filter: none;
 }
-.tv-now-playing > span { font-size: .52rem; }
+.tv-now-playing > span { font-size: .75rem; }
 .tv-now-playing h1 { margin: 3px 0 1px; font-size: clamp(.78rem, 1.1vw, 1rem); }
-.tv-now-playing p { font-size: clamp(.5rem, .65vw, .62rem); }
+.tv-now-playing p { font-size: clamp(.75rem, .65vw, .62rem); }
 .tv-toolbar { top: calc(72px + var(--tv-safe-y)); }
 .tv-idle { padding-top: max(8vh, calc(72px + var(--tv-safe-y))); }
 /* Toolbar compacta, uma linha so: na TV real os botoes de 52px do base
@@ -198,7 +198,7 @@
     padding: 7px 12px;
     gap: 7px;
     border-radius: 10px;
-    font-size: clamp(.72rem, .8vw, .85rem);
+    font-size: clamp(.75rem, .8vw, .85rem);
     white-space: nowrap;
     text-transform: none !important;
     transform: none !important;
@@ -228,7 +228,7 @@
 
 @media (max-width: 620px), (max-height: 420px) {
     .tv-toolbar { top: auto; right: max(6px, var(--tv-safe-x)); bottom: calc(7px + var(--tv-safe-y)); display: grid; grid-template-columns: repeat(2,max-content); gap: 4px; }
-    .tv-toolbar button { min-height: 34px; padding: 6px 9px; font-size: .72rem; }
+    .tv-toolbar button { min-height: 34px; padding: 6px 9px; font-size: .75rem; }
 }
 
 @media (min-width: 1100px) {
@@ -241,10 +241,10 @@
 .tv-plan-qr { width: 132px; height: 132px; padding: 7px; border-radius: 12px; background: #fff; box-sizing: border-box; }
 .tv-plan-qr img, .tv-plan-qr canvas { width: 100% !important; height: 100% !important; display: block; }
 .tv-plan-qr-wrap span, .tv-plan-qr-wrap strong, .tv-plan-qr-wrap small { display: block; }
-.tv-plan-qr-wrap span { color: var(--tv-yellow); font: 800 .58rem/1.2 'Montserrat', sans-serif; letter-spacing: .1em; }
+.tv-plan-qr-wrap span { color: var(--tv-yellow); font: 800 .75rem/1.2 'Montserrat', sans-serif; letter-spacing: .1em; }
 .tv-plan-qr-wrap strong { margin-top: 8px; font: 800 .95rem/1.3 'Montserrat', sans-serif; }
-.tv-plan-qr-wrap small { margin-top: 7px; color: var(--tv-muted); font-size: .7rem; line-height: 1.45; }
-.tv-plan-banner { position: absolute; z-index: 35; left: 50%; bottom: calc(54px + var(--tv-safe-y)); transform: translateX(-50%); max-width: min(88vw, 760px); padding: 10px 18px; border: 1px solid rgba(255, 122, 0,.5); border-radius: 999px; color: #ffe3c7; background: rgba(35, 20, 8,.92); font: 800 clamp(.65rem,1vw,.85rem)/1.3 'Montserrat', sans-serif; text-align: center; }
+.tv-plan-qr-wrap small { margin-top: 7px; color: var(--tv-muted); font-size: .75rem; line-height: 1.45; }
+.tv-plan-banner { position: absolute; z-index: 35; left: 50%; bottom: calc(54px + var(--tv-safe-y)); transform: translateX(-50%); max-width: min(88vw, 760px); padding: 10px 18px; border: 1px solid rgba(255, 122, 0,.5); border-radius: 999px; color: #ffe3c7; background: rgba(35, 20, 8,.92); font: 800 clamp(.75rem,1vw,.85rem)/1.3 'Montserrat', sans-serif; text-align: center; }
 .tv-plan-banner[hidden] { display: none; }
 .tv-plan-overlay { position: absolute; inset: 0; z-index: 36; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 5vw; text-align: center; background: radial-gradient(circle at 50% 46%, rgba(138,63,252,.4), rgba(9,6,13,.97) 66%); }
 .tv-plan-overlay[hidden] { display: none; }
@@ -254,7 +254,7 @@
 .tv-plan-overlay .tv-primary-button { min-width: min(420px, 86vw); }
 /* Como a nota foi formada na TV (plateia/ajustes do DJ, sem microfone fingido). */
 .tv-score-breakdown { position: relative; z-index: 1; width: min(88vw, 560px); margin-top: clamp(14px, 3vh, 28px); display: grid; gap: 7px; }
-.tv-score-breakdown-row { display: grid; grid-template-columns: minmax(110px, auto) 1fr 34px; align-items: center; gap: 12px; color: #e8e2f2; font: 700 clamp(.72rem, 1.4vw, .95rem)/1.2 'Montserrat', sans-serif; text-align: left; }
+.tv-score-breakdown-row { display: grid; grid-template-columns: minmax(110px, auto) 1fr 34px; align-items: center; gap: 12px; color: #e8e2f2; font: 700 clamp(.75rem, 1.4vw, .95rem)/1.2 'Montserrat', sans-serif; text-align: left; }
 .tv-score-breakdown-track { height: 9px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
 .tv-score-breakdown-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff7a00, #ff4fd8, #8a3ffc); }
 .tv-score-breakdown-row b { text-align: right; color: #fff; }
@@ -280,4 +280,77 @@
     border: 0;
     background: transparent;
     accent-color: #8A3FFC;
+}
+
+/* ════════════════════════════════
+   LEITURA A DISTANCIA NA TV
+   Textos crescem com a tela (piso de 12px) e nada cobre a fila, o QR ou
+   a letra da musica.
+════════════════════════════════ */
+.tv-stage { --tv-band: clamp(64px, 4.8vw, 92px); --tv-guest-space: calc(max(14px, var(--tv-safe-x)) + clamp(104px, 9vw, 132px) + 16px); }
+.tv-stage::before { height: calc(var(--tv-band) + var(--tv-safe-y)); }
+.tv-stage-header { min-height: calc(var(--tv-band) + var(--tv-safe-y)); }
+.tv-stage .tv-party-copy strong {
+    display: -webkit-box; white-space: normal; overflow-wrap: anywhere;
+    -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    font-size: clamp(.85rem, 1.15vw, 1.35rem); line-height: 1.12;
+}
+.tv-stage .tv-connection { font-size: clamp(12px, .85vw, 16px); letter-spacing: .03em; }
+.tv-stage .tv-controller-status { font-size: clamp(12px, .85vw, 16px); letter-spacing: 0; }
+.tv-now-playing { padding-block: 4px; }
+.tv-now-playing > span { font-size: clamp(12px, .8vw, 15px); letter-spacing: .08em; }
+.tv-now-playing h1 { font-size: clamp(14px, 1.2vw, 23px); }
+.tv-now-playing p { font-size: clamp(12px, .95vw, 18px); line-height: 1.2; }
+.tv-queue-panel > p { font-size: clamp(12px, .85vw, 16px); }
+.tv-queue-panel span { font-size: clamp(12px, .85vw, 16px); }
+.tv-queue-panel strong {
+    display: -webkit-box; white-space: normal; overflow-wrap: anywhere;
+    -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    font-size: clamp(13px, 1.1vw, 21px);
+}
+.tv-queue-panel small { font-size: clamp(12px, .9vw, 17px); }
+.tv-access-card > span { font-size: clamp(12px, .95vw, 18px); }
+.tv-access-card > strong { font-size: clamp(12px, 1vw, 19px); }
+.tv-stage .tv-eyebrow { font-size: clamp(12px, 1vw, 19px); }
+.tv-room-label { font-size: clamp(12px, 1vw, 18px); }
+.tv-guest-access { line-height: 1.2; }
+
+/* Com o QR dos convidados na tela, a fila termina antes dele. */
+.tv-stage:has(#tvIdle[hidden]):not(.show-access) .tv-queue-panel {
+    left: max(20px, var(--tv-safe-x));
+    right: var(--tv-guest-space);
+    width: auto;
+    box-sizing: border-box;
+    transform: none;
+}
+/* Pedido do YouTube ocupa o lugar da fila enquanto espera a decisao, em
+   faixa baixa: nao cobre a letra nem o QR. */
+.tv-youtube-requests {
+    left: max(20px, var(--tv-safe-x));
+    right: var(--tv-guest-space);
+    bottom: calc(46px + var(--tv-safe-y));
+    box-sizing: border-box;
+    width: auto;
+    max-height: 34vh;
+    padding: 12px 16px;
+}
+.tv-stage:has(.tv-youtube-requests:not([hidden])) .tv-queue-panel { visibility: hidden; }
+.tv-youtube-requests > div { flex-direction: row; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.tv-youtube-requests span { font-size: clamp(12px, .85vw, 16px); }
+.tv-youtube-requests li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 2px 8px; }
+.tv-youtube-requests li > :is(strong, small) { grid-column: 1; }
+.tv-youtube-requests li > strong { grid-row: 1; }
+.tv-youtube-requests li > small { grid-row: 2; }
+.tv-youtube-requests li > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv-youtube-requests li > button { grid-row: 1 / span 2; margin: 0; }
+
+.tv-toolbar { top: calc(var(--tv-band) + 8px + var(--tv-safe-y)); }
+.tv-score .tv-equalizer { justify-content: center; }
+.tv-google-button + .tv-form { margin-top: 20px; }
+@media (max-width: 900px) { .tv-toolbar { top: auto; } }
+@media (max-width: 760px), (max-height: 520px) {
+    .tv-toolbar { top: auto; }
+    .tv-youtube-requests li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .tv-youtube-requests li > :is(strong, small) { grid-column: 1 / -1; }
+    .tv-youtube-requests li > button { grid-row: 3; }
 }
